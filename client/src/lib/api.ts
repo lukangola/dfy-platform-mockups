@@ -2657,3 +2657,27 @@ export function getPerformanceHours(
   const q = new URLSearchParams({ brandId, from: String(Math.floor(fromMs)), to: String(Math.floor(toMs)) });
   return get(`/api/performance/hours?${q.toString()}`);
 }
+
+// ── Personal access tokens (Inana MCP server) ─────────────────────────
+
+export type ApiTokenSummary = {
+  id: string;
+  name: string;
+  tokenPrefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string | null;
+};
+
+export function listApiTokens(): Promise<{ tokens: ApiTokenSummary[] }> {
+  return get<{ tokens: ApiTokenSummary[] }>("/api/tokens");
+}
+
+/** `token` is the plaintext, returned exactly once. */
+export function createApiToken(name: string): Promise<{ token: string; summary: ApiTokenSummary }> {
+  return post<{ token: string; summary: ApiTokenSummary }>("/api/tokens", { name });
+}
+
+export function revokeApiToken(id: string): Promise<{ ok: true }> {
+  return del<{ ok: true }>(`/api/tokens/${id}`);
+}

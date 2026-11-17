@@ -18,8 +18,9 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   AlertTriangle, Building2, Check, ChevronDown, Copy, Crown, FolderOpen, Headset, KeyRound, Loader2, Mail,
-  RefreshCw, Shield, ShieldCheck, Trash2, UserMinus, UserPlus, Users, X,
+  Plug, RefreshCw, Shield, ShieldCheck, Trash2, UserMinus, UserPlus, Users, X,
 } from "lucide-react";
+import { McpTab } from "@/components/settings/McpTab";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBrand } from "@/contexts/BrandContext";
 import {
@@ -75,7 +76,7 @@ export default function SettingsPage() {
   const brands = brandsFromContext ?? [];
   // Settings sub-tabs. "clients" is admin-only (flag DFY brands); members and
   // managers only ever see "team".
-  const [tab, setTab] = useState<"team" | "clients">("team");
+  const [tab, setTab] = useState<"team" | "clients" | "mcp">("team");
   const [team, setTeam] = useState<TeamSnapshot | null>(null);
   // Manage-workspaces modal — null when closed; object holds the
   // target member's userId + display name while open.
@@ -133,6 +134,16 @@ export default function SettingsPage() {
               <Building2 size={12} /> Clients
             </button>
           )}
+          <button
+            onClick={() => setTab("mcp")}
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${
+              tab === "mcp"
+                ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/30"
+                : "text-white/50 hover:text-white/80 hover:bg-white/[0.04] border border-transparent"
+            }`}
+          >
+            <Plug size={12} /> Claude / MCP
+          </button>
         </div>
         <p className="text-[10px] font-mono text-white/20 leading-relaxed mt-4 px-1">
           More settings tabs coming as the platform grows.
@@ -147,11 +158,13 @@ export default function SettingsPage() {
         >
           <div>
             <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-1">Workspace settings</div>
-            <h1 className="text-xl font-medium text-white/90">{tab === "team" ? "Team" : "Clients"}</h1>
+            <h1 className="text-xl font-medium text-white/90">{tab === "team" ? "Team" : tab === "clients" ? "Clients" : "Claude / MCP"}</h1>
             <p className="text-[12px] text-white/40 font-mono mt-1.5">
               {tab === "team"
                 ? "Manage who can access this workspace, set roles, and invite new members."
-                : "Flag brands as Done-For-You clients to unlock the Client Console for managers and admins."}
+                : tab === "clients"
+                  ? "Flag brands as Done-For-You clients to unlock the Client Console for managers and admins."
+                  : "Plug your brands' knowledge into Claude Desktop or Claude Code with a personal token."}
             </p>
           </div>
 
@@ -421,8 +434,10 @@ export default function SettingsPage() {
             </>
           )}
           </>
-          ) : (
+          ) : tab === "clients" ? (
             <ClientsTab />
+          ) : (
+            <McpTab />
           )}
         </motion.div>
       </main>

@@ -1151,3 +1151,26 @@ export const performanceSpendCampaignDays = pgTable(
   ],
 );
 
+/**
+ * Personal access tokens for the Inana MCP server (and any other machine
+ * client). A user mints one in Settings → Claude / MCP; the plaintext is shown
+ * once and only its SHA-256 hash is stored. The token acts AS the user: every
+ * MCP tool call runs with that user's team role and brand grants, exactly like
+ * a browser session. Revoking (revoked_at) or expiring (expires_at) a token
+ * takes effect on the next request.
+ */
+export const apiTokens = pgTable("api_tokens", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`now()`),
+  userId: uuid("user_id").notNull(),
+  name: text("name").notNull(), // label chosen by the user, e.g. "Claude Desktop"
+  tokenHash: text("token_hash").notNull().unique(), // sha256 hex of the plaintext token
+  tokenPrefix: text("token_prefix").notNull(), // first 12 chars of the plaintext, for display
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+}, (t) => ({
+  userIdx: index("api_tokens_user_idx").on(t.userId),
+}));
+
+export type ApiToken = typeof apiTokens.$inferSelect;
