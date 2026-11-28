@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Package, Palette, LayoutGrid, ChevronLeft, ChevronRight,
   Settings, HelpCircle, FolderOpen, Zap, LogOut, Crown, Shield, Headset, Radar,
-  LayoutDashboard,
+  LayoutDashboard, BarChart3, Lock,
 } from "lucide-react";
 import BrandSwitcher from "./BrandSwitcher";
 import { useAuth } from "@/contexts/AuthContext";
@@ -61,6 +61,17 @@ const AD_PIPELINE_ITEM = {
   description: "Ad production kanban",
 };
 
+// Performance: ecom KPI dashboard (revenue, CM, ROAS, NCPA by region/platform).
+// Managers/admins see it on every brand; it opens a locked page (lock icon here)
+// until an admin unlocks the brand in Settings → Clients.
+const PERFORMANCE_ITEM = {
+  id: "performance",
+  label: "Performance",
+  icon: BarChart3,
+  path: "/workspace/performance",
+  description: "Ecom KPI dashboard",
+};
+
 export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   const [location] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
@@ -79,6 +90,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   // Client Console sits right after Products.
   const navItems = [
     NAV_ITEMS[0], // Dashboard
+    ...(showAdTools ? [PERFORMANCE_ITEM] : []),
     ...(showAdTools ? [AD_CONSOLE_ITEM, AD_PIPELINE_ITEM] : []),
     NAV_ITEMS[1], // Products
     ...(showClientConsole ? [CLIENT_CONSOLE_ITEM] : []),
@@ -98,6 +110,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
       .filter(matchesPath)
       .sort((a, b) => b.length - a.length)[0] ?? null;
   const isActive = (path: string) => path === activePath;
+  const performanceLocked = !activeBrand?.performanceEnabled;
   const settingsActive = location.startsWith("/workspace/settings");
 
   return (
@@ -151,6 +164,9 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                       </motion.span>
                     )}
                   </AnimatePresence>
+                  {item.id === "performance" && performanceLocked && !collapsed && (
+                    <Lock size={11} className="ml-auto shrink-0 text-white/25" aria-label="Locked for this brand" />
+                  )}
                   {item.id === "dashboard" && runningJobs > 0 && !collapsed && (
                     <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-cyan-400/20 text-cyan-300 text-[10px] font-mono px-1">
                       {runningJobs}

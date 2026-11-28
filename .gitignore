@@ -110,3 +110,6 @@ temp/
 
 # Claude worktrees (session isolation)
 .claude/worktrees/
+
+# brainstorming mockups (local only)
+.superpowers/

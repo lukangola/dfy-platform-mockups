@@ -147,11 +147,20 @@ async function loadAuthContext(token: string): Promise<AuthContext | null> {
     await db.delete(schema.sessions).where(eq(schema.sessions.token, token));
     return null;
   }
+  return loadAuthContextForUser(session.userId, session.id);
+}
 
+/**
+ * Build the AuthContext for a user id: user + their (single) team_members row
+ * + team. Shared by cookie sessions and API tokens (server/lib/apiTokens.ts),
+ * so a token caller gets exactly the role and team a browser session would.
+ * `sessionId` is whatever credential row authenticated the caller.
+ */
+export async function loadAuthContextForUser(userId: string, sessionId: string): Promise<AuthContext | null> {
   const [user] = await db
     .select()
     .from(schema.users)
-    .where(eq(schema.users.id, session.userId))
+    .where(eq(schema.users.id, userId))
     .limit(1);
   if (!user) return null;
 
@@ -173,7 +182,7 @@ async function loadAuthContext(token: string): Promise<AuthContext | null> {
     user,
     team,
     role: (member.role as Role) ?? "member",
-    sessionId: session.id,
+    sessionId,
   };
 }
 

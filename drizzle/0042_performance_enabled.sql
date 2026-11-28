@@ -1,0 +1,1 @@
+ALTER TABLE "brands" ADD COLUMN "performance_enabled" boolean DEFAULT false NOT NULL;
