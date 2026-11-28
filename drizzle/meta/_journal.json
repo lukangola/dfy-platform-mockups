@@ -288,6 +288,20 @@
       "when": 1794926467381,
       "tag": "0040_awesome_boomerang",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795655167332,
+      "tag": "0041_offer_economics",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1795830387743,
+      "tag": "0042_performance_enabled",
+      "breakpoints": true
     }
   ]
 }

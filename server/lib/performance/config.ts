@@ -8,12 +8,13 @@
  * the encryption key. No economics inputs live here: margin is derived from
  * Shopify unit costs (see shopify.ts).
  */
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "../db.js";
 import { DEFAULT_REGIONS, OTHER_PRODUCT, OTHER_REGION, flagFor, regionKeyFor, type PlatformKey, type ProductKey, type ProductLineDef, type RegionDef, type RegionKey } from "../../../shared/performance/engine.js";
 import { decryptSecret, encryptSecret } from "./secrets.js";
 import { forgetShopifyToken } from "./shopify.js";
 import { forgetAmazonToken } from "./amazon.js";
+import { parseMargin } from "./margins.js";
 
 export type DataSourceKind = "mock" | "live";
 export type NcDefinition = "first_ever" | "window_days";
@@ -32,8 +33,8 @@ export interface RegionInput { label: string; countries: string[] }
  * name contains one of `campaigns` carry its spend; campaigns matching none are distributed pro-rata.
  * All matching is case-insensitive substring.
  */
-export interface ProductLineConfig extends ProductLineDef { include: string[]; exclude: string[]; campaigns: string[] }
-export interface ProductLineInput { label: string; include?: string[]; exclude?: string[]; campaigns?: string[] }
+export interface ProductLineConfig extends ProductLineDef { include: string[]; exclude: string[]; campaigns: string[]; fallbackMargin: number | null }
+export interface ProductLineInput { label: string; include?: string[]; exclude?: string[]; campaigns?: string[]; fallbackMargin?: number | null }
 
 export interface PerformanceClientConfig {
   brandId: string;
@@ -48,6 +49,8 @@ export interface PerformanceClientConfig {
   regionMapping: Record<string, RegionKey>;
   /** product lines in display order (without "Other / unassigned"); empty = no product breakdown */
   productLines: ProductLineConfig[];
+  /** fallback gross margin (0–0.99) for line items in no product line; null = not set */
+  otherFallbackMargin: number | null;
   syncEveryMinutes: number;
   mockSeed: number;
   /** the store's currency (ISO code) and IANA time zone from Shopify's shop.json; null until the first Test connection / sync */
@@ -139,7 +142,8 @@ export function parseProductLines(v: unknown): ProductLineConfig[] {
     if (out.some((r) => r.key === key)) throw new Error(`product line "${label}" appears twice (same key ${key})`);
     const include = keywordList(x.include, "product"), exclude = keywordList(x.exclude, "product"), campaigns = keywordList(x.campaigns, "campaign");
     if (!include.length && !exclude.length && !campaigns.length) throw new Error(`product line "${label}" has no product or campaign keywords`);
-    out.push({ key, label, include, exclude, campaigns });
+    const fallbackMargin = parseMargin(x.fallbackMargin, `product line "${label}"`);
+    out.push({ key, label, include, exclude, campaigns, fallbackMargin });
   }
   return out;
 }
@@ -230,6 +234,7 @@ function defaults(brandId: string, name: string): PerformanceClientConfig {
     ncDefinition: "first_ever", ncWindowDays: 365, revenueField: "total",
     regions, regionMapping: regionMappingOf(regions),
     productLines: [],
+    otherFallbackMargin: null,
     syncEveryMinutes: 10,
     mockSeed: seedFromId(brandId),
     shopCurrency: null, shopTimezone: null,
@@ -271,7 +276,14 @@ export function parseMarketplaceIds(v: unknown): string[] {
 
 /** Stored product lines; none when the row holds something unreadable. */
 function storedProductLines(v: unknown): ProductLineConfig[] {
-  try { return parseProductLines(v); } catch { return []; }
+  // a single unreadable stored fallbackMargin must not drop every line: blank just that margin
+  const tolerant = Array.isArray(v)
+    ? v.map((x) => {
+        if (!x || typeof x !== "object") return x;
+        try { parseMargin((x as { fallbackMargin?: unknown }).fallbackMargin, ""); return x; } catch { return { ...x, fallbackMargin: null }; }
+      })
+    : v;
+  try { return parseProductLines(tolerant); } catch { return []; }
 }
 
 /** Stored regions, or the defaults when the row has none / holds something unreadable. */
@@ -292,6 +304,7 @@ export async function getClientConfig(brandId: string, brandName: string): Promi
     ncWindowDays: row.ncWindowDays, revenueField: row.revenueField === "subtotal" ? "subtotal" : "total",
     regions, regionMapping: regionMappingOf(regions),
     productLines: storedProductLines(row.productLines),
+    otherFallbackMargin: row.otherFallbackMargin == null ? null : Number(row.otherFallbackMargin),
     syncEveryMinutes: row.syncEveryMinutes,
     shopCurrency: row.shopCurrency, shopTimezone: row.shopTimezone,
     shopify: {
@@ -313,8 +326,13 @@ export async function getClientConfig(brandId: string, brandName: string): Promi
 }
 
 /** Every brand with a saved config whose source is live — the sync loop's work list. */
+/** Brands the background sync pulls: source "live" and Performance unlocked for the brand. */
 export async function liveBrandIds(): Promise<string[]> {
-  const rows = await db.select({ brandId: schema.performanceClientConfigs.brandId }).from(schema.performanceClientConfigs).where(eq(schema.performanceClientConfigs.dataSource, "live"));
+  const rows = await db
+    .select({ brandId: schema.performanceClientConfigs.brandId })
+    .from(schema.performanceClientConfigs)
+    .innerJoin(schema.brands, eq(schema.brands.id, schema.performanceClientConfigs.brandId))
+    .where(and(eq(schema.performanceClientConfigs.dataSource, "live"), eq(schema.brands.performanceEnabled, true)));
   return rows.map((r) => r.brandId);
 }
 
@@ -329,6 +347,7 @@ export interface ConfigPatch {
   regions?: RegionInput[] | null;
   /** product lines (label + title keywords + campaign keywords); null or [] = no product breakdown */
   productLines?: ProductLineInput[] | null;
+  otherFallbackMargin?: number | null;
   syncEveryMinutes?: number;
   shopifyShopDomain?: string | null; shopifyToken?: string | null;
   shopifyClientId?: string | null; shopifyClientSecret?: string | null;
@@ -363,7 +382,11 @@ export async function saveClientConfig(brandId: string, patch: ConfigPatch): Pro
   let productLines: ProductLineConfig[] | null = null;
   if (patch.productLines !== undefined) {
     productLines = parseProductLines(patch.productLines ?? []);
-    set.productLines = productLines.length ? productLines.map(({ label, include, exclude, campaigns }) => ({ label, include, exclude, campaigns })) : null;
+    set.productLines = productLines.length ? productLines.map(({ label, include, exclude, campaigns, fallbackMargin }) => ({ label, include, exclude, campaigns, fallbackMargin })) : null;
+  }
+  if (patch.otherFallbackMargin !== undefined) {
+    const m = parseMargin(patch.otherFallbackMargin, "Other");
+    set.otherFallbackMargin = m == null ? null : m.toFixed(4);
   }
   if (patch.syncEveryMinutes != null) set.syncEveryMinutes = Math.round(clamp(patch.syncEveryMinutes, 2, 1440, 10));
   if (patch.shopifyShopDomain !== undefined) set.shopifyShopDomain = patch.shopifyShopDomain?.trim() || null;
@@ -453,7 +476,7 @@ export function publicConfig(c: PerformanceClientConfig) {
   return {
     brandId: c.brandId, name: c.name, dataSource: c.dataSource,
     ncDefinition: c.ncDefinition, ncWindowDays: c.ncWindowDays, revenueField: c.revenueField,
-    regions: c.regions, productLines: c.productLines, syncEveryMinutes: c.syncEveryMinutes,
+    regions: c.regions, productLines: c.productLines, otherFallbackMargin: c.otherFallbackMargin, syncEveryMinutes: c.syncEveryMinutes,
     /** money is shown in the shop's currency (EUR until Shopify has been reached once); days follow the shop's time zone (browser's when null) */
     currency: c.shopCurrency ?? "EUR", timezone: c.shopTimezone,
     shopify: {

@@ -7,6 +7,11 @@
  *                                are skipped and shown as "not connected")
  *   startPerformanceSyncLoop() — every minute, run brands whose source is live and whose
  *                                last successful sync is older than sync_every_minutes
+ *
+ * No source may run forever: a request or database call whose connection died (laptop sleep,
+ * network change) never answers, and the brand would stay "syncing…" until the server restarts.
+ * Each source is therefore cut off after SOURCE_TIMEOUT_MS (first pulls: BACKFILL_TIMEOUT_MS),
+ * marked as an error, and retried by the next loop tick.
  */
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "../db.js";
@@ -15,12 +20,27 @@ import { syncAmazonOrders } from "./amazon.js";
 import { syncGoogleSpend } from "./googleAds.js";
 import { syncMetaSpend } from "./meta.js";
 import { syncShopifyOrders } from "./shopify.js";
+import { clearCohortCache } from "./cohorts.js";
 
 export type SyncSource = "shopify" | "meta" | "google" | "amazon";
 /** Amazon last: its first backfill is slow (Orders API rate limits) and must not hold up the spend sources. */
 export const SYNC_SOURCES: SyncSource[] = ["shopify", "meta", "google", "amazon"];
 
 const running = new Set<string>(); // brandIds with a sync in flight
+
+/** Regular (incremental) runs take seconds; Amazon's rate-limited Orders API gets more room. */
+const SOURCE_TIMEOUT_MS: Record<SyncSource, number> = { shopify: 10 * 60_000, meta: 10 * 60_000, google: 10 * 60_000, amazon: 30 * 60_000 };
+/** First pull / full re-sync of a source (whole history). */
+const BACKFILL_TIMEOUT_MS = 3 * 60 * 60_000;
+
+/** Reject when `work` has not settled after `ms` (the work itself cannot be cancelled; a hung call just stays pending). */
+function withTimeout<T>(work: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} did not finish within ${Math.round(ms / 60_000)} min (connection lost?). The next run retries.`)), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
 
 export type SyncStateRow = typeof schema.performanceSyncState.$inferSelect;
 
@@ -39,15 +59,19 @@ function isConnected(config: PerformanceClientConfig, source: SyncSource): boole
   if (source === "shopify") return shopifyConnected(config);
   if (source === "amazon") return amazonConnected(config);
   if (source === "meta") return Boolean(config.meta.token && config.meta.accounts.length);
-  return Boolean(config.google.refreshToken && config.google.developerToken && config.google.accounts.length);
+  return Boolean(config.google.refreshToken && config.google.clientId && config.google.clientSecret && config.google.accounts.length);
 }
 
 export function isSyncRunning(brandId: string): boolean {
   return running.has(brandId);
 }
 
+function logSyncError(brandName: string, what: string, err: unknown): void {
+  console.error(`[performance] ${brandName}: ${what} failed — ${err instanceof Error ? err.message : String(err)}`);
+}
+
 /** Run every connected source for the brand. Resolves when all are done; never throws (errors land in sync_state). */
-export async function runBrandSync(brandId: string, brandName: string, opts: { full?: boolean } = {}): Promise<void> {
+export async function runBrandSync(brandId: string, brandName: string, opts: { full?: boolean; history?: boolean } = {}): Promise<void> {
   if (running.has(brandId)) return;
   running.add(brandId);
   try {
@@ -55,42 +79,57 @@ export async function runBrandSync(brandId: string, brandName: string, opts: { f
     const states = await getSyncStates(brandId);
     for (const source of SYNC_SOURCES) {
       if (!isConnected(config, source)) {
-        await upsertState(brandId, source, { status: "idle", error: null });
+        await upsertState(brandId, source, { status: "idle", error: null }).catch((err) => logSyncError(brandName, `${source} state write`, err));
         continue;
       }
       const prev = states.find((s) => s.source === source);
       const startedAt = new Date();
-      await upsertState(brandId, source, { status: "running", lastStartedAt: startedAt, error: null });
       try {
+        await upsertState(brandId, source, { status: "running", lastStartedAt: startedAt, error: null });
         let rows = 0;
-        let cursor: string | null = prev?.cursor ?? null;
+        // history: re-pull Shopify from the backfill start on top of the stored rows (no wipe) — used once
+        // after "Read all orders" is granted, so the cohort view sees every customer's first order.
+        const repull = opts.full || (opts.history === true && source === "shopify");
+        let cursor: string | null = repull ? null : (prev?.cursor ?? null);
         const lastSynced = opts.full ? null : (prev?.lastSyncedAt ?? null);
-        if (source === "shopify") {
-          const r = await syncShopifyOrders(config, opts.full ? null : cursor);
-          rows = r.rows; cursor = r.cursor;
-        } else if (source === "amazon") {
-          const r = await syncAmazonOrders(config, opts.full ? null : cursor);
-          rows = r.rows; cursor = r.cursor;
-        } else if (source === "meta") {
-          rows = (await syncMetaSpend(config, lastSynced)).rows;
-        } else {
-          rows = (await syncGoogleSpend(config, lastSynced)).rows;
-        }
+        const limit = repull || !prev?.lastSyncedAt ? BACKFILL_TIMEOUT_MS : SOURCE_TIMEOUT_MS[source];
+        const work = async (): Promise<void> => {
+          if (source === "shopify") {
+            // cached lifetime order counts (hidden_orders) go stale once older orders become visible; they are refetched at the end of the sync
+            if (repull) await db.delete(schema.performanceCustomers).where(eq(schema.performanceCustomers.brandId, brandId));
+            const r = await syncShopifyOrders(config, cursor);
+            rows = r.rows; cursor = r.cursor;
+          } else if (source === "amazon") {
+            const r = await syncAmazonOrders(config, opts.full ? null : cursor);
+            rows = r.rows; cursor = r.cursor;
+          } else if (source === "meta") {
+            rows = (await syncMetaSpend(config, lastSynced)).rows;
+          } else {
+            rows = (await syncGoogleSpend(config, lastSynced)).rows;
+          }
+        };
+        await withTimeout(work(), limit, `${source} sync`);
         // Plain number: the same `set` also feeds INSERT ... VALUES, where a column reference
         // ("rows_total + n") is invalid — the first run of a brand used to fail right here.
         await upsertState(brandId, source, {
           status: "ok", lastSyncedAt: startedAt, cursor, error: null,
           rowsTotal: (opts.full ? 0 : (prev?.rowsTotal ?? 0)) + rows,
         });
-        console.log(`[performance] ${brandName}: ${source} synced ${rows} rows`);
+        console.log(`[performance] ${brandName}: ${source} synced ${rows} rows in ${((Date.now() - startedAt.getTime()) / 1000).toFixed(1)}s`);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        await upsertState(brandId, source, { status: "error", error: message.slice(0, 1000) });
         console.error(`[performance] ${brandName}: ${source} failed — ${message}`);
+        // the status write can fail too (database down): log it and go on with the next source
+        await upsertState(brandId, source, { status: "error", error: message.slice(0, 1000) }).catch((e) => logSyncError(brandName, `${source} state write`, e));
       }
     }
+  } catch (err) {
+    // callers fire this without awaiting (`void runBrandSync(...)`): a rejection here would crash the whole API
+    logSyncError(brandName, "sync", err);
   } finally {
     running.delete(brandId);
+    // a routine sync adds a few orders: keep serving the cached cohorts while they recompute
+    try { clearCohortCache(brandId, { soft: !(opts.full || opts.history) }); } catch (err) { console.error(`[performance] ${brandName}: clearing cohort cache failed — ${err instanceof Error ? err.message : String(err)}`); }
   }
 }
 

@@ -28,11 +28,12 @@ import { productLineForTitle, type PerformanceClientConfig } from "./config.js";
 import { backfillStart, sleep } from "./time.js";
 import { refreshShopifyInstallToken, storeShopifyTokens } from "./shopifyOAuth.js";
 import type { RegionKey } from "../../../shared/performance/engine.js";
+import { refundedNet, type RefundsPart } from "./refunds.js";
 
 export const SHOPIFY_API_VERSION = process.env.SHOPIFY_API_VERSION ?? "2025-01";
 const FIELDS = [
   "id", "created_at", "updated_at", "processed_at", "cancelled_at", "test", "currency", "financial_status",
-  "total_price", "subtotal_price", "email", "customer", "shipping_address", "billing_address", "line_items",
+  "total_price", "subtotal_price", "email", "customer", "shipping_address", "billing_address", "line_items", "refunds",
 ].join(",");
 /** Read-only scopes the dashboard needs (orders + customers for NC/RC, products + inventory for unit costs). */
 export const REQUIRED_SCOPES = ["read_orders", "read_customers", "read_products", "read_inventory"];
@@ -40,7 +41,7 @@ const COST_TTL_MS = 30 * 86_400_000;
 const COST_BATCH = 100;
 const CUSTOMER_BATCH = 100;
 
-interface ShopifyOrder {
+interface ShopifyOrder extends RefundsPart {
   id: number; created_at: string; updated_at: string; processed_at?: string | null; cancelled_at?: string | null;
   test?: boolean; currency?: string; financial_status?: string | null;
   total_price?: string; subtotal_price?: string; email?: string | null;
@@ -326,6 +327,12 @@ class VariantCostCache {
     });
   }
 
+  /** Unit cost of one variant at sync time (null = unknown / no cost in Shopify). Shopify keeps no cost history, so re-pulled old lines carry today's cost. */
+  unitCost(variantId: string | null): number | null {
+    if (!variantId) return null;
+    return this.costs.get(variantId) ?? null;
+  }
+
   /** [cogs, complete] for an order; cogs null when no line item had a cost. */
   cogsFor(order: ShopifyOrder): [string | null, boolean] {
     const items = order.line_items ?? [];
@@ -399,7 +406,7 @@ async function hasOrderLines(brandId: string): Promise<boolean> {
 }
 
 /** Replace the stored line items of these orders (ids = performance_orders.id by Shopify order id). */
-async function upsertOrderLines(config: PerformanceClientConfig, orders: ShopifyOrder[], ids: Map<string, string>): Promise<void> {
+async function upsertOrderLines(config: PerformanceClientConfig, orders: ShopifyOrder[], ids: Map<string, string>, costs: VariantCostCache): Promise<void> {
   const values: Array<typeof schema.performanceOrderLines.$inferInsert> = [];
   for (const o of orders) {
     const orderId = ids.get(String(o.id));
@@ -408,15 +415,17 @@ async function upsertOrderLines(config: PerformanceClientConfig, orders: Shopify
     (o.line_items ?? []).forEach((li, i) => {
       const lineId = li.id != null ? String(li.id) : `i${i}`;
       if (seen.has(lineId)) return; seen.add(lineId);
+      const variantId = li.variant_id != null ? String(li.variant_id) : null;
       const qty = Number(li.quantity ?? 1) || 0;
       const gross = Math.round(Number(li.price ?? 0) * qty * 100) / 100;
       const net = Math.max(0, Math.round((gross - Number(li.total_discount ?? 0)) * 100) / 100);
       values.push({
         brandId: config.brandId, orderId, lineId,
         title: li.title ?? "", variantTitle: li.variant_title ?? null, sku: li.sku ?? null,
-        productId: li.product_id != null ? String(li.product_id) : null, variantId: li.variant_id != null ? String(li.variant_id) : null,
+        productId: li.product_id != null ? String(li.product_id) : null, variantId,
         quantity: qty, gross: gross.toFixed(2), net: net.toFixed(2),
         productLine: productLineForTitle(li.title, config.productLines),
+        unitCost: costs.unitCost(variantId)?.toFixed(4) ?? null,
       });
     });
   }
@@ -449,6 +458,7 @@ async function upsertOrders(config: PerformanceClientConfig, orders: ShopifyOrde
       cancelled: Boolean(o.cancelled_at) || o.financial_status === "voided",
       test: Boolean(o.test),
       cogs, cogsComplete,
+      refundedNet: refundedNet(o).toFixed(2),
     };
   });
   const saved = await db
@@ -464,10 +474,11 @@ async function upsertOrders(config: PerformanceClientConfig, orders: ShopifyOrde
         currency: sql`excluded.currency`, financialStatus: sql`excluded.financial_status`,
         cancelled: sql`excluded.cancelled`, test: sql`excluded.test`,
         cogs: sql`excluded.cogs`, cogsComplete: sql`excluded.cogs_complete`,
+        refundedNet: sql`excluded.refunded_net`,
       },
     })
     .returning({ id: schema.performanceOrders.id, shopifyOrderId: schema.performanceOrders.shopifyOrderId });
-  await upsertOrderLines(config, orders, new Map(saved.map((r) => [r.shopifyOrderId, r.id])));
+  await upsertOrderLines(config, orders, new Map(saved.map((r) => [r.shopifyOrderId, r.id])), costs);
 }
 
 /**

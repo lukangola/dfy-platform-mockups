@@ -65,23 +65,43 @@ function regionsText(list: PerformanceRegionDef[]): string {
   return list.map((r) => `${r.label}: ${r.countries.join(", ")}`).join("; ");
 }
 
+/** "75", "75%", "72,5 %" → 0.75 / 0.725; "" → null; anything else throws (shown in the notice). */
+function parsePercent(raw: string, what: string): number | null {
+  const s = raw.trim();
+  if (!s) return null;
+  const m = s.match(/^(\d+(?:[.,]\d+)?)\s*%?$/);
+  if (!m) throw new Error(`${what}: "${s}" is not a percentage (type e.g. 75 or 72.5)`);
+  const v = Number(m[1].replace(",", "."));
+  if (v > 0 && v < 1) throw new Error(`${what}: "${s}" reads as ${v}% – type ${v * 100} for ${v * 100}%`);
+  return v / 100;
+}
+/** fraction → percent text ("" for null) */
+function pctText(f: number | null): string { return f == null ? "" : String(Math.round(f * 1000) / 10); }
+
 /**
- * One product line per row: "Label = products: kw, -excluded kw | campaigns: kw" ⇄ [{label, include, exclude, campaigns}].
- * A product keyword starting with "-" excludes; the server validates.
+ * One product line per row: "Label = products: kw, -excluded kw | campaigns: kw | margin: 75%" ⇄ [{label, include, exclude, campaigns, fallbackMargin}].
+ * A product keyword starting with "-" excludes; margin is the fallback gross margin for line items without a Shopify cost. The server validates.
  */
-function parseProductLinesText(text: string): Array<{ label: string; include: string[]; exclude: string[]; campaigns: string[] }> {
+function parseProductLinesText(text: string): Array<{ label: string; include: string[]; exclude: string[]; campaigns: string[]; fallbackMargin: number | null }> {
   return text.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((row) => {
     const eq = row.indexOf("=");
     const label = (eq >= 0 ? row.slice(0, eq) : row).trim();
     const include: string[] = [], exclude: string[] = [], campaigns: string[] = [];
+    let fallbackMargin: number | null = null, marginSeen = false;
     for (const part of (eq >= 0 ? row.slice(eq + 1) : "").split("|")) {
-      const m = part.trim().match(/^(products?|campaigns?)\s*:\s*(.*)$/i);
+      const m = part.trim().match(/^(products?|campaigns?|margin)\s*:\s*(.*)$/i);
       if (!m) continue;
+      if (/^margin/i.test(m[1])) {
+        if (marginSeen) throw new Error(`${label}: margin given twice`);
+        marginSeen = true;
+        fallbackMargin = parsePercent(m[2], `product line "${label}"`);
+        continue;
+      }
       const list = m[2].split(",").map((k) => k.trim()).filter(Boolean);
       if (/^campaign/i.test(m[1])) campaigns.push(...list);
       else for (const k of list) (k.startsWith("-") ? exclude : include).push(k.replace(/^-\s*/, ""));
     }
-    return { label, include, exclude, campaigns };
+    return { label, include, exclude, campaigns, fallbackMargin };
   });
 }
 function productLinesText(list: PerformanceProductLineDef[]): string {
@@ -90,6 +110,7 @@ function productLinesText(list: PerformanceProductLineDef[]): string {
     const parts = [];
     if (products.length) parts.push(`products: ${products.join(", ")}`);
     if (l.campaigns.length) parts.push(`campaigns: ${l.campaigns.join(", ")}`);
+    if (l.fallbackMargin != null) parts.push(`margin: ${pctText(l.fallbackMargin)}%`);
     return `${l.label} = ${parts.join(" | ")}`;
   }).join("\n");
 }
@@ -119,6 +140,7 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
     ncDefinition: config.ncDefinition, ncWindowDays: String(config.ncWindowDays), revenueField: config.revenueField,
     regions: regionsText(config.regions),
     productLines: productLinesText(config.productLines),
+    otherMargin: pctText(config.otherFallbackMargin),
     syncEveryMinutes: String(config.syncEveryMinutes),
     shopifyShopDomain: config.shopify.shopDomain ?? "", shopifyClientId: config.shopify.clientId ?? "", shopifyClientSecret: "", shopifyToken: "",
     amazonClientId: config.amazon.clientId ?? "", amazonClientSecret: "", amazonRefreshToken: "", amazonRegion: config.amazon.region, amazonMarketplaceIds: config.amazon.marketplaceIds.join(", "),
@@ -127,7 +149,7 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
     googleLoginCustomerId: config.google.loginCustomerId ?? "", googleAccounts: accountsText(config.google.accounts),
   }));
   useEffect(() => {
-    setForm((f) => ({ ...f, dataSource: config.dataSource, regions: regionsText(config.regions), productLines: productLinesText(config.productLines), shopifyShopDomain: config.shopify.shopDomain ?? "", shopifyClientId: config.shopify.clientId ?? "", amazonClientId: config.amazon.clientId ?? "", amazonRegion: config.amazon.region, amazonMarketplaceIds: config.amazon.marketplaceIds.join(", "), metaAccounts: accountsText(config.meta.accounts), googleClientId: config.google.clientId ?? "", googleLoginCustomerId: config.google.loginCustomerId ?? "", googleAccounts: accountsText(config.google.accounts) }));
+    setForm((f) => ({ ...f, dataSource: config.dataSource, regions: regionsText(config.regions), productLines: productLinesText(config.productLines), otherMargin: pctText(config.otherFallbackMargin), shopifyShopDomain: config.shopify.shopDomain ?? "", shopifyClientId: config.shopify.clientId ?? "", amazonClientId: config.amazon.clientId ?? "", amazonRegion: config.amazon.region, amazonMarketplaceIds: config.amazon.marketplaceIds.join(", "), metaAccounts: accountsText(config.meta.accounts), googleClientId: config.google.clientId ?? "", googleLoginCustomerId: config.google.loginCustomerId ?? "", googleAccounts: accountsText(config.google.accounts) }));
   }, [config]);
 
   const [saving, setSaving] = useState(false);
@@ -135,8 +157,12 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
     // landing here from /api/performance/shopify/callback
     const q = new URLSearchParams(window.location.search);
     const r = q.get("shopify");
-    if (!r) return null;
+    const g = q.get("google"); // landing here from /api/performance/google/callback
+    if (!r && !g) return null;
     window.history.replaceState(null, "", window.location.pathname);
+    if (g) return g === "connected"
+      ? { kind: "ok", text: "Google connected, refresh token stored encrypted — click Test connection in the Google Ads card." }
+      : { kind: "error", text: `Google connect failed: ${q.get("message") ?? "unknown error"}` };
     return r === "installed"
       ? { kind: "ok", text: "Shopify app installed on the store — click Test connection." }
       : { kind: "error", text: `Shopify install failed: ${q.get("message") ?? "unknown error"}` };
@@ -147,6 +173,11 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
   const installOnStore = async () => {
     if (!(await save())) return;
     window.location.assign(`/api/performance/shopify/install?brandId=${encodeURIComponent(brandId)}&origin=${encodeURIComponent(appOrigin)}`);
+  };
+  /** Google's own consent page: save the OAuth client, then let Google hand the refresh token to the server. */
+  const connectGoogle = async () => {
+    if (!(await save())) return;
+    window.location.assign(`/api/performance/google/connect?brandId=${encodeURIComponent(brandId)}&origin=${encodeURIComponent(appOrigin)}`);
   };
   const [testing, setTesting] = useState<string | null>(null);
   const [tests, setTests] = useState<Record<string, PerformanceTestResult>>({});
@@ -163,6 +194,7 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
       ncDefinition: form.ncDefinition, ncWindowDays: Number(form.ncWindowDays), revenueField: form.revenueField,
       regions: regions.length ? regions : null,
       productLines: (() => { const l = parseProductLinesText(form.productLines); return l.length ? l : null; })(),
+      otherFallbackMargin: parsePercent(form.otherMargin, "Other"),
       syncEveryMinutes: Number(form.syncEveryMinutes),
       shopifyShopDomain: form.shopifyShopDomain, shopifyClientId: form.shopifyClientId, shopifyClientSecret: form.shopifyClientSecret, shopifyToken: form.shopifyToken,
       amazonClientId: form.amazonClientId, amazonClientSecret: form.amazonClientSecret, amazonRefreshToken: form.amazonRefreshToken,
@@ -199,9 +231,9 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
     } finally { setTesting(null); }
   };
 
-  const syncNow = async (full: boolean) => {
+  const syncNow = async (full: boolean, history = false) => {
     if (!(await save())) return;
-    await startPerformanceSync(brandId, full);
+    await startPerformanceSync(brandId, full, history);
     onSyncStarted();
   };
 
@@ -316,13 +348,19 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
         {/* Google */}
         <section className="rounded-lg border border-white/[0.07] p-4 space-y-3">
           <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-white/85">Google Ads · ad spend</div><StatusPill st={by("google")} /></div>
-          <SecretField id="gDev" name="Developer token" set={config.google.developerTokenSet} value={form.googleDeveloperToken} onChange={(v) => setForm((f) => ({ ...f, googleDeveloperToken: v }))} />
+          <SecretField id="gDev" name="Developer token (retired by Google, leave empty)" set={config.google.developerTokenSet} value={form.googleDeveloperToken} onChange={(v) => setForm((f) => ({ ...f, googleDeveloperToken: v }))} />
           <div><label htmlFor="gClientId" className={label}>OAuth client id</label><input id="gClientId" className={input} value={form.googleClientId} onChange={set("googleClientId")} placeholder="….apps.googleusercontent.com" /></div>
           <SecretField id="gSecret" name="OAuth client secret" set={config.google.clientSecretSet} value={form.googleClientSecret} onChange={(v) => setForm((f) => ({ ...f, googleClientSecret: v }))} />
-          <SecretField id="gRefresh" name="Refresh token" set={config.google.refreshTokenSet} value={form.googleRefreshToken} onChange={(v) => setForm((f) => ({ ...f, googleRefreshToken: v }))} />
+          <div className="rounded-md border border-white/[0.06] bg-white/[0.02] p-2 space-y-1.5">
+            <button type="button" className={btnGhost} onClick={() => void connectGoogle()} disabled={saving || !form.googleClientId || !(form.googleClientSecret || config.google.clientSecretSet)}>
+              <Plug size={12} /> {config.google.refreshTokenSet ? "Reconnect Google" : "Connect Google"}
+            </button>
+            <p className="text-[10px] text-white/30 font-mono">Fills the refresh token for you: log in with the Google account that can see the Ads account and allow access. The OAuth client needs the redirect URI <span className="text-white/50 select-all">{appOrigin}/api/performance/google/callback</span>. While Google's consent screen is in Testing the token expires after 7 days — click Reconnect Google to renew it.</p>
+          </div>
+          <SecretField id="gRefresh" name="Refresh token (filled by Connect Google)" set={config.google.refreshTokenSet} value={form.googleRefreshToken} onChange={(v) => setForm((f) => ({ ...f, googleRefreshToken: v }))} />
           <div><label htmlFor="gMcc" className={label}>Login customer id (MCC, optional)</label><input id="gMcc" className={input} value={form.googleLoginCustomerId} onChange={set("googleLoginCustomerId")} placeholder="1234567890" /></div>
           <div><label htmlFor="gAccounts" className={label}>Customer ids → region</label><input id="gAccounts" className={input} value={form.googleAccounts} onChange={set("googleAccounts")} placeholder={`1234567890:${config.regions[0]?.key ?? OTHER_KEY}, 2345678901:${config.regions[1]?.key ?? OTHER_KEY}`} /></div>
-          <p className="text-[10px] text-white/30 font-mono">Google Ads has one API scope for everything; the dashboard only runs read reports (cost per hour). Incremental runs re-pull only the last 3 days.</p>
+          <p className="text-[10px] text-white/30 font-mono">Google Ads has one API scope for everything; the dashboard only runs read reports (cost per hour, cost per country). Spend is split by country from Google's daily user-location report and mapped to the regions like orders; the region here is only the fallback for spend without a country. Regions: {regionKeyList} (Advanced settings). Incremental runs re-pull only the last 3 days.</p>
           <button type="button" className={btnGhost} onClick={() => void test("google")} disabled={testing !== null}>{testing === "google" ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Test connection</button>
           <TestLine source="google" />
         </section>
@@ -342,9 +380,14 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
               <p className="text-[10px] text-white/30 font-mono mt-1">Up to 8 regions, 2-letter country codes (shipping country of the order); everything else is <span className="text-white/50">Other</span>. The key for ad-account mapping is the label without punctuation ({config.regions.map((r) => `${r.label} → ${r.key}`).join(", ") || "—"}). Empty = NL/BE, UK, USA. Saving re-assigns the synced orders; the first-ever-order rule only counts customers whose first order is inside the synced history.</p>
             </div>
             <div className="sm:col-span-2 lg:col-span-4">
-              <label htmlFor="productLines" className={label}>Product lines = one per row: Label = products: keyword, -excluded | campaigns: keyword</label>
-              <textarea id="productLines" className={`${input} min-h-[64px]`} rows={3} value={form.productLines} onChange={set("productLines")} placeholder={"GGK & single bundle products = products: -laundry, -durga, -protection | campaigns: ggk\nLaundry = products: laundry, durga | campaigns: laundry"} />
-              <p className="text-[10px] text-white/30 font-mono mt-1">Front-end offers for the "By product line" table. A line item belongs to the first product line whose product keywords match its title (case-insensitive; "-kw" = title must not contain kw; no plain keyword = any title). An order counts in every product line it contains; its revenue is split across them by line value. Ad spend follows the campaign name keywords; spend no rule claims (promo, retargeting, Google without campaign data) is distributed pro-rata over the attributed product spend of the same country and day, like the tracker's promo split. Leftovers show as <span className="text-white/50">Other / unassigned</span>. Saving re-assigns stored line items and campaigns; if line items were never synced, the next sync re-pulls the orders once.</p>
+              <label htmlFor="productLines" className={label}>Product lines = one per row: Label = products: keyword, -excluded | campaigns: keyword | margin: 75%</label>
+              <textarea id="productLines" className={`${input} min-h-[64px]`} rows={3} value={form.productLines} onChange={set("productLines")} placeholder={"GGK & single bundle products = products: -laundry, -durga, -protection | campaigns: ggk | margin: 75%\nLaundry = products: laundry, durga | campaigns: laundry | margin: 70%"} />
+              <p className="text-[10px] text-white/30 font-mono mt-1">Front-end offers for the "By product line" table. A line item belongs to the first product line whose product keywords match its title (case-insensitive; "-kw" = title must not contain kw; no plain keyword = any title). An order counts in every product line it contains; its revenue is split across them by line value. Ad spend follows the campaign name keywords; spend no rule claims (promo, retargeting, Google without campaign data) is distributed pro-rata over the attributed product spend of the same country and day, like the tracker's promo split. Leftovers show as <span className="text-white/50">Other / unassigned</span>. <span className="text-white/50">margin: 75%</span> = gross margin used for that line's items without a Shopify cost. Saving re-assigns stored line items and campaigns; if line items were never synced, the next sync re-pulls the orders once.</p>
+              <div className="mt-2 flex items-center gap-2">
+                <label htmlFor="otherMargin" className={label}>Fallback margin for Other (%)</label>
+                <input id="otherMargin" className={`${input} w-24`} inputMode="decimal" value={form.otherMargin} onChange={set("otherMargin")} placeholder="60" />
+                <span className="text-[10px] text-white/30 font-mono">Used for items in no product line and without a Shopify cost.</span>
+              </div>
             </div>
             <div><label htmlFor="ncd" className={label}>New customer =</label>
               <select id="ncd" className={input} value={form.ncDefinition} onChange={set("ncDefinition")}>
@@ -365,6 +408,7 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
       <div className="flex items-center gap-2 flex-wrap">
         <button type="button" className={btnPrimary} onClick={() => void syncNow(false)} disabled={running || saving}>{running ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />} {running ? "Syncing…" : "Save & sync now"}</button>
         <button type="button" className={btnGhost} onClick={() => { if (confirm("Delete all synced rows for this brand and backfill again from 1 Jan last year?")) void syncNow(true); }} disabled={running || saving}>Full re-sync</button>
+        <button type="button" className={btnGhost} onClick={() => void syncNow(false, true)} disabled={running || saving} title="Re-reads every Shopify order since 1 Jan last year without deleting anything. Takes a while; the dashboard keeps working.">Re-pull order history (keeps data)</button>
         <span className="text-[10px] font-mono text-white/30">Sync runs in the background every {form.syncEveryMinutes || "10"} min while the source is Live — only changed orders and the last 3 days of spend, never the whole history. Refresh on the dashboard just re-reads the database.</span>
       </div>
     </div>

@@ -147,6 +147,12 @@ export type Brand = {
    * Toggled by an admin in Settings → Clients. Defaults to false.
    */
   isDfyClient?: boolean;
+  /**
+   * Unlocks the Performance dashboard for this brand. The menu item shows on
+   * every brand; the page stays locked until an admin flips this in
+   * Settings → Clients. Defaults to false.
+   */
+  performanceEnabled?: boolean;
 };
 
 async function get<T>(path: string): Promise<T> {
@@ -260,6 +266,21 @@ export async function setBrandDfyClient(
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ isDfyClient }),
+  });
+  const payload = (await res.json().catch(() => ({}))) as { brand: Brand } | ApiError;
+  if (!res.ok) throw new ApiCallError(res.status, payload as ApiError);
+  return payload as { brand: Brand };
+}
+
+/** Unlock or lock the Performance dashboard for a brand. Admin-only on the server (`PATCH /api/brands/:id/performance`). */
+export async function setBrandPerformance(
+  id: string,
+  performanceEnabled: boolean,
+): Promise<{ brand: Brand }> {
+  const res = await fetch(`/api/brands/${id}/performance`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ performanceEnabled }),
   });
   const payload = (await res.json().catch(() => ({}))) as { brand: Brand } | ApiError;
   if (!res.ok) throw new ApiCallError(res.status, payload as ApiError);
@@ -2533,6 +2554,8 @@ export function getAdPipelineCardJobStatus(cardId: string): Promise<{ job: AdPip
 // ── Performance dashboard (feature-flagged; server/routes/performance.ts) ─────
 
 import type { Dataset as PerformanceDataset } from "@shared/performance/engine";
+import type { CohortResponse as PerformanceCohorts } from "@shared/performance/cohorts";
+export type { PerformanceCohorts };
 
 /** Region key: derived from the label ("NL/BE" → "NLBE"); "OTH" is the catch-all. */
 export type PerformanceRegion = string;
@@ -2540,7 +2563,7 @@ export type PerformanceAccountMap = { id: string; region: PerformanceRegion };
 /** A named region of the brand (key/flag derived server-side from label / first country). */
 export type PerformanceRegionDef = { key: PerformanceRegion; label: string; flag: string; countries: string[] };
 /** A product line (front-end offer): line items by title keywords (include / exclude), ad campaigns by name keywords. */
-export type PerformanceProductLineDef = { key: string; label: string; include: string[]; exclude: string[]; campaigns: string[] };
+export type PerformanceProductLineDef = { key: string; label: string; include: string[]; exclude: string[]; campaigns: string[]; fallbackMargin: number | null };
 
 export type PerformanceConfig = {
   brandId: string;
@@ -2553,6 +2576,8 @@ export type PerformanceConfig = {
   regions: PerformanceRegionDef[];
   /** product lines in display order; "Other / unassigned" is implied last; empty = no product breakdown */
   productLines: PerformanceProductLineDef[];
+  /** fallback gross margin (fraction) for line items in no product line; null = not set */
+  otherFallbackMargin: number | null;
   syncEveryMinutes: number;
   /** the shop's currency (ISO code; EUR until Shopify has been reached) — every money figure is shown in it */
   currency: string;
@@ -2598,7 +2623,8 @@ export type PerformanceConfigPatch = Partial<{
   /** named regions (label + ISO-2 countries); null = back to NL/BE, UK, USA */
   regions: Array<{ label: string; countries: string[] }> | null;
   /** product lines (label + keywords); null = none */
-  productLines: Array<{ label: string; include: string[]; exclude: string[]; campaigns: string[] }> | null;
+  productLines: Array<{ label: string; include: string[]; exclude: string[]; campaigns: string[]; fallbackMargin: number | null }> | null;
+  otherFallbackMargin: number | null;
   syncEveryMinutes: number;
   shopifyShopDomain: string | null; shopifyToken: string | null; shopifyClientId: string | null; shopifyClientSecret: string | null;
   amazonClientId: string | null; amazonClientSecret: string | null; amazonRefreshToken: string | null;
@@ -2643,8 +2669,9 @@ export function testPerformanceSource(brandId: string, source: PerformanceSource
   return post(`/api/performance/test?brandId=${encodeURIComponent(brandId)}&source=${source}`, {});
 }
 
-export function startPerformanceSync(brandId: string, full = false): Promise<{ started: boolean; running: boolean }> {
-  return post(`/api/performance/sync?brandId=${encodeURIComponent(brandId)}${full ? "&full=1" : ""}`, {});
+export function startPerformanceSync(brandId: string, full = false, history = false): Promise<{ started: boolean; running: boolean }> {
+  const flag = full ? "&full=1" : history ? "&history=1" : "";
+  return post(`/api/performance/sync?brandId=${encodeURIComponent(brandId)}${flag}`, {});
 }
 
 export function getPerformanceStatus(brandId: string): Promise<{ sync: PerformanceSyncState[]; running: boolean }> {
@@ -2656,6 +2683,12 @@ export function getPerformanceHours(
 ): Promise<{ dataset: PerformanceDataset; source: "mock" | "live" }> {
   const q = new URLSearchParams({ brandId, from: String(Math.floor(fromMs)), to: String(Math.floor(toMs)) });
   return get(`/api/performance/hours?${q.toString()}`);
+}
+
+/** Offer economics: cohort sums per month and front-end group (region null = all countries). */
+export function getPerformanceCohorts(brandId: string, region: string | null): Promise<PerformanceCohorts> {
+  const q = new URLSearchParams({ brandId, region: region ?? "all" });
+  return get(`/api/performance/cohorts?${q.toString()}`);
 }
 
 // ── Personal access tokens (Inana MCP server) ─────────────────────────

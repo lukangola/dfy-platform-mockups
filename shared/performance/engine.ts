@@ -383,31 +383,37 @@ export function customRange(now: number, from: string, to: string, tz?: string):
 
 const MAX_POINTS = 400;
 
+/**
+ * Bucket start times in [t0, t1): fixed hours, or calendar days in `tz` (so a day is 23 or 25 hours
+ * long across a clock change and every bucket after it still starts at midnight). Bucket i ends
+ * where bucket i + 1 starts; the last one ends at t1.
+ */
+export function bucketStarts(t0: number, t1: number, grain: Grain, tz?: string): number[] {
+  const out: number[] = [];
+  for (let t = t0; t < t1 && out.length <= MAX_POINTS;) {
+    out.push(t);
+    const next = grain === "hour" ? t + HOUR : shiftDays(t, tz, 1);
+    t = next > t ? next : t + DAY;
+  }
+  return out;
+}
+
 /** One point per bucket (hour or day); the metric is computed per bucket. */
 export function series(
   D: Dataset, t0: number, t1: number, grain: Grain, region: RegionKey | null,
-  pick: (m: Metrics) => number | null,
+  pick: (m: Metrics) => number | null, tz?: string,
 ): number[] {
-  const step = grain === "hour" ? HOUR : DAY;
-  const pts: number[] = [];
-  for (let t = t0; t < t1; t += step) {
-    const e = Math.min(t + step, t1);
-    const v = pick(metrics(agg(D, t, e, region)));
-    pts.push(v == null || !Number.isFinite(v) ? 0 : v);
-    if (pts.length > MAX_POINTS) break;
-  }
-  return pts;
+  const starts = bucketStarts(t0, t1, grain, tz);
+  return starts.map((t, i) => {
+    const v = pick(metrics(agg(D, t, starts[i + 1] ?? t1, region)));
+    return v == null || !Number.isFinite(v) ? 0 : v;
+  });
 }
 
 /** Per-platform spend per bucket. */
-export function platSeries(D: Dataset, t0: number, t1: number, grain: Grain, platKey: PlatformKey): number[] {
-  const step = grain === "hour" ? HOUR : DAY;
-  const pts: number[] = [];
-  for (let t = t0; t < t1; t += step) {
-    pts.push(agg(D, t, Math.min(t + step, t1), null).plat[platKey]);
-    if (pts.length > MAX_POINTS) break;
-  }
-  return pts;
+export function platSeries(D: Dataset, t0: number, t1: number, grain: Grain, platKey: PlatformKey, tz?: string): number[] {
+  const starts = bucketStarts(t0, t1, grain, tz);
+  return starts.map((t, i) => agg(D, t, starts[i + 1] ?? t1, null).plat[platKey]);
 }
 
 /* ---------- platform attribution (MOCK — replaced by platform-reported conversions in Phase 4) ---------- */

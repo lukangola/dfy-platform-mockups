@@ -30,7 +30,7 @@ import { uploadsRouter } from "./routes/uploads.js";
 import { adConsoleRouter } from "./routes/adConsole.js";
 import { adPipelineRouter } from "./routes/adPipeline.js";
 import { jobsRouter } from "./routes/jobs.js";
-import { performanceEnabled, performanceRouter } from "./routes/performance.js";
+import { performanceRouter } from "./routes/performance.js";
 import { startPerformanceSyncLoop } from "./lib/performance/sync.js";
 import { apiTokensRouter } from "./routes/apiTokens.js";
 import { mountInanaMcp } from "./mcp/http.js";
@@ -146,9 +146,9 @@ async function startServer() {
   // Ad Pipeline Kanban — Idea → In Production → Ready; managers + admins, gated inside the router.
   app.use("/api/ad-pipeline", adPipelineRouter);
   app.use("/api/jobs", jobsRouter);
-  // Performance dashboard — feature-flagged (routes/performance.ts answers 404 in prod unless FEATURE_PERFORMANCE=1)
+  // Performance dashboard — managers + admins; each brand stays locked until an admin unlocks it (Settings → Clients)
   app.use("/api/performance", performanceRouter);
-  if (performanceEnabled()) startPerformanceSyncLoop();
+  startPerformanceSyncLoop();
   // Personal access tokens for the MCP server (Settings → Claude / MCP).
   app.use("/api/tokens", apiTokensRouter);
 

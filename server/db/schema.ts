@@ -71,6 +71,13 @@ export const brands = pgTable("brands", {
    */
   isDfyClient: boolean("is_dfy_client").notNull().default(false),
   /**
+   * Unlocks the Performance dashboard (ecom KPIs from Shopify / Amazon / Meta /
+   * Google) for this brand. The menu item shows on every brand for managers and
+   * admins, but the page and /api/performance stay locked (and the background
+   * sync skips the brand) until an admin flips this in Settings → Clients.
+   */
+  performanceEnabled: boolean("performance_enabled").notNull().default(false),
+  /**
    * Ad Creative Console niche classification. Auto-detected on setup by
    * classifying the brand's products (e.g. "skincare" vs "supplement") so the
    * brand can be attached to the matching shared `niche_streams` row. NULL =
@@ -923,6 +930,8 @@ export const performanceClientConfigs = pgTable("performance_client_configs", {
   /** product lines (front-end offers) in display order, [{ label, include: ["laundry"], exclude: ["protection"], campaigns: ["laundry"] }];
    *  line items are matched by title (first line whose include matches and no exclude matches), ad campaigns by name; null = none */
   productLines: jsonb("product_lines"),
+  /** fallback gross margin (0–0.99) for line items in no product line; null = not set */
+  otherFallbackMargin: numeric("other_fallback_margin", { precision: 5, scale: 4 }),
   syncEveryMinutes: integer("sync_every_minutes").notNull().default(10),
   shopifyShopDomain: text("shopify_shop_domain"),
   /** legacy custom app (created in the admin before 2026): its static Admin API access token */
@@ -991,6 +1000,8 @@ export const performanceOrders = pgTable(
     cogs: numeric("cogs", { precision: 12, scale: 2 }),
     /** every line item had a unit cost → the order's margin is trustworthy */
     cogsComplete: boolean("cogs_complete").notNull().default(false),
+    /** net sales refunded (Σ refunds[].refund_line_items[].subtotal), without tax and shipping */
+    refundedNet: numeric("refunded_net", { precision: 12, scale: 2 }).notNull().default("0"),
   },
   (t) => [
     uniqueIndex("performance_orders_brand_order_uq").on(t.brandId, t.channel, t.shopifyOrderId),
@@ -1112,6 +1123,8 @@ export const performanceOrderLines = pgTable(
     /** gross − discounts allocated to the line */
     net: numeric("net", { precision: 12, scale: 2 }).notNull(),
     productLine: text("product_line").notNull().default("OTH"),
+    /** Shopify unit cost of the variant at sync time; null = no cost in Shopify (fallback margin applies) */
+    unitCost: numeric("unit_cost", { precision: 12, scale: 4 }),
   },
   (t) => [
     uniqueIndex("performance_order_lines_order_line_uq").on(t.orderId, t.lineId),

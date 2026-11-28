@@ -4,41 +4,42 @@
  *   GET  /api/performance/config?brandId=        → { config, sync[] }   economics, source, connection state, freshness
  *   PUT  /api/performance/config?brandId=        → { config }           save config / credentials (secrets encrypted at rest)
  *   POST /api/performance/test?brandId=&source=  → { result }           credential check against Shopify / Amazon / Meta / Google
- *   POST /api/performance/sync?brandId=[&full=1] → 202 { started }      run a sync now (full = wipe + backfill)
+ *   POST /api/performance/sync?brandId=[&full=1|&history=1] → 202 { started }  run a sync now (full = wipe + backfill; history = re-pull Shopify orders from the backfill start without wiping)
  *   GET  /api/performance/status?brandId=        → { sync[], running }  poll while a sync runs
  *   GET  /api/performance/hours?brandId=&from=&to= → { dataset, source } hourly buckets in [from, to]
+ *   GET  /api/performance/cohorts?brandId=&region=CA|US|OTH|all → CohortResponse  offer economics (cohort LTV vs CAC)
  *   GET  /api/performance/shopify/install?brandId=&origin= → 302 to Shopify's authorize page (Partner app install flow)
  *   GET  /api/performance/shopify/callback?code&hmac&shop&state → stores the token, 302 back to the dashboard
+ *   GET  /api/performance/google/connect?brandId=&origin=  → 302 to Google's consent page ("Connect Google")
+ *   GET  /api/performance/google/callback?code&state        → stores the refresh token, 302 back to the dashboard
  *
- * Feature-flagged: in production the router answers 404 unless FEATURE_PERFORMANCE=1.
+ * Per-brand lock: every brand-scoped route answers 403 { locked: true } until an admin unlocks the
+ * brand (brands.performance_enabled, Settings → Clients). The OAuth callbacks only finish a flow
+ * that a brand-scoped route started, so they need no separate check.
  */
 import { eq } from "drizzle-orm";
 import { type Request, type Response, Router } from "express";
 import { db, schema } from "../lib/db.js";
-import { isDev } from "../lib/env.js";
 import { requireManager } from "../lib/auth.js";
 import { canSeeBrand } from "../lib/brandAccess.js";
 import { getClientConfig, publicConfig, saveClientConfig, type ConfigPatch } from "../lib/performance/config.js";
 import { getDataSource } from "../lib/performance/source.js";
 import { clearBrandData, getSyncStates, isSyncRunning, runBrandSync } from "../lib/performance/sync.js";
+import { clearCohortCache, cohortReport } from "../lib/performance/cohorts.js";
 import { REQUIRED_SCOPES, forgetShopifyToken, testShopify } from "../lib/performance/shopify.js";
 import { createShopifyInstallUrl, exchangeShopifyCode, shopifyShopHost, storeShopifyTokens, takeShopifyInstallState, verifyShopifyCallbackHmac } from "../lib/performance/shopifyOAuth.js";
 import { testMeta } from "../lib/performance/meta.js";
 import { testGoogle } from "../lib/performance/googleAds.js";
+import { createGoogleConnectUrl, exchangeGoogleCode, takeGoogleConnectState } from "../lib/performance/googleOAuth.js";
 import { testAmazon } from "../lib/performance/amazon.js";
 import { hasSecretsKey } from "../lib/performance/secrets.js";
 
 export const performanceRouter: Router = Router();
 
-export const performanceEnabled = (): boolean => isDev || process.env.FEATURE_PERFORMANCE === "1";
-
-performanceRouter.use((_req, res, next) => {
-  if (!performanceEnabled()) { res.status(404).json({ error: "Not found" }); return; }
-  next();
-});
 performanceRouter.use(requireManager);
 
-/** Resolves the brand for the request, enforcing team + brand visibility. 404 on denial (no existence leak). */
+/** Resolves the brand for the request, enforcing team + brand visibility (404 on denial, no existence leak)
+ *  and the per-brand unlock (403 { locked: true } until an admin turns Performance on for the brand). */
 async function loadBrand(req: Request, res: Response) {
   const brandId = typeof req.query.brandId === "string" ? req.query.brandId : "";
   if (!brandId) { res.status(400).json({ error: "brandId is required" }); return null; }
@@ -46,6 +47,10 @@ async function loadBrand(req: Request, res: Response) {
   const [brand] = await db.select().from(schema.brands).where(eq(schema.brands.id, brandId)).limit(1);
   if (!brand || brand.teamId !== auth.team.id || !(await canSeeBrand(auth.user.id, auth.role, brandId))) {
     res.status(404).json({ error: "Brand not found" });
+    return null;
+  }
+  if (!brand.performanceEnabled) {
+    res.status(403).json({ error: "Performance is locked for this brand. An admin can unlock it in Settings → Clients.", locked: true });
     return null;
   }
   return brand;
@@ -80,6 +85,7 @@ performanceRouter.put("/config", async (req, res) => {
       return;
     }
     await saveClientConfig(brand.id, patch);
+    clearCohortCache(brand.id);
     const config = await getClientConfig(brand.id, brand.name);
     res.json({ config: publicConfig(config) });
   } catch (err) { fail(res, err); }
@@ -130,6 +136,48 @@ performanceRouter.get("/shopify/callback", async (req, res) => {
   }
 });
 
+/**
+ * "Connect Google": Google's own consent page instead of a hand-made refresh token (see
+ * googleOAuth.ts). Needs the OAuth client id + secret saved first; `origin` as for Shopify.
+ */
+performanceRouter.get("/google/connect", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    if (!hasSecretsKey()) { res.status(400).json({ error: "CONNECTIONS_KEY is not set in .env.local — the refresh token can't be stored encrypted" }); return; }
+    const config = await getClientConfig(brand.id, brand.name);
+    const { clientId, clientSecret } = config.google;
+    if (!clientId || !clientSecret) { res.status(400).json({ error: "Save the OAuth client id and client secret first" }); return; }
+    const origin = process.env.PUBLIC_APP_URL ?? (typeof req.query.origin === "string" ? req.query.origin : "");
+    res.redirect(302, createGoogleConnectUrl({ brandId: brand.id, clientId, origin }));
+  } catch (err) { fail(res, err); }
+});
+
+performanceRouter.get("/google/callback", async (req, res) => {
+  const q = req.query as Record<string, unknown>;
+  const pending = takeGoogleConnectState(typeof q.state === "string" ? q.state : "");
+  if (!pending) {
+    res.status(400).type("text/plain").send("This Google connect link has expired or was already used. Go back to Inana and click \"Connect Google\" again.");
+    return;
+  }
+  const back = (params: Record<string, string>) => res.redirect(302, `${pending.origin}/workspace/performance?${new URLSearchParams(params).toString()}`);
+  try {
+    const auth = req.auth!;
+    const [brand] = await db.select().from(schema.brands).where(eq(schema.brands.id, pending.brandId)).limit(1);
+    if (!brand || brand.teamId !== auth.team.id || !(await canSeeBrand(auth.user.id, auth.role, brand.id))) throw new Error("Brand not found");
+    if (typeof q.error === "string") throw new Error(q.error === "access_denied" ? "Access was not allowed on Google's consent screen" : `Google: ${q.error}`);
+    const config = await getClientConfig(brand.id, brand.name);
+    const { clientId, clientSecret } = config.google;
+    if (!clientId || !clientSecret) throw new Error("The OAuth client was changed while connecting — save it and try again");
+    const code = typeof q.code === "string" ? q.code : "";
+    if (!code) throw new Error("Google did not return an authorization code");
+    const refreshToken = await exchangeGoogleCode({ clientId, clientSecret, code, origin: pending.origin });
+    await saveClientConfig(brand.id, { googleRefreshToken: refreshToken });
+    back({ google: "connected" });
+  } catch (err) {
+    back({ google: "error", message: (err instanceof Error ? err.message : String(err)).slice(0, 300) });
+  }
+});
+
 performanceRouter.post("/test", async (req, res) => {
   try {
     const brand = await loadBrand(req, res); if (!brand) return;
@@ -153,9 +201,10 @@ performanceRouter.post("/sync", async (req, res) => {
     const brand = await loadBrand(req, res); if (!brand) return;
     if (isSyncRunning(brand.id)) { res.status(202).json({ started: false, running: true }); return; }
     const full = req.query.full === "1";
+    const history = !full && req.query.history === "1";
     if (full) await clearBrandData(brand.id);
-    void runBrandSync(brand.id, brand.name, { full });
-    res.status(202).json({ started: true, running: true, full });
+    void runBrandSync(brand.id, brand.name, { full, history });
+    res.status(202).json({ started: true, running: true, full, history });
   } catch (err) { fail(res, err); }
 });
 
@@ -177,4 +226,24 @@ performanceRouter.get("/hours", async (req, res) => {
     const dataset = await getDataSource(config).fetchHours(from, to);
     res.json({ dataset, source: config.dataSource });
   } catch (err) { fail(res, err); }
+});
+
+performanceRouter.get("/cohorts", async (req, res) => {
+  let brandName = "unknown brand";
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    brandName = brand.name;
+    const config = await getClientConfig(brand.id, brand.name);
+    if (config.dataSource !== "live") { res.status(400).json({ error: "Offer economics needs live data (connect Shopify first)" }); return; }
+    const r = typeof req.query.region === "string" ? req.query.region : "all";
+    if (r !== "all" && r !== "OTH" && !config.regions.some((x) => x.key === r)) { res.status(400).json({ error: `Unknown region "${r}"` }); return; }
+    const region = r === "all" ? null : r;
+    const t = Date.now();
+    const report = await cohortReport(config, region);
+    if (Date.now() - t > 3000) console.warn(`[performance] cohorts for ${brand.name} took ${Date.now() - t} ms`);
+    res.json(report);
+  } catch (err) {
+    console.error(`[performance] cohorts failed for ${brandName}`, err);
+    fail(res, err);
+  }
 });

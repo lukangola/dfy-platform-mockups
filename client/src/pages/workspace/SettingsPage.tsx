@@ -17,7 +17,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  AlertTriangle, Building2, Check, ChevronDown, Copy, Crown, FolderOpen, Headset, KeyRound, Loader2, Mail,
+  AlertTriangle, BarChart3, Building2, Check, ChevronDown, Copy, Crown, FolderOpen, Headset, KeyRound, Loader2, Mail,
   Plug, RefreshCw, Shield, ShieldCheck, Trash2, UserMinus, UserPlus, Users, X,
 } from "lucide-react";
 import { McpTab } from "@/components/settings/McpTab";
@@ -33,6 +33,7 @@ import {
   setMemberBrands,
   createPasswordReset,
   setBrandDfyClient,
+  setBrandPerformance,
   type Brand,
   type MemberBrandAccess,
   type TeamSnapshot,
@@ -74,9 +75,14 @@ export default function SettingsPage() {
   const { user, role, logout } = useAuth();
   const { brands: brandsFromContext, loading: brandsLoading } = useBrand();
   const brands = brandsFromContext ?? [];
-  // Settings sub-tabs. "clients" is admin-only (flag DFY brands); members and
-  // managers only ever see "team".
-  const [tab, setTab] = useState<"team" | "clients" | "mcp">("team");
+  // Settings sub-tabs. "clients" is admin-only (flag DFY brands, unlock
+  // Performance); members and managers only ever see "team". ?tab=clients opens
+  // it directly (the Performance lock screen links here).
+  const [tab, setTab] = useState<"team" | "clients" | "mcp">(() => {
+    const q = new URLSearchParams(window.location.search).get("tab");
+    return q === "clients" || q === "mcp" ? q : "team";
+  });
+  useEffect(() => { if (tab === "clients" && role && role !== "admin") setTab("team"); }, [tab, role]);
   const [team, setTeam] = useState<TeamSnapshot | null>(null);
   // Manage-workspaces modal — null when closed; object holds the
   // target member's userId + display name while open.
@@ -163,7 +169,7 @@ export default function SettingsPage() {
               {tab === "team"
                 ? "Manage who can access this workspace, set roles, and invite new members."
                 : tab === "clients"
-                  ? "Flag brands as Done-For-You clients to unlock the Client Console for managers and admins."
+                  ? "Flag Done-For-You clients (Client Console) and unlock the Performance dashboard per brand."
                   : "Plug your brands' knowledge into Claude Desktop or Claude Code with a personal token."}
             </p>
           </div>
@@ -686,45 +692,78 @@ function RoleSelect({ value, onChange }: { value: TeamRole; onChange: (next: Tea
 
 // ── Clients tab ──────────────────────────────────────────────────────
 //
-// Admin-only. Lists every brand on the team and lets the admin flag which
-// ones are Done-For-You clients. Flipping the flag unlocks the Client Command
-// Center (share links + feedback triage) for managers and admins on that
-// brand. Driven from BrandContext so toggling immediately reflects in the
-// sidebar nav + BrandSwitcher after refreshBrands().
+// Admin-only. Lists every brand on the team with two switches:
+//   - Client Console: flags the brand as a Done-For-You client, which unlocks
+//     the Client Command Center (share links + feedback triage).
+//   - Performance: unlocks the Performance dashboard (the menu item shows on
+//     every brand, but the page, its API and the background sync stay locked
+//     until this is on).
+// Driven from BrandContext so toggling immediately reflects in the sidebar nav
+// + BrandSwitcher after refreshBrands().
+type ClientFlag = "dfy" | "performance";
+
+function FlagSwitch({ on, busy, disabled, onClick, title }: { on: boolean; busy: boolean; disabled: boolean; onClick: () => void; title: string }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      role="switch"
+      aria-checked={on}
+      aria-label={title}
+      title={title}
+      className={`relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
+        on ? "bg-cyan-500/40 border border-cyan-500/50" : "bg-white/[0.06] border border-white/[0.1]"
+      }`}
+    >
+      <span
+        className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white transition-all ${
+          on ? "left-[22px]" : "left-[3px]"
+        } ${busy ? "opacity-60" : ""}`}
+      />
+      {busy && (
+        <Loader2 size={11} className="animate-spin text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+      )}
+    </button>
+  );
+}
+
 function ClientsTab() {
   const { brands, refreshBrands } = useBrand();
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<{ id: string; flag: ClientFlag } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function toggle(brand: Brand) {
-    if (busyId) return;
-    setBusyId(brand.id);
+  async function toggle(brand: Brand, flag: ClientFlag) {
+    if (busy) return;
+    setBusy({ id: brand.id, flag });
     setError(null);
     try {
-      await setBrandDfyClient(brand.id, !brand.isDfyClient);
+      if (flag === "dfy") await setBrandDfyClient(brand.id, !brand.isDfyClient);
+      else await setBrandPerformance(brand.id, !brand.performanceEnabled);
       await refreshBrands();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setBusyId(null);
+      setBusy(null);
     }
   }
 
   const dfyCount = brands.filter((b) => b.isDfyClient).length;
+  const perfCount = brands.filter((b) => b.performanceEnabled).length;
 
   return (
     <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 gap-4">
         <div>
           <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1">
-            Done-For-You clients
+            Brands
           </div>
           <div className="text-sm text-white/85">
-            {dfyCount} of {brands.length} brand{brands.length === 1 ? "" : "s"} flagged
+            {dfyCount} Done-For-You client{dfyCount === 1 ? "" : "s"} · Performance unlocked on {perfCount} of {brands.length}
           </div>
         </div>
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-cyan-300/70 uppercase tracking-wider">
-          <Headset size={12} /> Client Console
+        <div className="flex items-center gap-3 text-[10px] font-mono text-cyan-300/70 uppercase tracking-wider shrink-0">
+          <span className="w-11 text-center flex flex-col items-center gap-0.5"><Headset size={12} />Console</span>
+          <span className="w-11 text-center flex flex-col items-center gap-0.5"><BarChart3 size={12} />Perf.</span>
         </div>
       </div>
 
@@ -742,8 +781,9 @@ function ClientsTab() {
       ) : (
         <div className="space-y-2">
           {brands.map((b) => {
-            const on = Boolean(b.isDfyClient);
-            const busy = busyId === b.id;
+            const dfy = Boolean(b.isDfyClient);
+            const perf = Boolean(b.performanceEnabled);
+            const status = [dfy ? "Done-For-You client" : null, perf ? "Performance unlocked" : null].filter(Boolean).join(" · ");
             return (
               <div
                 key={b.id}
@@ -763,32 +803,25 @@ function ClientsTab() {
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-white/85 truncate">{b.name}</div>
                   <div className="text-[10px] font-mono mt-0.5">
-                    {on ? (
-                      <span className="text-cyan-300/80">Done-For-You client</span>
-                    ) : (
-                      <span className="text-white/30">Standard brand</span>
-                    )}
+                    {status ? <span className="text-cyan-300/80">{status}</span> : <span className="text-white/30">Standard brand</span>}
                   </div>
                 </div>
-                <button
-                  onClick={() => void toggle(b)}
-                  disabled={busy}
-                  role="switch"
-                  aria-checked={on}
-                  title={on ? "Disable Client Console for this brand" : "Enable Client Console for this brand"}
-                  className={`relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
-                    on ? "bg-cyan-500/40 border border-cyan-500/50" : "bg-white/[0.06] border border-white/[0.1]"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white transition-all ${
-                      on ? "left-[22px]" : "left-[3px]"
-                    } ${busy ? "opacity-60" : ""}`}
+                <div className="flex items-center gap-3 shrink-0">
+                  <FlagSwitch
+                    on={dfy}
+                    busy={busy?.id === b.id && busy.flag === "dfy"}
+                    disabled={busy !== null}
+                    onClick={() => void toggle(b, "dfy")}
+                    title={dfy ? `Disable Client Console for ${b.name}` : `Enable Client Console for ${b.name}`}
                   />
-                  {busy && (
-                    <Loader2 size={11} className="animate-spin text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                  )}
-                </button>
+                  <FlagSwitch
+                    on={perf}
+                    busy={busy?.id === b.id && busy.flag === "performance"}
+                    disabled={busy !== null}
+                    onClick={() => void toggle(b, "performance")}
+                    title={perf ? `Lock Performance for ${b.name}` : `Unlock Performance for ${b.name}`}
+                  />
+                </div>
               </div>
             );
           })}
@@ -796,7 +829,8 @@ function ClientsTab() {
       )}
 
       <p className="text-[10px] font-mono text-white/30 leading-relaxed mt-4">
-        Flagging a brand unlocks the <span className="text-cyan-300/70">Client Console</span> in the sidebar for managers and admins — where you mint client share links and triage their feedback. Non-client brands stay hidden from it.
+        <span className="text-cyan-300/70">Console</span> flags a Done-For-You client and unlocks the Client Console (client share links and feedback triage) for managers and admins.{" "}
+        <span className="text-cyan-300/70">Perf.</span> unlocks the Performance dashboard for the brand. Locked brands still show the menu item, with a lock, and their data isn't synced.
       </p>
     </div>
   );

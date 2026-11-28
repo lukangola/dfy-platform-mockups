@@ -15,6 +15,11 @@ you need the manager or admin role). **Performance** also appears in the left na
 under Dashboard. The amber **MOCK DATA** pill means the numbers are generated, not real.
 
 What to click:
+- **Charts** (control bar) or the small expand icon on any KPI card — opens a big line chart of the
+  selected date range. Pick the countries, **Country total / By product**, **Compare separately /
+  Combine into one line**, the points (**Hour / Day / Week**; weeks are 7 calendar days counted back
+  from the end of the range) and the metric; **Also chart** stacks more metrics underneath, **Table**
+  shows the same numbers. Margin metrics are greyed out by product (no cost of goods per product).
 - **Today / Yesterday / Last 3 days / Last 7 days / Last 30 days / This month / Year to date /
   Custom** — cards, tables and sparklines rescope; ranges of up to 3 days are hourly, longer ones
   daily. "Last N days" are the N full days ending yesterday (today left out, as in Ads Manager).
@@ -29,6 +34,7 @@ What to click:
   red = bad; NCPA/CPA invert; spend is grey = neutral). Off hides them.
 - Hover any sparkline for the bucket's time and value. **Refresh** pulls new orders and spend from the connected sources (an incremental sync, same as "Sync now") and reloads when it is done; the button reads "Syncing…" meanwhile. On mock data it just reloads.
 - Switch brand in the top-left switcher: every brand gets its own mock series.
+- **Offer economics** (switch next to Refresh): customers grouped by the month of their first order and by what that order contained (GGK only, Laundry only, Both, Other). Cards show LTV:CAC after 90/180/365 days, gross profit per customer, payback in days and how much cost of goods is estimated. Payback = the first 30-day step where gross profit per customer reaches CAC ("not within N days" when the data runs out). The 90/180/365-day milestones can only be picked once a cohort is that old. CAC = all ad spend in the country (or the whole shop with Country = Total) during the cohort month ÷ that month's new customers, the same for every group; spend before the first synced order is not counted, so the first month can be partial. Meta returns hourly spend only for the last ~13 months; for older months the CAC uses Meta's daily campaign × country spend (the same totals where both exist). The NCPA per offer from the Daily view is shown as a reference. Under the curve, **LTV:CAC by month since first order** draws one line per cohort month (M0 = first order, Mk = day 30·k, up to M12) with a dot where it reaches 1.0 and a chip per cohort with its break-even month; its own buttons pick the product line, the Country dropdown and the cohort range apply. Cohorts without ad spend or with fewer than 30 customers in the group are listed, not drawn. A **Lines** switch turns it into averages: one line per product line (Country dropdown applies) or one per country (product-line buttons apply), weighted like the cards, so the break-even chip equals the card's payback. Gross profit = net sales after discounts and refunds − cost of goods. Cost is the Shopify "Cost per item" at sync time (no cost history, so re-pulled old orders carry today's cost); lines without one use the product line's `| margin: 75%` (accepts `75`, `75%`, `72,5`; a value between 0 and 1 like `0.75` is rejected with a hint) or, failing that, the "Fallback margin for Other (%)" field. Needs the full order history: Shopify "Read all orders", then Data sources → **Re-pull order history (keeps data)**. It re-reads every Shopify order since 1 Jan last year without deleting anything and refreshes the cached customer order counts (the sync clears `performance_customers` first so new-customer flags are recomputed). Spec: `docs/superpowers/specs/2026-11-26-offer-economics-cohort-ltv-design.md`, plan: `docs/superpowers/plans/2026-11-26-offer-economics-cohort-ltv.md`.
 
 Reconciliation that must always hold (checked in the browser on 2026-11-09, all four ranges):
 every KPI card equals the Total row's matching column; region rows sum to the Total row;
@@ -105,10 +111,28 @@ platform-table spend equals the Meta / Google / TikTok columns of the Total row.
    country shares; each slice is stored with its country and mapped to the regions exactly like
    orders. The account's region is only the fallback for days without country rows. One ad
    account serving several markets is therefore fine.
-4. **Google Ads**: developer token (API Center of the MCC), OAuth client id + secret (Google Cloud →
-   Credentials, Desktop/Web app), a refresh token for that client (OAuth playground or the
-   Google Ads API `generate_user_credentials` helper), optional MCC id, and customer ids with region:
-   `1234567890:NLBE`. Click **Test connection**.
+4. **Google Ads**: no developer token any more (Google retired them on 9 Sep 2026; access is granted
+   to the Google Cloud project). In a Cloud project: enable the **Google Ads API**, apply for
+   **Explorer access** on the Google Ads API Overview page (needed for production accounts), set up
+   the consent screen (Google Auth Platform, add your Google login as test user) and create an OAuth
+   client of type **Web application** with the redirect URI
+   `http://localhost:3000/api/performance/google/callback` (the app's origin + that path; the card
+   prints it). In the Google Ads card paste OAuth client id + secret, optional MCC id (needed when
+   your login reaches the account through a manager account), and customer ids with region:
+   `1234567890:NLBE`. Then click **Connect Google**: Google asks you to pick the login that can see
+   the Ads account and to allow access, and sends you back with the refresh token already stored
+   (encrypted, never shown). Click **Test connection**. While the consent screen is in "Testing" the
+   refresh token expires after 7 days: click **Reconnect Google** to renew it ("In production" needs
+   a homepage and a privacy-policy URL on the Branding page). Fallback without the button: generate
+   the refresh token in the OAuth Playground with your own client (redirect URI
+   `https://developers.google.com/oauthplayground`, scope `https://www.googleapis.com/auth/adwords`)
+   and paste it into the Refresh token field.
+   Spend is split by country like Meta's: Google refuses the hour segment on its location reports,
+   so a daily `user_location_view` query (the user's physical country, all campaign types incl.
+   Performance Max, adds up to the account total) gives each day's country shares, every hour is
+   pro-rated by them and mapped to the regions like orders. The account's region is only the
+   fallback for days without country rows. One Google Ads account serving several markets is
+   therefore fine. Accounts synced before this split are re-pulled once in full.
 5. Set **Data source = Live** and click **Save & sync now**. The dashboard then formats money in the
    shop's currency and starts "Today" at the shop's midnight (both from Shopify's `shop.json`, shown in
    the Shopify card and the footer) — so Today matches the Shopify admin and Ads Manager, not the
@@ -142,8 +166,9 @@ platform-table spend equals the Meta / Google / TikTok columns of the Total row.
 - **Meta**: a System-user token is long-lived and belongs to the business, not to a person's
   login, and carries only `ads_read`. An OAuth "Log in with Facebook" would give a 60-day token tied
   to one person and require a Meta app review for `ads_read`.
-- **Google Ads**: there is no token alternative — Google requires OAuth. The one-time consent
-  produces the refresh token you paste; after that the server refreshes access tokens itself.
+- **Google Ads**: there is no token alternative — Google requires OAuth. **Connect Google** runs the
+  consent on Google's own page (one-time `state`, 10 minutes, `server/lib/performance/googleOAuth.ts`)
+  and stores the refresh token server-side; after that the server refreshes access tokens itself.
 - Secrets are stored AES-256-GCM encrypted (`CONNECTIONS_KEY`), never returned by any API
   (`GET /config` only says "set"), never put in URLs (Meta uses the Authorization header), and
   never logged. Nothing in the dashboard code calls a write endpoint on any platform.
@@ -169,7 +194,7 @@ New-customer rule (recomputed after every Shopify sync, selectable in the panel)
 `first_ever` = the customer's earliest order in our data AND the customer record was created inside the
 backfill window (older customers count as returning); `window_days` = no earlier order by the same
 customer within N days. Guests are keyed by email; orders without customer or email count as new.
-Cancelled/voided and test orders are stored but excluded. Refunds are not netted yet (Phase 5).
+Cancelled/voided and test orders are stored but excluded. Refunds are stored per order (`refunded_net`) and netted in Offer economics; the Daily view does not net them yet (Phase 5).
 
 Amazon data notes (`channel = amazon` rows in `performance_orders`, same hourly buckets, no engine change):
 - **Order key** = the Amazon order id (`302-1234567-1234567`), stored in the `shopify_order_id`
@@ -199,7 +224,7 @@ Amazon data notes (`channel = amazon` rows in `performance_orders`, same hourly 
   page by page, and backs off on 429 using `x-amzn-RateLimit-Limit`. Incremental runs are small.
 
 API versions (env overrides): `SHOPIFY_API_VERSION` (2025-01), `META_GRAPH_VERSION` (v23.0),
-`GOOGLE_ADS_API_VERSION` (v22); Amazon uses Orders API v0, Sellers v1, Tokens 2021-03-01. If a
+`GOOGLE_ADS_API_VERSION` (v26); Amazon uses Orders API v0, Sellers v1, Tokens 2021-03-01. If a
 platform retires a version the Test button shows the error.
 
 ## Where things live
@@ -210,7 +235,8 @@ platform retires a version the Test button shows the error.
 | Per-client config (defaults + per-brand overrides, env defaults) | `server/lib/performance/config.ts` |
 | Data-source seam `fetchHours(from, to)` + source selection | `server/lib/performance/source.ts` |
 | MockSource (seeded generator, cached per hour) | `server/lib/performance/mockSource.ts` |
-| API: `GET /api/performance/config`, `GET /api/performance/hours` | `server/routes/performance.ts` |
+| API: `GET /api/performance/config`, `GET /api/performance/hours`, `GET /api/performance/cohorts?brandId=&region=all\|<region key>\|OTH` (offer economics; cached per brand and country: a config save or history re-pull drops the cache, a routine sync only marks it stale so the next request gets the cached report at once while a fresh one computes, cold ≈ 3–5 s) | `server/routes/performance.ts` |
+| Offer economics (cohort LTV vs CAC) | `server/lib/performance/cohorts.ts`, `shared/performance/cohorts.ts`, `client/src/components/OfferEconomicsView.tsx` |
 | Page | `client/src/pages/workspace/PerformancePage.tsx` |
 | Feature flag | `client/src/lib/featureFlags.ts` (`PERFORMANCE_ENABLED`) |
 | Connect-data-sources panel | `client/src/components/PerformanceSourcesPanel.tsx` |
@@ -235,6 +261,7 @@ and `ps: { PRODUCT: [spendPerRegion] }` (`Dataset.products`, "Other / unassigned
 | Source | First run | Every 10 min after |
 | --- | --- | --- |
 | Shopify orders | all orders since 1 Jan last year, 250/page | only orders whose `updated_at` moved past the cursor (new, edited, cancelled, refunded) |
+| Shopify refunds / unit_cost | stored per order and line item with the order (no extra request); unit cost is the cost cached at sync time | with every order upsert; "Re-pull order history (keeps data)" re-reads them for all orders since 1 Jan last year |
 | Shopify unit costs | one GraphQL request per 100 distinct variants seen in orders | only variants not cached yet, or cached > 30 days ago (or without SKU) and seen again |
 | Amazon orders | all orders created since 1 Jan last year, 100/page + one items call per live order | only orders whose `LastUpdateDate` moved past the cursor |
 | Meta spend | hourly rows since 1 Jan last year, 60-day chunks | last 3 days per account (late attribution settles) |
@@ -246,10 +273,22 @@ and `ps: { PRODUCT: [spendPerRegion] }` (`Dataset.products`, "Other / unassigned
 the range/country/compare controls only re-read the local database and never call Shopify or
 the ad platforms. "Full re-sync" is the only button that redoes the backfill.
 
-## Flags and env
+**A sync cannot hang forever.** A regular run takes about 10 seconds (Shopify, Meta and Google
+a few seconds each; the server log prints the time per source). If a connection dies mid-run
+(laptop sleep, network change), the source is cut off after 10 minutes (Amazon 30, a first pull
+or full re-sync 3 hours), shows "error" with "did not finish within … min", and the next run
+retries it. The database pool uses TCP keep-alive so a dead connection fails within seconds
+instead of waiting. Before this, one lost connection left the brand on "Syncing…" until the
+server was restarted.
 
-- Client: on in `pnpm dev`; in a production build only when `VITE_FEATURE_PERFORMANCE=1`.
-- Server: `/api/performance/*` answers 404 in production unless `FEATURE_PERFORMANCE=1`.
+## Access and env
+
+- Per-brand unlock: the **Performance** menu item shows on every brand for managers and admins.
+  A brand stays locked (lock icon in the menu, lock screen on the page, `/api/performance/*`
+  answers 403 `{ locked: true }`, background sync skips it) until an admin turns on its
+  **Perf.** switch in **Settings → Clients** (`brands.performance_enabled`, migration 0042,
+  `PATCH /api/brands/:id/performance`). This replaced the old `FEATURE_PERFORMANCE` /
+  `VITE_FEATURE_PERFORMANCE` env flags.
 - `PERFORMANCE_DATA_SOURCE=mock|live` — default for brands without a saved config (the panel's
   Data source setting wins per brand).
 - `CONNECTIONS_KEY` — 32-byte hex, encrypts stored credentials (already in Marcus's `.env.local`).
@@ -314,7 +353,7 @@ Laundry = products: laundry, durga | campaigns: laundry
    insights (Phase 4).
 2. Platform ROAS/CPA in the by-platform table still use mock attribution factors; platform-reported
    conversions come with the campaign-level pull (Phase 4).
-3. TikTok and Windsor.ai fallback (Phase 4). Refund netting, currency conversion across sources (the dashboard shows every figure in
+3. TikTok and Windsor.ai fallback (Phase 4). Refund netting in the Daily view, currency conversion across sources (the dashboard shows every figure in
    the Shopify shop's currency — CAD for Guests on Earth, EUR for wellbe — and cuts "Today" at the
    shop's midnight, both read from `shop.json` on every sync; Amazon totals and ad spend are stored
    in their own currency as-is and are not converted, so a USD ad account on a CAD shop would mix), auth hardening for

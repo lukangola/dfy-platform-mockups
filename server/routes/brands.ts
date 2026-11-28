@@ -174,6 +174,34 @@ brandsRouter.patch("/:id/dfy", requireAdmin, async (req: Request, res: Response)
 });
 
 /**
+ * PATCH /api/brands/:id/performance — unlock or lock the Performance dashboard.
+ *
+ * Admin-only, same shape as the DFY flag. The Performance menu item is visible
+ * on every brand; this flag decides whether the page and /api/performance answer
+ * for the brand and whether the background sync pulls its data.
+ * Body: `{ performanceEnabled: boolean }`.
+ */
+brandsRouter.patch("/:id/performance", requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const { team } = req.auth!;
+    const body = (req.body ?? {}) as { performanceEnabled?: unknown };
+    if (typeof body.performanceEnabled !== "boolean") {
+      return sendError(res, 400, "performanceEnabled must be a boolean");
+    }
+    const [row] = await db
+      .update(schema.brands)
+      .set({ performanceEnabled: body.performanceEnabled })
+      .where(and(eq(schema.brands.id, req.params.id), eq(schema.brands.teamId, team.id)))
+      .returning();
+    if (!row) return sendError(res, 404, "Brand not found");
+    res.json({ brand: row });
+  } catch (err) {
+    console.error("[brands] performance toggle failed:", err);
+    sendError(res, 500, err instanceof Error ? err.message : String(err));
+  }
+});
+
+/**
  * POST /api/brands
  * Body:
  *   {
