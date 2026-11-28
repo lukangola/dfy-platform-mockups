@@ -325,7 +325,7 @@ export default function PerformancePage() {
     } finally {
       setLoading(false);
     }
-  }, [activeBrandId, canUse]);
+  }, [activeBrandId, canUse, unlocked]); // unlocked: the brand list can arrive after mount
 
   useEffect(() => { void load(); }, [load]);
 
