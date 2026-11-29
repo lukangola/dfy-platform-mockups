@@ -174,6 +174,27 @@ export function aggProduct(D: Dataset, t0: number, t1: number, region: RegionKey
   return out;
 }
 
+/**
+ * Sums per hour of the day (index 0–23, the bucket's start hour in `tz`, or the browser's zone
+ * when none) over [t0, t1): every hour bucket in the window goes to the row of its local hour.
+ * Walks the same buckets as `agg(D, t0, t1, region)`, so the 24 rows add up to that exactly.
+ */
+export function hourOfDay(D: Dataset, t0: number, t1: number, region: RegionKey | null, tz?: string): Sums[] {
+  const out = Array.from({ length: 24 }, zeroSums);
+  if (D.hours.length === 0 || t1 <= t0) return out;
+  const i0 = Math.max(0, idxOf(D, t0));
+  const i1 = Math.min(D.hours.length - 1, idxOf(D, t1 - 1));
+  for (let i = i0; i <= i1; i++) {
+    const t = D.startMs + i * HOUR;
+    const h = (tz ? zonedParts(t, tz).h : new Date(t).getHours()) % 24;
+    const s = agg(D, t, t + HOUR, region), o = out[h];
+    o.ncO += s.ncO; o.rcO += s.rcO; o.ncR += s.ncR; o.rcR += s.rcR; o.cogs += s.cogs; o.spend += s.spend;
+    for (const p of PLATFORMS) o.plat[p.key] += s.plat[p.key];
+    o.salesRows += s.salesRows; o.adRows += s.adRows;
+  }
+  return out;
+}
+
 /* ---------- derived metrics ---------- */
 
 export interface Metrics {
