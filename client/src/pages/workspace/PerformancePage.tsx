@@ -33,7 +33,7 @@ import PerformanceChartDialog, { type ChartMetric } from "@/components/Performan
 import OfferEconomicsView from "@/components/OfferEconomicsView";
 import {
   PLATFORMS, RANGE_LABELS, HOUR, DAY,
-  agg, aggProduct, metrics, range, customRange, shiftDays, ymdOf, ymdStart, series, platSeries, platformStats,
+  agg, aggProduct, hourOfDay, metrics, range, customRange, shiftDays, ymdOf, ymdStart, series, platSeries, platformStats,
   money, validTimeZone, num, ratio, pct, delta, fmtDelta,
   type Dataset, type Grain, type Metrics, type MetricKey, type RangeKey, type RegionKey, type Sums,
 } from "@shared/performance/engine";
@@ -108,6 +108,17 @@ const PRODUCT_COLS: MetricDef[] = [
   { k: "ncpa", label: "NCPA", fmt: eur2, up: false },
   { k: "ncAov", label: "NC AOV", fmt: eur2, up: true },
   { k: "revenue", label: "Revenue", fmt: eur0, up: true },
+];
+
+/** By hour of day: what the ads bought in each hour. NC CM = what the new customers return after the ad spend. */
+const HOUR_COLS: (MetricDef & { hint: string })[] = [
+  { k: "spend", label: "Ad spend", fmt: eur0, up: null, hint: "Ad spend in this hour, all platforms" },
+  { k: "ncRevenue", label: "NC revenue", fmt: eur0, up: true, hint: "Revenue from new customers' first orders" },
+  { k: "ncRoas", label: "NC ROAS", fmt: ratio, up: true, hint: "NC revenue ÷ ad spend" },
+  { k: "ncCm", label: "NC CM", fmt: eur0, up: true, hint: "Estimated return on new customers: gross margin × NC revenue − ad spend" },
+  { k: "ncOrders", label: "NC orders", fmt: num, up: true, hint: "First orders" },
+  { k: "ncpa", label: "NCPA", fmt: eur2, up: false, hint: "Ad spend ÷ NC orders" },
+  { k: "ncAov", label: "NC AOV", fmt: eur2, up: true, hint: "NC revenue ÷ NC orders" },
 ];
 
 interface ProductRow { key: string; label: string; indent: boolean; cur: Metrics; prev: Metrics }
@@ -395,7 +406,9 @@ export default function PerformancePage() {
       });
       return { key, label: rg ? rg.label : "Total", flag: rg ? rg.flag : "", rows: [head, ...lines] };
     }).filter((g) => g.key === null || g.rows.some((row) => row.indent && [row.cur, row.prev].some((m) => m.revenue > 0 || m.spend > 0 || m.ncOrders + m.rcOrders > 0))) : [];
-    return { r, cur, prev, cardSeries, rows, pStats, pPrev, pSeries, productGroups, productsConfigured: products.length > 0 };
+    // By hour of day (shop time): each hour of a single day, or the hours added up over a longer range.
+    const hourRows = hourOfDay(data, r.cur[0], r.cur[1], reg, tz).map(metrics);
+    return { r, cur, prev, cardSeries, rows, pStats, pPrev, pSeries, productGroups, productsConfigured: products.length > 0, hourRows };
   }, [data, rangeKey, custom, country, tz]);
 
   // ── gates ──────────────────────────────────────────────────────────────────
@@ -427,6 +440,11 @@ export default function PerformancePage() {
   const spanLabel = view
     ? ((a, b) => (a === b ? a : `${a} – ${b}`))(dayLabel(view.r.cur[0]), dayLabel(Math.max(view.r.cur[0], view.r.cur[1] - 1)))
     : "";
+  // By hour of day: how many days the range spans, and today's current hour (later hours have no data yet).
+  const hourSpanDays = view ? Math.max(1, Math.round((view.r.cur[1] - view.r.cur[0]) / DAY)) : 1;
+  const nowHour = view && rangeKey === "today"
+    ? Number(new Date(nowD.getTime()).toLocaleString("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: tz })) % 24
+    : null;
   const caption = `${view?.r.grain === "hour" ? "Hourly" : "Daily"} · ${spanLabel} · ${source === "live" ? "live" : "mock"}`;
 
   // Date fields: the shop's today is the latest pickable day, the start of the loaded history the earliest.
@@ -748,6 +766,49 @@ export default function PerformancePage() {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* By hour of day */}
+          <section>
+            <div className="flex items-center gap-3 mb-2 flex-wrap">
+              <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">By hour of day</h2>
+              <span className="text-[10px] font-mono text-white/25">
+                {hourSpanDays <= 1 ? `Each hour of ${spanLabel}` : `Each hour of the day, added up over ${hourSpanDays} days (${spanLabel})`} · {regLabel ?? "all markets"} · {tz ?? "browser time"} — {source === "live" ? "live" : "mock"}
+              </span>
+            </div>
+            <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+              <table className="w-full text-[12px] tabular-nums">
+                <thead>
+                  <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
+                    <th className="text-left font-normal px-4 py-3 sticky left-0 bg-[#0D0F12]">Hour</th>
+                    {HOUR_COLS.map((c) => <th key={c.k} title={c.hint} className="text-right font-normal px-3 py-3 whitespace-nowrap cursor-help">{c.label}</th>)}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.04]">
+                  {view.hourRows.map((m, h) => {
+                    const later = nowHour != null && h > nowHour; // today: hours still to come
+                    const empty = m.spend === 0 && m.ncOrders + m.rcOrders === 0;
+                    return (
+                      <tr key={h} className={later ? "opacity-30" : empty ? "opacity-50" : "hover:bg-white/[0.02]"}>
+                        <td className="px-4 py-1.5 whitespace-nowrap sticky left-0 bg-[#0D0F12] font-mono text-white/70">
+                          {String(h).padStart(2, "0")}:00
+                          {h === nowHour && <span className="ml-2 text-[9px] uppercase tracking-wider text-cyan-300/60">so far</span>}
+                        </td>
+                        {HOUR_COLS.map((c) => (
+                          <td key={c.k} className="px-3 py-1.5 text-right whitespace-nowrap text-white/80">{later ? "—" : c.fmt(m[c.k as MetricKey] as number | null, currency)}</td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                  <tr className="bg-white/[0.02] font-semibold">
+                    <td className="px-4 py-2.5 whitespace-nowrap sticky left-0 bg-[#111316] text-white/90">Total</td>
+                    {HOUR_COLS.map((c) => (
+                      <td key={c.k} className="px-3 py-2.5 text-right whitespace-nowrap text-white/90">{c.fmt(view.cur[c.k as MetricKey] as number | null, currency)}</td>
+                    ))}
+                  </tr>
                 </tbody>
               </table>
             </div>
