@@ -70,14 +70,14 @@ export function eligible(month: string, days: number, nowMs: number, tz: string 
   return cohortEndMs(month, tz) + days * DAY_MS <= nowMs;
 }
 
-function addMonths(month: string, n: number): string {
+export function addMonths(month: string, n: number): string {
   const [y, m] = month.split("-").map(Number);
   const t = y * 12 + (m - 1) + n;
   return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 }
 
 /** The last `months` calendar months up to and including the current one; all rows when null. Sorted by month. */
-export function selectCohorts(rows: CohortRow[], months: number | null, nowMs: number, tz: string | undefined): CohortRow[] {
+export function selectCohorts<T extends { month: string }>(rows: T[], months: number | null, nowMs: number, tz: string | undefined): T[] {
   const sorted = [...rows].sort((a, b) => a.month.localeCompare(b.month));
   if (months == null || months < 1) return sorted; // nothing sensible below one month: treat like "all"
   const cur = ymdOf(nowMs, tz).slice(0, 7); // current month in the shop zone; later months are not cohorts yet

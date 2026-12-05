@@ -21,6 +21,7 @@ import { syncGoogleSpend } from "./googleAds.js";
 import { syncMetaSpend } from "./meta.js";
 import { syncShopifyOrders } from "./shopify.js";
 import { clearCohortCache } from "./cohorts.js";
+import { clearRetentionCache } from "./retention.js";
 
 export type SyncSource = "shopify" | "meta" | "google" | "amazon";
 /** Amazon last: its first backfill is slow (Orders API rate limits) and must not hold up the spend sources. */
@@ -129,7 +130,7 @@ export async function runBrandSync(brandId: string, brandName: string, opts: { f
   } finally {
     running.delete(brandId);
     // a routine sync adds a few orders: keep serving the cached cohorts while they recompute
-    try { clearCohortCache(brandId, { soft: !(opts.full || opts.history) }); } catch (err) { console.error(`[performance] ${brandName}: clearing cohort cache failed — ${err instanceof Error ? err.message : String(err)}`); }
+    try { clearCohortCache(brandId, { soft: !(opts.full || opts.history) }); clearRetentionCache(brandId, { soft: !(opts.full || opts.history) }); } catch (err) { console.error(`[performance] ${brandName}: clearing cohort cache failed — ${err instanceof Error ? err.message : String(err)}`); }
   }
 }
 

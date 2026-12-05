@@ -22,15 +22,14 @@
  * (brands.performance_enabled). Locked brands show a lock screen here and the
  * API answers 403, so a hand-typed URL can't bypass it.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "wouter";
+import { useMemo, useRef, useState } from "react";
 import { BarChart3, Calendar, Loader2, RefreshCw, ShieldAlert, Lock, AlertTriangle, Plug, ChevronDown, ChevronUp, LineChart as LineChartIcon, Maximize2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBrand } from "@/contexts/BrandContext";
-import { getPerformanceConfig, getPerformanceHours, getPerformanceStatus, startPerformanceSync, type PerformanceConfig, type PerformanceSyncState } from "@/lib/api";
+import { usePerformanceData } from "@/hooks/usePerformanceData";
+import { EmptyState, SegButton, selectCls } from "@/components/PerformanceUi";
 import PerformanceSourcesPanel, { relTime } from "@/components/PerformanceSourcesPanel";
 import PerformanceChartDialog, { type ChartMetric } from "@/components/PerformanceChartDialog";
-import OfferEconomicsView from "@/components/OfferEconomicsView";
 import {
   PLATFORMS, RANGE_LABELS, HOUR, DAY,
   agg, aggProduct, hourOfDay, metrics, range, customRange, shiftDays, ymdOf, ymdStart, series, platSeries, platformStats,
@@ -130,13 +129,6 @@ function hasAny(s: Sums): boolean {
 
 function withPlatformCols(m: Metrics): RowMetrics {
   return { ...m, pMETA: m.plat.META, pGOOG: m.plat.GOOG, pTT: m.plat.TT };
-}
-
-/** The data window the current range needs: from the earlier of prev/cur start to now. */
-function windowFor(now: number, key: RangeKey): [number, number] {
-  const r = range(now, key);
-  // one extra day: the shop's calendar day can start up to 14 h before the browser's
-  return [Math.min(r.prev[0], r.cur[0]) - DAY, now];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -247,42 +239,7 @@ function KpiCard({ def, cur, prev, pts, t0, grain, compare, caption, currency, t
   );
 }
 
-function SegButton({ active, onClick, title, children }: { active: boolean; onClick: () => void; title?: string; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      title={title}
-      className={`px-3 py-1.5 rounded-md text-[11px] font-mono tracking-wide transition-colors ${
-        active ? "bg-cyan-500/15 text-cyan-300 border border-cyan-400/30" : "text-white/45 hover:text-white/75 hover:bg-white/[0.04] border border-transparent"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
 const dateCls = "bg-transparent border border-white/[0.08] rounded-md px-2 py-1 text-[11px] font-mono text-white/80 [color-scheme:dark] focus:outline-none focus:border-cyan-400/40";
-const selectCls = "bg-[#0D0F12] border border-white/[0.08] rounded-md px-2.5 py-1.5 text-[11px] font-mono text-white/80 focus:outline-none focus:border-cyan-400/40";
-
-function EmptyState({ icon: Icon, title, body, action }: { icon: React.ElementType; title: string; body: string; action?: { label: string; href: string } }) {
-  return (
-    <div className="p-8">
-      <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] p-10 text-center">
-        <Icon size={22} className="mx-auto text-white/30" />
-        <div className="mt-3 text-sm font-medium text-white/80">{title}</div>
-        <div className="mt-1 text-xs text-white/40 font-mono">{body}</div>
-        {action && (
-          <Link href={action.href} className="mt-4 inline-flex items-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-mono text-cyan-300 hover:bg-cyan-500/20">
-            {action.label}
-          </Link>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────────────────────────────────────
@@ -298,82 +255,15 @@ export default function PerformancePage() {
   const [customDraft, setCustomDraft] = useState<{ from: string; to: string }>({ from: "", to: "" });
   const [custom, setCustom] = useState<{ from: string; to: string } | null>(null);
   const [country, setCountry] = useState<RegionKey | "">("");
-  const [mode, setMode] = useState<"daily" | "offers">("daily");
   const [compare, setCompare] = useState<CompareMode>("prev");
 
-  const [config, setConfig] = useState<PerformanceConfig | null>(null);
-  const [sync, setSync] = useState<PerformanceSyncState[]>([]);
-  const [running, setRunning] = useState(false);
-  const [secretsKeySet, setSecretsKeySet] = useState(true);
   const [showSources, setShowSources] = useState(() => { const q = new URLSearchParams(window.location.search); return q.has("shopify") || q.has("google"); }); // back from the Shopify install / Google connect flow
   const [chart, setChart] = useState<{ open: boolean; metric: MetricKey }>({ open: false, metric: "ncRoas" });
-  const [data, setData] = useState<Dataset | null>(null);
-  const [source, setSource] = useState<"mock" | "live" | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    if (!activeBrandId || !canUse || !unlocked) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const now = Date.now();
-      // YTD needs the widest window (this year + the same stretch of last year);
-      // fetching it once covers every range, so switching ranges is instant.
-      const [from, to] = windowFor(now, "ytd");
-      const [cfg, hours] = await Promise.all([
-        getPerformanceConfig(activeBrandId),
-        getPerformanceHours(activeBrandId, from, to),
-      ]);
-      setConfig(cfg.config);
-      setSync(cfg.sync);
-      setRunning(cfg.running);
-      setSecretsKeySet(cfg.secretsKeySet);
-      setData(hours.dataset);
-      setSource(hours.source);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [activeBrandId, canUse, unlocked]); // unlocked: the brand list can arrive after mount
-
-  useEffect(() => { void load(); }, [load]);
-
-  // Refresh: on live data, pull from the connected sources first (the poll below reloads the
-  // numbers once the sync is done); on mock data there is nothing to pull, so just reload.
-  const refresh = useCallback(async () => {
-    if (!activeBrandId || source !== "live") { void load(); return; }
-    setError(null);
-    try {
-      await startPerformanceSync(activeBrandId); // 202 even when a sync is already running
-      setRunning(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      void load();
-    }
-  }, [activeBrandId, source, load]);
-
-  // While a sync runs, poll its status every 3s; when it finishes, reload the numbers.
-  useEffect(() => {
-    if (!running || !activeBrandId) return;
-    let cancelled = false;
-    const t = setInterval(async () => {
-      try {
-        const st = await getPerformanceStatus(activeBrandId);
-        if (cancelled) return;
-        setSync(st.sync);
-        if (!st.running) { setRunning(false); void load(); }
-      } catch { /* keep polling */ }
-    }, 3000);
-    return () => { cancelled = true; clearInterval(t); };
-  }, [running, activeBrandId, load]);
+  const { config, setConfig, sync, running, setRunning, secretsKeySet, data, source, loading, error, load, refresh } = usePerformanceData(activeBrandId, canUse && unlocked);
 
   // The shop's currency and time zone (from Shopify); EUR / browser zone until known.
   const currency = config?.currency ?? "EUR";
   const tz = validTimeZone(config?.timezone);
-  // Stable across re-renders (the status poll re-renders the page) so the offer view's memo holds.
-  const productLines = useMemo(() => (config?.productLines ?? []).map(({ key, label }) => ({ key, label })), [config?.productLines]);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -514,10 +404,6 @@ export default function PerformancePage() {
 
       {/* Control bar */}
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
-          <SegButton active={mode === "daily"} onClick={() => setMode("daily")} title="Daily performance by date range">Daily</SegButton>
-          <SegButton active={mode === "offers"} onClick={() => setMode("offers")} title="Cohort LTV vs CAC per country and front-end offer">Offer economics</SegButton>
-        </div>
         <button
           type="button"
           onClick={() => void refresh()}
@@ -534,33 +420,29 @@ export default function PerformancePage() {
         >
           <Plug size={12} /> Data sources {showSources ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </button>
-        {mode === "daily" && (
-          <button
-            type="button"
-            onClick={() => setChart((c) => ({ ...c, open: true }))}
-            disabled={!view}
-            title="Open a big chart: pick countries, product lines and metrics"
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0D0F12] px-2.5 py-1.5 text-[11px] font-mono text-white/70 hover:text-white hover:border-white/[0.16] disabled:opacity-50 transition-colors"
-          >
-            <LineChartIcon size={12} /> Charts
-          </button>
-        )}
-        {mode === "daily" && (
-          <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
-            {RANGE_KEYS.map((k) => (
-              <SegButton key={k} active={rangeKey === k} onClick={() => setRangeKey(k)} title={RANGE_HINTS[k]}>{RANGE_LABELS[k]}</SegButton>
-            ))}
-            <SegButton active={rangeKey === "custom"} onClick={openCustom} title="Pick any start and end date">Custom</SegButton>
-            {rangeKey === "custom" && (
-              <span className="inline-flex items-center gap-1.5 pl-1 pr-1 text-[10px] font-mono text-white/35">
-                <input type="date" aria-label="From date" className={dateCls} value={customDraft.from} min={minDay} max={maxDay} onChange={(e) => setCustomDay("from", e.target.value)} />
-                to
-                <input type="date" aria-label="To date" className={dateCls} value={customDraft.to} min={minDay} max={maxDay} onChange={(e) => setCustomDay("to", e.target.value)} />
-              </span>
-            )}
-          </div>
-        )}
-        {mode === "daily" && view && <span className="text-[11px] font-mono text-white/45" title="The days the numbers below cover">{spanLabel}</span>}
+        <button
+          type="button"
+          onClick={() => setChart((c) => ({ ...c, open: true }))}
+          disabled={!view}
+          title="Open a big chart: pick countries, product lines and metrics"
+          className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0D0F12] px-2.5 py-1.5 text-[11px] font-mono text-white/70 hover:text-white hover:border-white/[0.16] disabled:opacity-50 transition-colors"
+        >
+          <LineChartIcon size={12} /> Charts
+        </button>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
+          {RANGE_KEYS.map((k) => (
+            <SegButton key={k} active={rangeKey === k} onClick={() => setRangeKey(k)} title={RANGE_HINTS[k]}>{RANGE_LABELS[k]}</SegButton>
+          ))}
+          <SegButton active={rangeKey === "custom"} onClick={openCustom} title="Pick any start and end date">Custom</SegButton>
+          {rangeKey === "custom" && (
+            <span className="inline-flex items-center gap-1.5 pl-1 pr-1 text-[10px] font-mono text-white/35">
+              <input type="date" aria-label="From date" className={dateCls} value={customDraft.from} min={minDay} max={maxDay} onChange={(e) => setCustomDay("from", e.target.value)} />
+              to
+              <input type="date" aria-label="To date" className={dateCls} value={customDraft.to} min={minDay} max={maxDay} onChange={(e) => setCustomDay("to", e.target.value)} />
+            </span>
+          )}
+        </div>
+        {view && <span className="text-[11px] font-mono text-white/45" title="The days the numbers below cover">{spanLabel}</span>}
         <div className="flex-1" />
         <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-white/35">
           Country
@@ -569,15 +451,13 @@ export default function PerformancePage() {
             {regions.map((rg) => <option key={rg.key} value={rg.key}>{rg.label}</option>)}
           </select>
         </label>
-        {mode === "daily" && (
-          <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-white/35">
-            Compare
-            <select className={selectCls} value={compare} onChange={(e) => setCompare(e.target.value as CompareMode)}>
-              <option value="prev">Previous period</option>
-              <option value="off">Off</option>
-            </select>
-          </label>
-        )}
+        <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-white/35">
+          Compare
+          <select className={selectCls} value={compare} onChange={(e) => setCompare(e.target.value as CompareMode)}>
+            <option value="prev">Previous period</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
       </div>
 
       {showSources && config && activeBrandId && (
@@ -615,24 +495,7 @@ export default function PerformancePage() {
         />
       )}
 
-      {mode === "offers" ? (
-        source === "live" ? (
-          <OfferEconomicsView
-            brandId={activeBrandId}
-            region={country || null}
-            currency={currency}
-            tz={tz}
-            data={data}
-            productLines={productLines}
-            syncing={running}
-            reloadKey={data?.now ?? 0}
-          />
-        ) : source === null ? (
-          <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading performance data…</div>
-        ) : (
-          <p className="text-xs font-mono text-white/45">Offer economics needs live data: connect Shopify under Data sources.</p>
-        )
-      ) : !view ? (
+      {!view ? (
         <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading performance data…</div>
       ) : (
         <>

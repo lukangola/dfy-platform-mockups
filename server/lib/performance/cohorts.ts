@@ -55,6 +55,49 @@ function start(config: PerformanceClientConfig, region: string | null, key: stri
   return p;
 }
 
+/**
+ * Ad spend per calendar month ("YYYY-MM" in the shop's time zone) in a region (null = all), from the
+ * first synced order's hour on. Shared with the Retention report, which prices customers at the same CAC.
+ */
+export async function monthlySpend(config: PerformanceClientConfig, region: string | null): Promise<Map<string, number>> {
+  const b = config.brandId;
+  const tz = config.shopTimezone ?? "UTC";
+  // Meta returns hourly breakdowns only for the last ~13 months: before an account's first hourly row,
+  // its spend comes from the daily campaign × country rows (identical totals where both exist).
+  const countryRegion = Object.entries(config.regionMapping);
+  const regionMap = countryRegion.length
+    ? sql`VALUES ${sql.join(countryRegion.map(([c, r]) => sql`(${c}::text, ${r}::text)`), sql`, `)}`
+    : sql`SELECT NULL::text, NULL::text WHERE FALSE`;
+  const accountRegion = config.meta.accounts.length
+    ? sql`VALUES ${sql.join(config.meta.accounts.map((a) => sql`(${actId(a.id)}::text, ${a.region}::text)`), sql`, `)}`
+    : sql`SELECT NULL::text, NULL::text WHERE FALSE`;
+  const spendRows = await db.execute<{ month: string; spend: number }>(sql`
+    WITH region_map(country, region) AS (${regionMap}),
+    account_region(account_id, region) AS (${accountRegion}),
+    hourly_from AS (
+      SELECT account_id, MIN(hour) AS t FROM performance_spend_hours
+      WHERE brand_id = ${b} AND platform = 'META' GROUP BY account_id
+    ), spend AS (
+      SELECT hour AS at, region, spend FROM performance_spend_hours WHERE brand_id = ${b}
+      UNION ALL
+      SELECT d.day_start, COALESCE(rm.region, CASE WHEN d.country = '' THEN ar.region END, 'OTH'), d.spend
+      FROM performance_spend_campaign_days d
+      LEFT JOIN hourly_from h ON h.account_id = d.account_id
+      LEFT JOIN region_map rm ON rm.country = d.country
+      LEFT JOIN account_region ar ON ar.account_id = d.account_id
+      WHERE d.brand_id = ${b} AND d.platform = 'META' AND (h.t IS NULL OR d.day_end <= h.t)
+    )
+    SELECT to_char(at AT TIME ZONE ${tz}, 'YYYY-MM') AS month, SUM(spend)::float8 AS spend
+    FROM spend
+    WHERE TRUE ${region ? sql`AND region = ${region}` : sql``}
+      -- the month holding the first synced order only counts spend from that order's hour on
+      AND at >= (SELECT date_trunc('hour', MIN(created_at)) FROM performance_orders
+                 WHERE brand_id = ${b} AND channel = 'shopify' AND cancelled = FALSE AND test = FALSE)
+    GROUP BY 1
+  `);
+  return new Map(spendRows.rows.map((r) => [r.month, Number(r.spend)]));
+}
+
 async function computeReport(config: PerformanceClientConfig, region: string | null): Promise<CohortResponse> {
   const b = config.brandId;
   const tz = config.shopTimezone ?? "UTC";
@@ -113,46 +156,13 @@ async function computeReport(config: PerformanceClientConfig, region: string | n
     FROM per_order GROUP BY 1, 2
   `);
 
-  // Meta returns hourly breakdowns only for the last ~13 months: before an account's first hourly row,
-  // its spend comes from the daily campaign × country rows (identical totals where both exist).
-  const countryRegion = Object.entries(config.regionMapping);
-  const regionMap = countryRegion.length
-    ? sql`VALUES ${sql.join(countryRegion.map(([c, r]) => sql`(${c}::text, ${r}::text)`), sql`, `)}`
-    : sql`SELECT NULL::text, NULL::text WHERE FALSE`;
-  const accountRegion = config.meta.accounts.length
-    ? sql`VALUES ${sql.join(config.meta.accounts.map((a) => sql`(${actId(a.id)}::text, ${a.region}::text)`), sql`, `)}`
-    : sql`SELECT NULL::text, NULL::text WHERE FALSE`;
-  const spendRows = await db.execute<{ month: string; spend: number }>(sql`
-    WITH region_map(country, region) AS (${regionMap}),
-    account_region(account_id, region) AS (${accountRegion}),
-    hourly_from AS (
-      SELECT account_id, MIN(hour) AS t FROM performance_spend_hours
-      WHERE brand_id = ${b} AND platform = 'META' GROUP BY account_id
-    ), spend AS (
-      SELECT hour AS at, region, spend FROM performance_spend_hours WHERE brand_id = ${b}
-      UNION ALL
-      SELECT d.day_start, COALESCE(rm.region, CASE WHEN d.country = '' THEN ar.region END, 'OTH'), d.spend
-      FROM performance_spend_campaign_days d
-      LEFT JOIN hourly_from h ON h.account_id = d.account_id
-      LEFT JOIN region_map rm ON rm.country = d.country
-      LEFT JOIN account_region ar ON ar.account_id = d.account_id
-      WHERE d.brand_id = ${b} AND d.platform = 'META' AND (h.t IS NULL OR d.day_end <= h.t)
-    )
-    SELECT to_char(at AT TIME ZONE ${tz}, 'YYYY-MM') AS month, SUM(spend)::float8 AS spend
-    FROM spend
-    WHERE TRUE ${region ? sql`AND region = ${region}` : sql``}
-      -- the month holding the first synced order only counts spend from that order's hour on
-      AND at >= (SELECT date_trunc('hour', MIN(created_at)) FROM performance_orders
-                 WHERE brand_id = ${b} AND channel = 'shopify' AND cancelled = FALSE AND test = FALSE)
-    GROUP BY 1
-  `);
+  const spendBy = await monthlySpend(config, region);
   const [meta] = (await db.execute<{ first_ms: number | null; no_customer: number }>(sql`
     SELECT (EXTRACT(EPOCH FROM MIN(created_at)) * 1000)::float8 AS first_ms,
            (COUNT(*) FILTER (WHERE customer_key IS NULL))::int AS no_customer
     FROM performance_orders WHERE brand_id = ${b} AND channel = 'shopify' AND cancelled = FALSE AND test = FALSE
   `)).rows;
 
-  const spendBy = new Map(spendRows.rows.map((r) => [r.month, Number(r.spend)]));
   const byMonth = new Map<string, CohortRow>();
   for (const r of rows.rows) {
     const row = byMonth.get(r.cohort) ?? { month: r.cohort, spend: spendBy.get(r.cohort) ?? 0, customers: 0, byGroup: {} };

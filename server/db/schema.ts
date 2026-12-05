@@ -948,6 +948,9 @@ export const performanceClientConfigs = pgTable("performance_client_configs", {
    *  the dashboard formats money in this currency and draws its day boundaries in this time zone */
   shopCurrency: text("shop_currency"),
   shopTimezone: text("shop_timezone"),
+  /** when the whole order history was last read with subscription markers (subscription_kind, plan intervals);
+   *  null = orders synced before that existed carry none, the Retention page asks for one history re-pull */
+  subscriptionMarkersAt: timestamp("subscription_markers_at", { withTimezone: true }),
   metaTokenEnc: text("meta_token_enc"),
   /** [{ id: "act_123", region: "NLBE" }] — region = key of one of the brand's regions or OTH */
   metaAccounts: jsonb("meta_accounts").notNull().default(sql`'[]'::jsonb`),
@@ -1002,6 +1005,10 @@ export const performanceOrders = pgTable(
     cogsComplete: boolean("cogs_complete").notNull().default(false),
     /** net sales refunded (Σ refunds[].refund_line_items[].subtotal), without tax and shipping */
     refundedNet: numeric("refunded_net", { precision: 12, scale: 2 }).notNull().default("0"),
+    /** first = placed by the customer with a subscription plan; renewal = created by the subscription app; null = one-time order (see subscriptions.ts) */
+    subscriptionKind: text("subscription_kind"),
+    /** days between deliveries of the order's subscription plan (the shortest of its lines); null = one-time or unknown */
+    planIntervalDays: integer("plan_interval_days"),
   },
   (t) => [
     uniqueIndex("performance_orders_brand_order_uq").on(t.brandId, t.channel, t.shopifyOrderId),
@@ -1125,6 +1132,8 @@ export const performanceOrderLines = pgTable(
     productLine: text("product_line").notNull().default("OTH"),
     /** Shopify unit cost of the variant at sync time; null = no cost in Shopify (fallback margin applies) */
     unitCost: numeric("unit_cost", { precision: 12, scale: 4 }),
+    /** days between deliveries when the line was bought on a subscription plan; null = one-time (or plan unknown) */
+    planIntervalDays: integer("plan_interval_days"),
   },
   (t) => [
     uniqueIndex("performance_order_lines_order_line_uq").on(t.orderId, t.lineId),

@@ -302,6 +302,13 @@
       "when": 1795830387743,
       "tag": "0042_performance_enabled",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796382568488,
+      "tag": "0043_retention_subscriptions",
+      "breakpoints": true
     }
   ]
 }
