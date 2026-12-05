@@ -32,6 +32,7 @@ import AdConsolePage from "./pages/workspace/AdConsolePage";
 import AdPipelineKanbanAppPage from "./pages/workspace/AdPipelineKanbanAppPage";
 import SettingsPage from "./pages/workspace/SettingsPage";
 import PerformancePage from "./pages/workspace/PerformancePage";
+import RetentionPage from "./pages/workspace/RetentionPage";
 import { AcceptInvitePage, LoginPage, RegisterPage, ResetPasswordPage } from "./pages/AuthPages";
 import ClientSharePage from "./pages/ClientSharePage";
 
@@ -111,6 +112,12 @@ function Router() {
           managers + admins). The page re-checks both the flag and the role. */}
       <Route path="/workspace/performance">
         <RequireAuth><WorkspaceLayout><PerformancePage /></WorkspaceLayout></RequireAuth>
+      </Route>
+
+      {/* Retention — repeat purchases, subscriptions and offer economics for the active
+          brand. Same gate as Performance (managers + admins, brand unlocked). */}
+      <Route path="/workspace/retention">
+        <RequireAuth><WorkspaceLayout><RetentionPage /></WorkspaceLayout></RequireAuth>
       </Route>
 
       {/* Ad Creative Console — competitor/trend research command center for the

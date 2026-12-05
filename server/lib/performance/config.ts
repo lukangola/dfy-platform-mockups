@@ -56,6 +56,8 @@ export interface PerformanceClientConfig {
   /** the store's currency (ISO code) and IANA time zone from Shopify's shop.json; null until the first Test connection / sync */
   shopCurrency: string | null;
   shopTimezone: string | null;
+  /** when the order history was last read in full with subscription markers; null = never (Retention asks for a re-pull) */
+  subscriptionMarkersAt: Date | null;
   /** token = legacy custom app (pre-2026); clientId + clientSecret = Dev Dashboard app (exchanged for 24h tokens server-side) */
   shopify: {
     shopDomain: string | null; token: string | null; clientId: string | null; clientSecret: string | null;
@@ -237,7 +239,7 @@ function defaults(brandId: string, name: string): PerformanceClientConfig {
     otherFallbackMargin: null,
     syncEveryMinutes: 10,
     mockSeed: seedFromId(brandId),
-    shopCurrency: null, shopTimezone: null,
+    shopCurrency: null, shopTimezone: null, subscriptionMarkersAt: null,
     shopify: { shopDomain: null, token: null, clientId: null, clientSecret: null, refreshToken: null, tokenExpiresAt: null, installedAt: null },
     amazon: { clientId: null, clientSecret: null, refreshToken: null, region: "EU", marketplaceIds: [] },
     meta: { token: null, accounts: [] },
@@ -306,7 +308,7 @@ export async function getClientConfig(brandId: string, brandName: string): Promi
     productLines: storedProductLines(row.productLines),
     otherFallbackMargin: row.otherFallbackMargin == null ? null : Number(row.otherFallbackMargin),
     syncEveryMinutes: row.syncEveryMinutes,
-    shopCurrency: row.shopCurrency, shopTimezone: row.shopTimezone,
+    shopCurrency: row.shopCurrency, shopTimezone: row.shopTimezone, subscriptionMarkersAt: row.subscriptionMarkersAt,
     shopify: {
       shopDomain: row.shopifyShopDomain, token: decryptSecret(row.shopifyTokenEnc),
       clientId: row.shopifyClientId, clientSecret: decryptSecret(row.shopifyClientSecretEnc),

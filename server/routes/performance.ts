@@ -8,6 +8,7 @@
  *   GET  /api/performance/status?brandId=        → { sync[], running }  poll while a sync runs
  *   GET  /api/performance/hours?brandId=&from=&to= → { dataset, source } hourly buckets in [from, to]
  *   GET  /api/performance/cohorts?brandId=&region=CA|US|OTH|all → CohortResponse  offer economics (cohort LTV vs CAC)
+ *   GET  /api/performance/retention?brandId=&region=CA|US|OTH|all → RetentionResponse  repeat purchases and subscriptions
  *   GET  /api/performance/shopify/install?brandId=&origin= → 302 to Shopify's authorize page (Partner app install flow)
  *   GET  /api/performance/shopify/callback?code&hmac&shop&state → stores the token, 302 back to the dashboard
  *   GET  /api/performance/google/connect?brandId=&origin=  → 302 to Google's consent page ("Connect Google")
@@ -26,6 +27,7 @@ import { getClientConfig, publicConfig, saveClientConfig, type ConfigPatch } fro
 import { getDataSource } from "../lib/performance/source.js";
 import { clearBrandData, getSyncStates, isSyncRunning, runBrandSync } from "../lib/performance/sync.js";
 import { clearCohortCache, cohortReport } from "../lib/performance/cohorts.js";
+import { clearRetentionCache, retentionReport } from "../lib/performance/retention.js";
 import { REQUIRED_SCOPES, forgetShopifyToken, testShopify } from "../lib/performance/shopify.js";
 import { createShopifyInstallUrl, exchangeShopifyCode, shopifyShopHost, storeShopifyTokens, takeShopifyInstallState, verifyShopifyCallbackHmac } from "../lib/performance/shopifyOAuth.js";
 import { testMeta } from "../lib/performance/meta.js";
@@ -86,6 +88,7 @@ performanceRouter.put("/config", async (req, res) => {
     }
     await saveClientConfig(brand.id, patch);
     clearCohortCache(brand.id);
+    clearRetentionCache(brand.id);
     const config = await getClientConfig(brand.id, brand.name);
     res.json({ config: publicConfig(config) });
   } catch (err) { fail(res, err); }
@@ -244,6 +247,25 @@ performanceRouter.get("/cohorts", async (req, res) => {
     res.json(report);
   } catch (err) {
     console.error(`[performance] cohorts failed for ${brandName}`, err);
+    fail(res, err);
+  }
+});
+
+performanceRouter.get("/retention", async (req, res) => {
+  let brandName = "unknown brand";
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    brandName = brand.name;
+    const config = await getClientConfig(brand.id, brand.name);
+    if (config.dataSource !== "live") { res.status(400).json({ error: "Retention needs live data (connect Shopify first)" }); return; }
+    const r = typeof req.query.region === "string" ? req.query.region : "all";
+    if (r !== "all" && r !== "OTH" && !config.regions.some((x) => x.key === r)) { res.status(400).json({ error: `Unknown region "${r}"` }); return; }
+    const t = Date.now();
+    const report = await retentionReport(config, r === "all" ? null : r);
+    if (Date.now() - t > 5000) console.warn(`[performance] retention for ${brand.name} took ${Date.now() - t} ms`);
+    res.json(report);
+  } catch (err) {
+    console.error(`[performance] retention failed for ${brandName}`, err);
     fail(res, err);
   }
 });

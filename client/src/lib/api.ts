@@ -2555,7 +2555,8 @@ export function getAdPipelineCardJobStatus(cardId: string): Promise<{ job: AdPip
 
 import type { Dataset as PerformanceDataset } from "@shared/performance/engine";
 import type { CohortResponse as PerformanceCohorts } from "@shared/performance/cohorts";
-export type { PerformanceCohorts };
+import type { RetentionResponse as PerformanceRetention } from "@shared/performance/retention";
+export type { PerformanceCohorts, PerformanceRetention };
 
 /** Region key: derived from the label ("NL/BE" → "NLBE"); "OTH" is the catch-all. */
 export type PerformanceRegion = string;
@@ -2689,6 +2690,12 @@ export function getPerformanceHours(
 export function getPerformanceCohorts(brandId: string, region: string | null): Promise<PerformanceCohorts> {
   const q = new URLSearchParams({ brandId, region: region ?? "all" });
   return get(`/api/performance/cohorts?${q.toString()}`);
+}
+
+/** Retention: repeat purchases and subscriptions per first-order month and segment (region null = all countries). */
+export function getPerformanceRetention(brandId: string, region: string | null): Promise<PerformanceRetention> {
+  const q = new URLSearchParams({ brandId, region: region ?? "all" });
+  return get(`/api/performance/retention?${q.toString()}`);
 }
 
 // ── Personal access tokens (Inana MCP server) ─────────────────────────

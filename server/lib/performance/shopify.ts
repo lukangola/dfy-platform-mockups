@@ -21,6 +21,12 @@
  *                 order count decides (performance_customers); without a count they are returning
  *   window_days — no earlier order by the same customer within N days
  * Guest orders are keyed by email; orders with neither are treated as new-customer.
+ *
+ * Subscriptions (Retention page): tags + source_name mark an order as a subscription's first
+ * order or a renewal (subscriptions.ts). The plan ("Every 2 Months") is not in the REST order, so
+ * for those orders only, one GraphQL lookup per 15 orders reads each line item's selling plan.
+ * A full pull stamps subscription_markers_at; orders synced before this existed carry no markers
+ * until the history is pulled once more.
  */
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "../db.js";
@@ -29,19 +35,24 @@ import { backfillStart, sleep } from "./time.js";
 import { refreshShopifyInstallToken, storeShopifyTokens } from "./shopifyOAuth.js";
 import type { RegionKey } from "../../../shared/performance/engine.js";
 import { refundedNet, type RefundsPart } from "./refunds.js";
+import { looksLikeSubscription, orderIntervalDays, planIntervalDays, subscriptionKind, type SubscriptionPart } from "./subscriptions.js";
 
 export const SHOPIFY_API_VERSION = process.env.SHOPIFY_API_VERSION ?? "2025-01";
 const FIELDS = [
   "id", "created_at", "updated_at", "processed_at", "cancelled_at", "test", "currency", "financial_status",
   "total_price", "subtotal_price", "email", "customer", "shipping_address", "billing_address", "line_items", "refunds",
+  "tags", "source_name",
 ].join(",");
 /** Read-only scopes the dashboard needs (orders + customers for NC/RC, products + inventory for unit costs). */
 export const REQUIRED_SCOPES = ["read_orders", "read_customers", "read_products", "read_inventory"];
 const COST_TTL_MS = 30 * 86_400_000;
 const COST_BATCH = 100;
 const CUSTOMER_BATCH = 100;
+/** orders per selling-plan lookup: 15 × up to 20 line items stays well inside GraphQL's single-query cost limit */
+const PLAN_BATCH = 15;
+const PLAN_LINES = 20;
 
-interface ShopifyOrder extends RefundsPart {
+interface ShopifyOrder extends RefundsPart, SubscriptionPart {
   id: number; created_at: string; updated_at: string; processed_at?: string | null; cancelled_at?: string | null;
   test?: boolean; currency?: string; financial_status?: string | null;
   total_price?: string; subtotal_price?: string; email?: string | null;
@@ -348,6 +359,47 @@ class VariantCostCache {
   }
 }
 
+/** Per order id: line item id → days between deliveries of its selling plan (null = a plan whose name states no interval). */
+type OrderPlans = Map<string, Map<string, number | null>>;
+
+/**
+ * Selling plans of the orders that look like subscription orders (see subscriptions.ts), read through
+ * Admin GraphQL `nodes` in batches. One-time orders cost nothing. A failure is recorded, not thrown:
+ * the orders still sync (without plan intervals) and the sync reports it at the end.
+ */
+class PlanLookup {
+  error: string | null = null;
+
+  constructor(private readonly host: string, private readonly auth: TokenSource) {}
+
+  async forOrders(orders: ShopifyOrder[]): Promise<OrderPlans> {
+    const out: OrderPlans = new Map();
+    if (this.error) return out;
+    const ids = orders.filter(looksLikeSubscription).map((o) => String(o.id));
+    type Node = { id: string; lineItems?: { nodes?: Array<{ id: string; sellingPlan?: { name?: string | null } | null }> } } | null;
+    for (let i = 0; i < ids.length; i += PLAN_BATCH) {
+      const batch = ids.slice(i, i + PLAN_BATCH);
+      try {
+        const data = await shopifyGraphql<{ nodes: Node[] }>(this.host, this.auth, `
+          query OrderPlans($ids: [ID!]!) {
+            nodes(ids: $ids) { ... on Order { id lineItems(first: ${PLAN_LINES}) { nodes { id sellingPlan { name } } } } }
+          }`, { ids: batch.map((id) => `gid://shopify/Order/${id}`) });
+        batch.forEach((id, j) => {
+          const lines = new Map<string, number | null>();
+          for (const li of data.nodes[j]?.lineItems?.nodes ?? []) {
+            if (li.sellingPlan) lines.set(li.id.split("/").pop() ?? li.id, planIntervalDays(li.sellingPlan.name));
+          }
+          out.set(id, lines);
+        });
+      } catch (err) {
+        this.error = err instanceof Error ? err.message : String(err);
+        return out;
+      }
+    }
+    return out;
+  }
+}
+
 export interface SyncResult { rows: number; cursor: string | null }
 
 /**
@@ -370,17 +422,19 @@ export async function syncShopifyOrders(config: PerformanceClientConfig, cursor:
   if (cursor && config.productLines.length && !(await hasOrderLines(config.brandId))) {
     params.delete("updated_at_min"); params.set("created_at_min", backfillStart().toISOString());
   }
+  const wholeHistory = params.has("created_at_min");
   let url: string | null = `${base}?${params.toString()}`;
   let rows = 0;
   let maxUpdated = cursor ?? "";
   const costs = new VariantCostCache(config, host, auth);
   await costs.load();
+  const plans = new PlanLookup(host, auth);
   while (url) {
     const { body, link }: { body: unknown; link: string | null } = await shopifyGet(url, auth);
     const orders = ((body as { orders?: ShopifyOrder[] }).orders ?? []);
     if (orders.length) {
       await costs.ensure(orders.flatMap((o) => (o.line_items ?? []).flatMap((li) => (li.variant_id != null ? [String(li.variant_id)] : []))));
-      await upsertOrders(config, orders, costs);
+      await upsertOrders(config, orders, costs, await plans.forOrders(orders));
       rows += orders.length;
       for (const o of orders) if (o.updated_at > maxUpdated) maxUpdated = o.updated_at;
       onProgress?.(rows);
@@ -390,11 +444,16 @@ export async function syncShopifyOrders(config: PerformanceClientConfig, cursor:
   }
   const customerError = await fetchCustomerOrderCounts(config, host, auth);
   await recomputeNewCustomer(config);
+  // every stored order has now been read with its subscription markers: the Retention page may trust them
+  if (wholeHistory && !plans.error) {
+    await db.update(schema.performanceClientConfigs).set({ subscriptionMarkersAt: new Date() }).where(eq(schema.performanceClientConfigs.brandId, config.brandId));
+  }
   // Orders are in; if unit costs or customer counts could not be loaded, surface it (status = error)
   // so the margin isn't silently 100% and new customers aren't silently under-counted.
   const problems = [
     costs.error && `cost of goods could not be loaded: ${costs.error}`,
     customerError && `customer order counts could not be loaded: ${customerError}`,
+    plans.error && `subscription plans could not be loaded: ${plans.error}`,
   ].filter(Boolean);
   if (problems.length) throw new Error(`Orders synced (${rows}), but ${problems.join("; ")}`);
   return { rows, cursor: maxUpdated || cursor };
@@ -406,7 +465,7 @@ async function hasOrderLines(brandId: string): Promise<boolean> {
 }
 
 /** Replace the stored line items of these orders (ids = performance_orders.id by Shopify order id). */
-async function upsertOrderLines(config: PerformanceClientConfig, orders: ShopifyOrder[], ids: Map<string, string>, costs: VariantCostCache): Promise<void> {
+async function upsertOrderLines(config: PerformanceClientConfig, orders: ShopifyOrder[], ids: Map<string, string>, costs: VariantCostCache, plans: OrderPlans): Promise<void> {
   const values: Array<typeof schema.performanceOrderLines.$inferInsert> = [];
   for (const o of orders) {
     const orderId = ids.get(String(o.id));
@@ -426,6 +485,7 @@ async function upsertOrderLines(config: PerformanceClientConfig, orders: Shopify
         quantity: qty, gross: gross.toFixed(2), net: net.toFixed(2),
         productLine: productLineForTitle(li.title, config.productLines),
         unitCost: costs.unitCost(variantId)?.toFixed(4) ?? null,
+        planIntervalDays: plans.get(String(o.id))?.get(lineId) ?? null,
       });
     });
   }
@@ -436,11 +496,14 @@ async function upsertOrderLines(config: PerformanceClientConfig, orders: Shopify
   });
 }
 
-async function upsertOrders(config: PerformanceClientConfig, orders: ShopifyOrder[], costs: VariantCostCache): Promise<void> {
+async function upsertOrders(config: PerformanceClientConfig, orders: ShopifyOrder[], costs: VariantCostCache, plans: OrderPlans): Promise<void> {
   const values = orders.map((o) => {
     const [cogs, cogsComplete] = costs.cogsFor(o);
     const country = o.shipping_address?.country_code ?? o.billing_address?.country_code ?? o.customer?.default_address?.country_code ?? null;
     const customerKey = o.customer?.id != null ? `id:${o.customer.id}` : (o.email ?? o.customer?.email) ? `email:${(o.email ?? o.customer?.email ?? "").toLowerCase()}` : null;
+    // a line with a selling plan but no tag is still a subscription the customer started at checkout
+    const linePlans = plans.get(String(o.id));
+    const kind = subscriptionKind(o) ?? (linePlans?.size ? "first" : null);
     return {
       brandId: config.brandId,
       channel: "shopify",
@@ -459,6 +522,8 @@ async function upsertOrders(config: PerformanceClientConfig, orders: ShopifyOrde
       test: Boolean(o.test),
       cogs, cogsComplete,
       refundedNet: refundedNet(o).toFixed(2),
+      subscriptionKind: kind,
+      planIntervalDays: kind ? orderIntervalDays(Array.from(linePlans?.values() ?? [])) : null,
     };
   });
   const saved = await db
@@ -475,10 +540,11 @@ async function upsertOrders(config: PerformanceClientConfig, orders: ShopifyOrde
         cancelled: sql`excluded.cancelled`, test: sql`excluded.test`,
         cogs: sql`excluded.cogs`, cogsComplete: sql`excluded.cogs_complete`,
         refundedNet: sql`excluded.refunded_net`,
+        subscriptionKind: sql`excluded.subscription_kind`, planIntervalDays: sql`excluded.plan_interval_days`,
       },
     })
     .returning({ id: schema.performanceOrders.id, shopifyOrderId: schema.performanceOrders.shopifyOrderId });
-  await upsertOrderLines(config, orders, new Map(saved.map((r) => [r.shopifyOrderId, r.id])), costs);
+  await upsertOrderLines(config, orders, new Map(saved.map((r) => [r.shopifyOrderId, r.id])), costs, plans);
 }
 
 /**
