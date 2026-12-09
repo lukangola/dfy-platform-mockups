@@ -96,9 +96,18 @@ async function postToken(shop: string, form: Record<string, string>, what: strin
   return set;
 }
 
+/**
+ * Body of the code exchange. `expiring=1` asks for a 1-hour token with a refresh token: Shopify
+ * rejects the non-expiring kind ("Non-expiring access tokens are no longer accepted for the
+ * Admin API", 403) for every app created on or after 1 December 2026, and older apps may opt in.
+ */
+export function codeExchangeForm(clientId: string, clientSecret: string, code: string): Record<string, string> {
+  return { client_id: clientId, client_secret: clientSecret, code, expiring: "1" };
+}
+
 /** Step 3: swap the one-time code for a token. */
 export function exchangeShopifyCode(shop: string, clientId: string, clientSecret: string, code: string): Promise<ShopifyTokenSet> {
-  return postToken(shop, { client_id: clientId, client_secret: clientSecret, code }, "code exchange");
+  return postToken(shop, codeExchangeForm(clientId, clientSecret, code), "code exchange");
 }
 
 /** Newer apps: 1-hour tokens, renewed with the 90-day refresh token. */
