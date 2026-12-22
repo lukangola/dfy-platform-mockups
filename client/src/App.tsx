@@ -33,6 +33,7 @@ import AdPipelineKanbanAppPage from "./pages/workspace/AdPipelineKanbanAppPage";
 import SettingsPage from "./pages/workspace/SettingsPage";
 import PerformancePage from "./pages/workspace/PerformancePage";
 import RetentionPage from "./pages/workspace/RetentionPage";
+import CreativesPage from "./pages/workspace/CreativesPage";
 import { AcceptInvitePage, LoginPage, RegisterPage, ResetPasswordPage } from "./pages/AuthPages";
 import ClientSharePage from "./pages/ClientSharePage";
 
@@ -118,6 +119,12 @@ function Router() {
           brand. Same gate as Performance (managers + admins, brand unlocked). */}
       <Route path="/workspace/retention">
         <RequireAuth><WorkspaceLayout><RetentionPage /></WorkspaceLayout></RequireAuth>
+      </Route>
+
+      {/* Creatives — creative reporting from Meta's ad-level numbers for the active brand.
+          Same gate as Performance (managers + admins, brand unlocked). */}
+      <Route path="/workspace/creatives">
+        <RequireAuth><WorkspaceLayout><CreativesPage /></WorkspaceLayout></RequireAuth>
       </Route>
 
       {/* Ad Creative Console — competitor/trend research command center for the

@@ -309,6 +309,55 @@
       "when": 1796382568488,
       "tag": "0043_retention_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796864390837,
+      "tag": "0044_creative_ads",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796865526371,
+      "tag": "0045_creative_tags",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796866516729,
+      "tag": "0046_meta_ads_cursor",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796878295533,
+      "tag": "0047_creative_ad_copy",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797712021464,
+      "tag": "0048_drop_creative_ai",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797712022037,
+      "tag": "0049_ad_record",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797766489150,
+      "tag": "0050_ad_reach",
+      "breakpoints": true
     }
   ]
 }

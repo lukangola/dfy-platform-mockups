@@ -279,8 +279,8 @@ export const RANGE_LABELS: Record<RangeKey, string> = {
 
 /** "Last N days" presets: N full days ending yesterday (today is left out, as in Ads Manager). */
 const LAST_N_DAYS: Partial<Record<RangeKey, number>> = { last3: 3, last7: 7, last30: 30 };
-/** Ranges up to this many days get hourly sparklines, longer ones daily. */
-const HOURLY_MAX_DAYS = 3;
+/** Ranges up to this many days get hourly sparklines, longer ones daily: a single day by hour, "Last 3 days" and up by day. */
+const HOURLY_MAX_DAYS = 1;
 
 /* ---------- time zone helpers (the shop's day, not the browser's) ---------- */
 

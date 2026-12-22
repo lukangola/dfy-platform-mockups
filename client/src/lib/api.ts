@@ -2556,7 +2556,8 @@ export function getAdPipelineCardJobStatus(cardId: string): Promise<{ job: AdPip
 import type { Dataset as PerformanceDataset } from "@shared/performance/engine";
 import type { CohortResponse as PerformanceCohorts } from "@shared/performance/cohorts";
 import type { RetentionResponse as PerformanceRetention } from "@shared/performance/retention";
-export type { PerformanceCohorts, PerformanceRetention };
+import type { CreativesResponse as PerformanceCreatives } from "@shared/performance/creatives";
+export type { PerformanceCohorts, PerformanceRetention, PerformanceCreatives };
 
 /** Region key: derived from the label ("NL/BE" → "NLBE"); "OTH" is the catch-all. */
 export type PerformanceRegion = string;
@@ -2696,6 +2697,43 @@ export function getPerformanceCohorts(brandId: string, region: string | null): P
 export function getPerformanceRetention(brandId: string, region: string | null): Promise<PerformanceRetention> {
   const q = new URLSearchParams({ brandId, region: region ?? "all" });
   return get(`/api/performance/retention?${q.toString()}`);
+}
+
+/** Creatives: ad-level Meta numbers for a date range (YYYY-MM-DD, both inclusive). */
+export function getPerformanceCreatives(brandId: string, from: string, to: string): Promise<PerformanceCreatives> {
+  const q = new URLSearchParams({ brandId, from, to });
+  return get(`/api/performance/creatives?${q.toString()}`);
+}
+
+export type CreativesEnrichAction = "record" | "propose" | "map";
+export type CreativesEnrichJob = { action: CreativesEnrichAction; status: "running" | "done" | "error"; done: number; total: number; note: string | null; startedAt: string; finishedAt: string | null };
+export type CreativesEnrichProgress = { minSpend: number; worth: number; recorded: number; withoutVideo: number; failed: number; mapped: number; avgCostUsd: number | null };
+export type CreativesEnrichState = { job: CreativesEnrichJob | null; progress: CreativesEnrichProgress };
+
+/** Ad records: how far they are, and what runs. */
+export function getCreativesEnrich(brandId: string): Promise<CreativesEnrichState> {
+  return get(`/api/performance/creatives/enrich?brandId=${encodeURIComponent(brandId)}`);
+}
+/** Start a background job: analyse ads (`limit` = at most this many), propose the brand's lists, or map records onto them. */
+export function startCreativesEnrich(brandId: string, action: CreativesEnrichAction, limit?: number): Promise<{ started: boolean; job: CreativesEnrichJob | null }> {
+  return post(`/api/performance/creatives/enrich?brandId=${encodeURIComponent(brandId)}&action=${action}${limit ? `&limit=${limit}` : ""}`, {});
+}
+/** Save the brand's lists; `confirm` makes them the ones in use. */
+export function saveCreativesTaxonomy(brandId: string, taxonomy: unknown, confirm: boolean, dropPending = false): Promise<{ taxonomy: import("@shared/performance/creativeTags").TaxonomyState }> {
+  return put(`/api/performance/creatives/taxonomy?brandId=${encodeURIComponent(brandId)}`, { taxonomy, confirm, dropPending });
+}
+/** One creative in full: record with evidence, transcript, copy. */
+export function getCreativeDetail(brandId: string, key: string): Promise<{ detail: import("@shared/performance/creativeTags").CreativeDetail }> {
+  return get(`/api/performance/creatives/record?brandId=${encodeURIComponent(brandId)}&key=${encodeURIComponent(key)}`);
+}
+export type CreativeTagPatch = { values?: Record<string, string[] | null>; parent?: string | null; product?: string | null; checked?: boolean };
+/** Values a person sets (null clears), the parent ad, and the "checked" mark. */
+/** Accept Claude's records of many creatives at once. */
+export function acceptCreatives(brandId: string, keys: string[]): Promise<{ accepted: number; tags: Record<string, import("@shared/performance/creativeTags").StoredCreativeTags> }> {
+  return post(`/api/performance/creatives/accept?brandId=${encodeURIComponent(brandId)}`, { keys });
+}
+export function saveCreativeTags(brandId: string, key: string, patch: CreativeTagPatch): Promise<{ tags: import("@shared/performance/creativeTags").StoredCreativeTags | null }> {
+  return put(`/api/performance/creatives/tags?brandId=${encodeURIComponent(brandId)}&key=${encodeURIComponent(key)}`, patch);
 }
 
 // ── Personal access tokens (Inana MCP server) ─────────────────────────

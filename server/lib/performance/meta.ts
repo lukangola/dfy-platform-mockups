@@ -23,7 +23,7 @@ import { regionFor } from "./shopify.js";
 import { addDays, backfillStart, dateChunks, sleep, ymd, zonedHourToUtcMs } from "./time.js";
 
 export const META_GRAPH_VERSION = process.env.META_GRAPH_VERSION ?? "v23.0";
-const GRAPH = `https://graph.facebook.com/${META_GRAPH_VERSION}`;
+export const GRAPH = `https://graph.facebook.com/${META_GRAPH_VERSION}`;
 
 interface InsightRow { date_start: string; spend?: string; impressions?: string; clicks?: string; hourly_stats_aggregated_by_advertiser_time_zone?: string; country?: string; campaign_id?: string; campaign_name?: string }
 
@@ -64,17 +64,69 @@ export function splitHour(spend: number, impressions: number | null, clicks: num
   return out;
 }
 
-async function graphGet<T>(url: string, token: string): Promise<T> {
+/** A Meta Graph API error with Meta's numeric error code (undefined when Meta sent none). */
+export class MetaApiError extends Error {
+  constructor(message: string, readonly code: number | undefined) { super(message); this.name = "MetaApiError"; }
+}
+
+/**
+ * How much of an ad account's Meta call budget is used, in percent (0–100), from the headers Meta
+ * sends with every answer: x-business-use-case-usage (per use case: call count, CPU time, total
+ * time) and x-ad-account-usage (acc_id_util_pct). The highest number counts; Meta throttles at 100.
+ * `regainMinutes` is Meta's estimate of how long a throttled account stays blocked. null = no header.
+ */
+export function usageFromHeaders(buc: string | null, acc: string | null, accountDigits: string): { pct: number; regainMinutes: number } | null {
+  let pct = -1, regain = 0;
+  try {
+    const parsed = buc ? (JSON.parse(buc) as Record<string, Array<Record<string, number>>>) : {};
+    for (const u of parsed[accountDigits] ?? []) {
+      pct = Math.max(pct, Number(u.call_count) || 0, Number(u.total_cputime) || 0, Number(u.total_time) || 0);
+      regain = Math.max(regain, Number(u.estimated_time_to_regain_access) || 0);
+    }
+  } catch { /* malformed header: ignore */ }
+  try {
+    const a = acc ? (JSON.parse(acc) as { acc_id_util_pct?: number; reset_time_duration?: number }) : null;
+    if (a && a.acc_id_util_pct != null) { pct = Math.max(pct, Number(a.acc_id_util_pct) || 0); regain = Math.max(regain, Math.ceil((Number(a.reset_time_duration) || 0) / 60)); }
+  } catch { /* malformed header: ignore */ }
+  return pct < 0 ? null : { pct, regainMinutes: regain };
+}
+
+/** Last usage Meta reported per ad account ("act_123"), from any request this process made. */
+const accountUsage = new Map<string, { pct: number; regainMinutes: number; at: number }>();
+/** a reading older than this says nothing about now */
+const USAGE_FRESH_MS = 10 * 60_000;
+
+/** The account's call budget in use (percent) as Meta last reported it; null = unknown or stale. */
+export function metaAccountUsage(accountId: string): { pct: number; regainMinutes: number } | null {
+  const u = accountUsage.get(actId(accountId));
+  return u && Date.now() - u.at < USAGE_FRESH_MS ? { pct: u.pct, regainMinutes: u.regainMinutes } : null;
+}
+
+/**
+ * GET a Graph API path. Rate-limit answers are retried with back-off, unless `retryThrottle` is false:
+ * background passes that share the account's budget with the spend sync (ad-level sync, creative
+ * enrichment) stop at the first throttle instead of making more calls.
+ */
+export async function graphGet<T>(url: string, token: string, opts: { retryThrottle?: boolean } = {}): Promise<T> {
   for (let attempt = 0; attempt < 5; attempt++) {
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    // a request whose connection died never answers: give up after 2 minutes (the caller's error handling takes over)
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(120_000) });
+    const acct = url.match(/\/act_(\d+)/)?.[1];
+    if (acct) {
+      const u = usageFromHeaders(res.headers.get("x-business-use-case-usage"), res.headers.get("x-ad-account-usage"), acct);
+      if (u) accountUsage.set(`act_${acct}`, { ...u, at: Date.now() });
+    }
     const body = (await res.json().catch(() => ({}))) as T & { error?: { message?: string; code?: number } };
     if (res.ok && !body.error) return body;
     const code = body.error?.code;
     // 17 / 32 / 613 = rate limits, 4 = app-level throttle → back off and retry
-    if ([4, 17, 32, 613].includes(code ?? -1) || res.status === 429) { await sleep(5000 * (attempt + 1)); continue; }
-    throw new Error(`Meta API: ${body.error?.message ?? `${res.status} ${res.statusText}`}`);
+    if ([4, 17, 32, 613].includes(code ?? -1) || res.status === 429) {
+      if (opts.retryThrottle === false) throw new MetaApiError(`Meta API: ${body.error?.message ?? "rate limited"}`, code ?? 17);
+      await sleep(5000 * (attempt + 1)); continue;
+    }
+    throw new MetaApiError(`Meta API: ${body.error?.message ?? `${res.status} ${res.statusText}`}`, code);
   }
-  throw new Error("Meta API: rate limited repeatedly");
+  throw new MetaApiError("Meta API: rate limited repeatedly", 17);
 }
 
 export function actId(id: string): string {
@@ -102,6 +154,25 @@ export async function testMeta(config: PerformanceClientConfig): Promise<{ ok: t
   return { ok: true, accounts: out };
 }
 
+/** ad account → its time zone; read at most once a day (an ads-management call, which shares a tight budget) */
+const tzCache = new Map<string, { tz: string; at: number }>();
+const TZ_TTL_MS = 24 * 60 * 60_000;
+
+/** The account's time zone; a cached value is used while fresh, and when Meta throttles the lookup. */
+async function accountTimezone(id: string, token: string): Promise<string> {
+  const hit = tzCache.get(id);
+  if (hit && Date.now() - hit.at < TZ_TTL_MS) return hit.tz;
+  try {
+    const meta = await graphGet<{ timezone_name?: string }>(`${GRAPH}/${id}?fields=timezone_name`, token);
+    const tz = meta.timezone_name ?? "UTC";
+    tzCache.set(id, { tz, at: Date.now() });
+    return tz;
+  } catch (err) {
+    if (hit) return hit.tz; // a time zone does not change; an old value beats a failed sync
+    throw err;
+  }
+}
+
 export async function syncMetaSpend(config: PerformanceClientConfig, lastSyncedAt: Date | null, onProgress?: (rows: number) => void): Promise<{ rows: number }> {
   const { token, accounts } = config.meta;
   if (!token) throw new Error("Meta is not connected (access token)");
@@ -111,8 +182,7 @@ export async function syncMetaSpend(config: PerformanceClientConfig, lastSyncedA
   let rows = 0;
   for (const acct of accounts) {
     const id = actId(acct.id);
-    const meta = await graphGet<{ timezone_name?: string }>(`${GRAPH}/${id}?fields=timezone_name`, token);
-    const tz = meta.timezone_name ?? "UTC";
+    const tz = await accountTimezone(id, token);
     // Campaign days are newer than the hourly rows: an account without any gets one full re-pull.
     const from = (await hasCampaignDays(config.brandId, id)) ? incrementalFrom : backfillStart();
     for (const [since, until] of dateChunks(from, to, 60)) {

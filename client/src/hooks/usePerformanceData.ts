@@ -17,7 +17,8 @@ export function windowFor(now: number, key: RangeKey): [number, number] {
   return [Math.min(r.prev[0], r.cur[0]) - DAY, now];
 }
 
-export function usePerformanceData(brandId: string | null | undefined, enabled: boolean) {
+/** `hours: false` skips the hourly dataset (several MB) for pages that do not show it; `data` then stays null. */
+export function usePerformanceData(brandId: string | null | undefined, enabled: boolean, { hours: withHours = true }: { hours?: boolean } = {}) {
   const [config, setConfig] = useState<PerformanceConfig | null>(null);
   const [sync, setSync] = useState<PerformanceSyncState[]>([]);
   const [running, setRunning] = useState(false);
@@ -25,6 +26,8 @@ export function usePerformanceData(brandId: string | null | undefined, enabled: 
   const [data, setData] = useState<Dataset | null>(null);
   const [source, setSource] = useState<"mock" | "live" | null>(null);
   const [loading, setLoading] = useState(false);
+  /** when the state above was loaded (ms): changes with every reload */
+  const [loadedAt, setLoadedAt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   /** the brand the state above belongs to */
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
@@ -40,21 +43,22 @@ export function usePerformanceData(brandId: string | null | undefined, enabled: 
       const [from, to] = windowFor(now, "ytd");
       const [cfg, hours] = await Promise.all([
         getPerformanceConfig(brandId),
-        getPerformanceHours(brandId, from, to),
+        withHours ? getPerformanceHours(brandId, from, to) : null,
       ]);
       setConfig(cfg.config);
       setSync(cfg.sync);
       setRunning(cfg.running);
       setSecretsKeySet(cfg.secretsKeySet);
-      setData(hours.dataset);
-      setSource(hours.source);
+      setData(hours?.dataset ?? null);
+      setSource(hours?.source ?? cfg.config.dataSource);
       setLoadedFor(brandId);
+      setLoadedAt(now);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
-  }, [brandId, enabled]); // enabled: the brand list (and with it the unlock) can arrive after mount
+  }, [brandId, enabled, withHours]); // enabled: the brand list (and with it the unlock) can arrive after mount
 
   useEffect(() => { void load(); }, [load]);
 
@@ -90,6 +94,6 @@ export function usePerformanceData(brandId: string | null | undefined, enabled: 
   const fresh = loadedFor === brandId;
   return {
     config: fresh ? config : null, setConfig, sync: fresh ? sync : [], running: fresh && running, setRunning, secretsKeySet,
-    data: fresh ? data : null, source: fresh ? source : null, loading, error, load, refresh,
+    data: fresh ? data : null, source: fresh ? source : null, loadedAt, loading, error, load, refresh,
   };
 }

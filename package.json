@@ -25,6 +25,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.69.0",
     "@fal-ai/client": "^1.6.0",
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
     "@hookform/resolvers": "^5.2.2",
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.4.0",

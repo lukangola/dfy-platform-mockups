@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Package, Palette, LayoutGrid, ChevronLeft, ChevronRight,
   Settings, HelpCircle, FolderOpen, Zap, LogOut, Crown, Shield, Headset, Radar,
-  LayoutDashboard, BarChart3, Lock, Repeat,
+  LayoutDashboard, BarChart3, Lock, Repeat, Clapperboard,
 } from "lucide-react";
 import BrandSwitcher from "./BrandSwitcher";
 import { useAuth } from "@/contexts/AuthContext";
@@ -82,6 +82,16 @@ const RETENTION_ITEM = {
   description: "Repeat purchases and subscriptions",
 };
 
+// Creatives: creative reporting from Meta's ad-level numbers (top creatives, recent tests, landing pages).
+// Same access and the same per-brand unlock as Performance, directly below Retention.
+const CREATIVES_ITEM = {
+  id: "creatives",
+  label: "Creatives",
+  icon: Clapperboard,
+  path: "/workspace/creatives",
+  description: "Creative reporting",
+};
+
 export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   const [location] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
@@ -100,7 +110,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   // Client Console sits right after Products.
   const navItems = [
     NAV_ITEMS[0], // Dashboard
-    ...(showAdTools ? [PERFORMANCE_ITEM, RETENTION_ITEM] : []),
+    ...(showAdTools ? [PERFORMANCE_ITEM, RETENTION_ITEM, CREATIVES_ITEM] : []),
     ...(showAdTools ? [AD_CONSOLE_ITEM, AD_PIPELINE_ITEM] : []),
     NAV_ITEMS[1], // Products
     ...(showClientConsole ? [CLIENT_CONSOLE_ITEM] : []),
@@ -174,7 +184,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                       </motion.span>
                     )}
                   </AnimatePresence>
-                  {(item.id === "performance" || item.id === "retention") && performanceLocked && !collapsed && (
+                  {(item.id === "performance" || item.id === "retention" || item.id === "creatives") && performanceLocked && !collapsed && (
                     <Lock size={11} className="ml-auto shrink-0 text-white/25" aria-label="Locked for this brand" />
                   )}
                   {item.id === "dashboard" && runningJobs > 0 && !collapsed && (
