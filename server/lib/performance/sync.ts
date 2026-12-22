@@ -19,6 +19,8 @@ import { amazonConnected, getClientConfig, liveBrandIds, type PerformanceClientC
 import { syncAmazonOrders } from "./amazon.js";
 import { syncGoogleSpend } from "./googleAds.js";
 import { syncMetaSpend } from "./meta.js";
+import { forgetAdsSchedule, syncMetaAds } from "./metaAds.js";
+import { assignCodes, autoRecord } from "./creativeEnrich.js";
 import { syncShopifyOrders } from "./shopify.js";
 import { clearCohortCache } from "./cohorts.js";
 import { clearRetentionCache } from "./retention.js";
@@ -72,7 +74,30 @@ function logSyncError(brandName: string, what: string, err: unknown): void {
 }
 
 /** Run every connected source for the brand. Resolves when all are done; never throws (errors land in sync_state). */
-export async function runBrandSync(brandId: string, brandName: string, opts: { full?: boolean; history?: boolean } = {}): Promise<void> {
+const adsRunning = new Set<string>(); // brandIds with an ad-level pass in flight
+
+/**
+ * Ad-level rows for the Creatives page, after the sources: detached, so Google and Amazon never wait
+ * behind it, with its own in-flight guard (a timed-out pass keeps running and must not overlap the
+ * next one) and its own error handling (it never marks the spend sync as failed).
+ */
+function startAdsPass(brandId: string, brandName: string, config: PerformanceClientConfig, force: boolean): void {
+  if (adsRunning.has(brandId) || !isConnected(config, "meta")) return;
+  adsRunning.add(brandId);
+  const t = Date.now();
+  void syncMetaAds(config, { force })
+    .then(async (r) => {
+      if (!r.rows) return;
+      console.log(`[performance] ${brandName}: meta ads synced ${r.rows} rows in ${((Date.now() - t) / 1000).toFixed(1)}s`);
+      await assignCodes(brandId); // new creatives get their ID (C0001, …) for the naming convention
+      await autoRecord(config); // and their ad record, once the brand's lists are confirmed
+    })
+    .catch((err) => logSyncError(brandName, "meta ads", err))
+    .finally(() => adsRunning.delete(brandId));
+}
+
+/** `adsForce`: a manual Refresh runs the ad-level pass even inside its hourly wait (Meta's budget guard still applies). */
+export async function runBrandSync(brandId: string, brandName: string, opts: { full?: boolean; history?: boolean; adsForce?: boolean } = {}): Promise<void> {
   if (running.has(brandId)) return;
   running.add(brandId);
   try {
@@ -124,6 +149,7 @@ export async function runBrandSync(brandId: string, brandName: string, opts: { f
         await upsertState(brandId, source, { status: "error", error: message.slice(0, 1000) }).catch((e) => logSyncError(brandName, `${source} state write`, e));
       }
     }
+    startAdsPass(brandId, brandName, config, opts.adsForce === true || opts.full === true);
   } catch (err) {
     // callers fire this without awaiting (`void runBrandSync(...)`): a rejection here would crash the whole API
     logSyncError(brandName, "sync", err);
@@ -134,8 +160,16 @@ export async function runBrandSync(brandId: string, brandName: string, opts: { f
   }
 }
 
-/** Background loop: keeps live brands fresh. Call once at boot (only when the feature is enabled). */
+/**
+ * Background loop: keeps live brands fresh. Call once at boot.
+ * PERFORMANCE_SYNC_LOOP=off skips it, e.g. on a dev machine whose database holds the same live brands:
+ * every copy of Inana calls Meta with the same app and token, so they share one call budget per ad account.
+ */
 export function startPerformanceSyncLoop(): void {
+  if ((process.env.PERFORMANCE_SYNC_LOOP ?? "").toLowerCase() === "off") {
+    console.log("[performance] sync loop off (PERFORMANCE_SYNC_LOOP=off); Refresh still syncs on demand");
+    return;
+  }
   const tick = async () => {
     try {
       const ids = await liveBrandIds();
@@ -168,6 +202,11 @@ export async function clearBrandData(brandId: string): Promise<void> {
   await db.delete(schema.performanceOrders).where(eq(schema.performanceOrders.brandId, brandId));
   await db.delete(schema.performanceSpendHours).where(eq(schema.performanceSpendHours.brandId, brandId));
   await db.delete(schema.performanceSpendCampaignDays).where(eq(schema.performanceSpendCampaignDays.brandId, brandId));
+  await db.delete(schema.performanceAdDays).where(eq(schema.performanceAdDays.brandId, brandId));
+  await db.delete(schema.performanceAdReach).where(eq(schema.performanceAdReach.brandId, brandId));
+  await db.delete(schema.performanceAds).where(eq(schema.performanceAds.brandId, brandId));
+  await db.update(schema.performanceClientConfigs).set({ metaAdsCursor: null }).where(eq(schema.performanceClientConfigs.brandId, brandId));
+  forgetAdsSchedule(brandId);
   await db.delete(schema.performanceVariantCosts).where(eq(schema.performanceVariantCosts.brandId, brandId));
   await db.update(schema.performanceSyncState).set({ cursor: null, lastSyncedAt: null, rowsTotal: 0, status: "idle", error: null })
     .where(and(eq(schema.performanceSyncState.brandId, brandId)));

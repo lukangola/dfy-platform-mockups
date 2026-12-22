@@ -1,0 +1,1 @@
+ALTER TABLE "performance_creative_tags" ADD COLUMN "ad_copy" text;

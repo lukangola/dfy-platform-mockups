@@ -15,18 +15,20 @@ export type TextGenResult = {
   stopReason: string | null;
 };
 
-// Pricing per 1M tokens (USD) — cached 2026-04-15
-const PRICES: Record<string, { in: number; out: number }> = {
+// Pricing per 1M tokens (USD) — cached 2026-04-15, Opus 5.5 on 2026-11-03.
+// cacheRead: price of input served from the prompt cache; missing = 10% of `in`. Cache writes cost 125% of `in`.
+const PRICES: Record<string, { in: number; out: number; cacheRead?: number }> = {
+  "claude-opus-5-5": { in: 4, out: 20, cacheRead: 0.2 },
   "claude-opus-4-7": { in: 5, out: 25 },
   "claude-opus-4-6": { in: 5, out: 25 },
   "claude-sonnet-4-6": { in: 3, out: 15 },
   "claude-haiku-4-5": { in: 1, out: 5 },
 };
 
-function calcCost(model: string, tokensIn: number, tokensOut: number): number {
+function calcCost(model: string, u: { fresh: number; cacheRead: number; cacheWrite: number; out: number }): number {
   const p = PRICES[model];
   if (!p) return 0;
-  return (tokensIn * p.in + tokensOut * p.out) / 1_000_000;
+  return (u.fresh * p.in + u.cacheRead * (p.cacheRead ?? p.in * 0.1) + u.cacheWrite * p.in * 1.25 + u.out * p.out) / 1_000_000;
 }
 
 // Server-side tool builders — Anthropic runs these, not us.
@@ -124,6 +126,8 @@ export async function generateText(args: {
   webFetchMaxUses?: number;
   webFetchMaxContentTokens?: number;
   imageUrls?: string[];
+  /** how much the model thinks and writes; unset = the model's default */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max";
   thinking?: boolean; // default on (when the model supports it). Pass `false` to disable — required for server-tool-heavy prompts where Opus 4.7's interleaved thinking ends the turn on a thinking block and emits no final text.
 }): Promise<TextGenResult> {
   if (!env.ANTHROPIC_API_KEY) {
@@ -139,6 +143,7 @@ export async function generateText(args: {
   });
 
   // Adaptive thinking works on Opus 4.6/4.7 and Sonnet 4.6. Haiku rejects it.
+  // Opus 5.5 always thinks adaptively without the parameter (and rejects turning it off).
   // A prompt can opt out via `thinking: false` — needed for server-tool-heavy
   // prompts (e.g. resonance mining) where interleaved thinking on Opus 4.7 makes
   // the model end its turn on an empty thinking block and never emit final text.
@@ -152,6 +157,7 @@ export async function generateText(args: {
     model,
     max_tokens: args.maxTokens ?? 8192,
     ...(supportsAdaptiveThinking ? { thinking: { type: "adaptive" as const } } : {}),
+    ...(args.effort ? { output_config: { effort: args.effort } } : {}),
     system: [
       {
         type: "text" as const,
@@ -164,10 +170,13 @@ export async function generateText(args: {
         role: "user" as const,
         content: args.imageUrls && args.imageUrls.length > 0
           ? [
-              ...args.imageUrls.map((url) => ({
-                type: "image" as const,
-                source: { type: "url" as const, url },
-              })),
+              ...args.imageUrls.map((url) => {
+                // a data: URL is sent inline (for hosts Anthropic may not fetch, e.g. Meta's CDN)
+                const inline = /^data:(image\/(?:jpeg|png|gif|webp));base64,(.+)$/.exec(url);
+                return inline
+                  ? { type: "image" as const, source: { type: "base64" as const, media_type: inline[1] as "image/jpeg" | "image/png" | "image/gif" | "image/webp", data: inline[2] } }
+                  : { type: "image" as const, source: { type: "url" as const, url } };
+              }),
               { type: "text" as const, text: args.userMessage },
             ]
           : args.userMessage,
@@ -181,7 +190,7 @@ export async function generateText(args: {
   // read content/usage/stop_reason off a concrete Message.
   type MessageLike = {
     content: Array<{ type: string; text?: string }>;
-    usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number };
+    usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };
     stop_reason: string | null;
   };
 
@@ -232,7 +241,8 @@ export async function generateText(args: {
     );
   }
 
-  const tokensIn = res.usage.input_tokens + (res.usage.cache_read_input_tokens ?? 0);
+  const cacheRead = res.usage.cache_read_input_tokens ?? 0, cacheWrite = res.usage.cache_creation_input_tokens ?? 0;
+  const tokensIn = res.usage.input_tokens + cacheRead + cacheWrite;
   const tokensOut = res.usage.output_tokens;
 
   return {
@@ -240,7 +250,7 @@ export async function generateText(args: {
     model,
     tokensIn,
     tokensOut,
-    costUsd: calcCost(model, tokensIn, tokensOut),
+    costUsd: calcCost(model, { fresh: res.usage.input_tokens, cacheRead, cacheWrite, out: tokensOut }),
     durationMs: Date.now() - started,
     stopReason: res.stop_reason,
   };

@@ -9,6 +9,12 @@
  *   GET  /api/performance/hours?brandId=&from=&to= → { dataset, source } hourly buckets in [from, to]
  *   GET  /api/performance/cohorts?brandId=&region=CA|US|OTH|all → CohortResponse  offer economics (cohort LTV vs CAC)
  *   GET  /api/performance/retention?brandId=&region=CA|US|OTH|all → RetentionResponse  repeat purchases and subscriptions
+ *   GET  /api/performance/creatives?brandId=&from=YYYY-MM-DD&to=YYYY-MM-DD → CreativesResponse  ad-level Meta numbers for the Creatives page
+ *   GET  /api/performance/creatives/enrich?brandId=          → { job, progress }   ad records: how far, what runs
+ *   POST /api/performance/creatives/enrich?brandId=&action=record|propose|map[&limit=] → 202 { started }
+ *   GET  /api/performance/creatives/record?brandId=&key=     → { detail }  one creative in full: record, evidence, transcript, copy
+ *   PUT  /api/performance/creatives/taxonomy?brandId=        { taxonomy, confirm } → { taxonomy }  edit / confirm the brand's lists
+ *   PUT  /api/performance/creatives/tags?brandId=&key=       { values: { angle: ["SCENT"] | null }, parent, checked } → { tags }  a person sets or checks values
  *   GET  /api/performance/shopify/install?brandId=&origin= → 302 to Shopify's authorize page (Partner app install flow)
  *   GET  /api/performance/shopify/callback?code&hmac&shop&state → stores the token, 302 back to the dashboard
  *   GET  /api/performance/google/connect?brandId=&origin=  → 302 to Google's consent page ("Connect Google")
@@ -28,6 +34,9 @@ import { getDataSource } from "../lib/performance/source.js";
 import { clearBrandData, getSyncStates, isSyncRunning, runBrandSync } from "../lib/performance/sync.js";
 import { clearCohortCache, cohortReport } from "../lib/performance/cohorts.js";
 import { clearRetentionCache, retentionReport } from "../lib/performance/retention.js";
+import { creativesReport } from "../lib/performance/creatives.js";
+import { acceptCreatives, creativeDetail, enrichJob, enrichProgress, getTaxonomyState, saveTaxonomyState, setManualTags, startEnrich, tagsForBrowser, type EnrichAction, type TagPatch } from "../lib/performance/creativeEnrich.js";
+import { normalizeTaxonomy } from "../../shared/performance/creativeTags.js";
 import { REQUIRED_SCOPES, forgetShopifyToken, testShopify } from "../lib/performance/shopify.js";
 import { createShopifyInstallUrl, exchangeShopifyCode, shopifyShopHost, storeShopifyTokens, takeShopifyInstallState, verifyShopifyCallbackHmac } from "../lib/performance/shopifyOAuth.js";
 import { testMeta } from "../lib/performance/meta.js";
@@ -206,7 +215,7 @@ performanceRouter.post("/sync", async (req, res) => {
     const full = req.query.full === "1";
     const history = !full && req.query.history === "1";
     if (full) await clearBrandData(brand.id);
-    void runBrandSync(brand.id, brand.name, { full, history });
+    void runBrandSync(brand.id, brand.name, { full, history, adsForce: true });
     res.status(202).json({ started: true, running: true, full, history });
   } catch (err) { fail(res, err); }
 });
@@ -268,4 +277,100 @@ performanceRouter.get("/retention", async (req, res) => {
     console.error(`[performance] retention failed for ${brandName}`, err);
     fail(res, err);
   }
+});
+
+performanceRouter.get("/creatives", async (req, res) => {
+  let brandName = "unknown brand";
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    brandName = brand.name;
+    const config = await getClientConfig(brand.id, brand.name);
+    if (config.dataSource !== "live") { res.status(400).json({ error: "Creatives needs live data (connect Meta first)" }); return; }
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    const from = typeof req.query.from === "string" ? req.query.from : "";
+    const to = typeof req.query.to === "string" ? req.query.to : "";
+    if (!day.test(from) || !day.test(to) || to < from) { res.status(400).json({ error: "from and to must be YYYY-MM-DD with to >= from" }); return; }
+    const t = Date.now();
+    const report = await creativesReport(config, from, to);
+    if (Date.now() - t > 3000) console.warn(`[performance] creatives for ${brand.name} took ${Date.now() - t} ms`);
+    res.json(report);
+  } catch (err) {
+    console.error(`[performance] creatives failed for ${brandName}`, err);
+    fail(res, err);
+  }
+});
+
+performanceRouter.get("/creatives/enrich", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    res.json({ job: enrichJob(brand.id), progress: await enrichProgress(brand.id) });
+  } catch (err) { fail(res, err); }
+});
+
+performanceRouter.post("/creatives/enrich", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    const action = String(req.query.action ?? "") as EnrichAction;
+    if (!["record", "propose", "map"].includes(action)) { res.status(400).json({ error: "action must be record, propose or map" }); return; }
+    const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
+    if (limit !== undefined && !(Number.isInteger(limit) && limit > 0)) { res.status(400).json({ error: "limit must be a positive whole number" }); return; }
+    const config = await getClientConfig(brand.id, brand.name);
+    if (!config.meta.token) { res.status(400).json({ error: "Connect Meta first" }); return; }
+    const started = startEnrich(config, action, { limit });
+    res.status(started ? 202 : 409).json({ started, job: enrichJob(brand.id) });
+  } catch (err) { fail(res, err); }
+});
+
+performanceRouter.put("/creatives/taxonomy", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    const body = (req.body ?? {}) as { taxonomy?: unknown; confirm?: boolean; dropPending?: boolean };
+    const current = await getTaxonomyState(brand.id);
+    const taxonomy = body.taxonomy !== undefined ? normalizeTaxonomy(body.taxonomy) : current.taxonomy;
+    const confirm = body.confirm === true;
+    if (confirm && (!taxonomy.angles.length || !taxonomy.profiles.length)) { res.status(400).json({ error: "The lists need at least one angle and one customer profile before they can be confirmed" }); return; }
+    const next = {
+      status: confirm ? ("confirmed" as const) : current.status === "none" ? ("proposed" as const) : current.status,
+      taxonomy, proposedAt: current.proposedAt ?? new Date().toISOString(), confirmedAt: confirm ? new Date().toISOString() : current.confirmedAt,
+      // a newer proposal waits until the person merged it into the list (or dropped it)
+      pending: body.dropPending ? null : current.pending ?? null,
+    };
+    await saveTaxonomyState(brand.id, next);
+    // put the records onto the changed lists right away (text only); a running job does it at its end
+    if (confirm) startEnrich(await getClientConfig(brand.id, brand.name), "map");
+    res.json({ taxonomy: await getTaxonomyState(brand.id) });
+  } catch (err) { fail(res, err); }
+});
+
+performanceRouter.get("/creatives/record", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    const detail = await creativeDetail(brand.id, typeof req.query.key === "string" ? req.query.key : "");
+    if (!detail) { res.status(404).json({ error: "No such creative" }); return; }
+    res.json({ detail });
+  } catch (err) { fail(res, err); }
+});
+
+performanceRouter.post("/creatives/accept", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    const keys = (req.body as { keys?: unknown } | undefined)?.keys;
+    if (!Array.isArray(keys) || !keys.length || keys.length > 5000 || !keys.every((k) => typeof k === "string")) { res.status(400).json({ error: "keys must be a list of creative keys" }); return; }
+    const accepted = await acceptCreatives(brand.id, keys as string[], req.auth!.user.id);
+    res.json({ accepted, tags: await tagsForBrowser(brand.id) });
+  } catch (err) { fail(res, err); }
+});
+
+performanceRouter.put("/creatives/tags", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    const key = typeof req.query.key === "string" ? req.query.key : "";
+    if (!/^[visa]:.+/.test(key)) { res.status(400).json({ error: "key must be a creative key (v:…, i:…, s:…, a:…)" }); return; }
+    const patch = (req.body ?? {}) as TagPatch;
+    const badValue = Object.values(patch.values ?? {}).some((v) => v !== null && !(Array.isArray(v) && v.every((x) => typeof x === "string")));
+    if (badValue) { res.status(400).json({ error: "values must be lists of text" }); return; }
+    try { await setManualTags(brand.id, key, patch, req.auth!.user.id, (await getClientConfig(brand.id, brand.name)).productLines.map((p) => p.key)); }
+    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : String(err) }); return; }
+    res.json({ tags: (await tagsForBrowser(brand.id))[key] ?? null });
+  } catch (err) { fail(res, err); }
 });

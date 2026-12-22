@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOUR, agg, hourOfDay, metrics, type Dataset, type HourBucket } from "./engine";
+import { HOUR, agg, customRange, hourOfDay, metrics, range, type Dataset, type HourBucket } from "./engine";
 
 // 48 hours from 2026-11-01 00:00 UTC; hour i: 1 NC order of 10·(i%24+1), spend 5 (US) on Meta, a returning order in DE every 6th hour
 const START = Date.UTC(2026, 10, 1);
@@ -51,5 +51,17 @@ describe("hourOfDay", () => {
   it("returns 24 empty rows for an empty window", () => {
     const rows = hourOfDay(dataset(), START, START, null, "UTC");
     expect(rows.every((r) => r.ncO === 0 && r.spend === 0)).toBe(true);
+  });
+});
+
+describe("range grain", () => {
+  const now = Date.UTC(2026, 11, 22, 15);
+  it("a single day is hourly, Last 3 days and longer are daily", () => {
+    expect(range(now, "today", "UTC").grain).toBe("hour");
+    expect(range(now, "yesterday", "UTC").grain).toBe("hour");
+    expect(range(now, "last3", "UTC").grain).toBe("day");
+    expect(range(now, "last7", "UTC").grain).toBe("day");
+    expect(customRange(now, "2026-12-20", "2026-12-20", "UTC")!.grain).toBe("hour");
+    expect(customRange(now, "2026-12-19", "2026-12-21", "UTC")!.grain).toBe("day");
   });
 });

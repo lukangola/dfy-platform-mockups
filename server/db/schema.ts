@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, numeric, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export const generations = pgTable("generations", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -970,6 +970,12 @@ export const performanceClientConfigs = pgTable("performance_client_configs", {
   amazonRegion: text("amazon_region"),
   /** ["A1PA6795UKMFR9", …] marketplaces to pull; empty = every marketplace the seller participates in */
   amazonMarketplaceIds: jsonb("amazon_marketplace_ids").notNull().default(sql`'[]'::jsonb`),
+  /** Creatives page: the brand's list of angles, sub-angles, ICPs, formats, styles and creators with
+   *  its status ({ status: none | proposed | confirmed, taxonomy, proposedAt, confirmedAt }); null = none yet */
+  creativeTaxonomy: jsonb("creative_taxonomy"),
+  /** Creatives page: per Meta ad account, the last day the ad-level pass requested ({ "act_1": "2026-12-09" }),
+   *  whether or not Meta returned rows; the next pass resumes 3 days before it */
+  metaAdsCursor: jsonb("meta_ads_cursor"),
 });
 export type PerformanceClientConfigRow = typeof performanceClientConfigs.$inferSelect;
 
@@ -1170,6 +1176,151 @@ export const performanceSpendCampaignDays = pgTable(
   (t) => [
     uniqueIndex("performance_spend_campaign_days_uq").on(t.brandId, t.platform, t.accountId, t.campaignId, t.day, t.country),
     index("performance_spend_campaign_days_brand_day_idx").on(t.brandId, t.dayStart),
+  ],
+);
+
+/**
+ * One row per ad that ever had spend (Meta only for now): its names, where it runs and which
+ * creative it shows. `creativeKey` groups the ads that use the same media file:
+ * "v:<video id>", "i:<image hash>", "s:<post id>" or "a:<ad id>" when Meta gives nothing better.
+ * Refreshed by every sync for the ads that had spend in the synced window (names and status change).
+ */
+export const performanceAds = pgTable(
+  "performance_ads",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    brandId: uuid("brand_id").notNull(),
+    /** META */
+    platform: text("platform").notNull(),
+    accountId: text("account_id").notNull(),
+    adId: text("ad_id").notNull(),
+    adName: text("ad_name").notNull(),
+    adsetId: text("adset_id").notNull().default(""),
+    adsetName: text("adset_name").notNull().default(""),
+    campaignId: text("campaign_id").notNull().default(""),
+    campaignName: text("campaign_name").notNull().default(""),
+    /** Meta's effective_status (ACTIVE, PAUSED, …); null = the ad is gone from the account */
+    status: text("status"),
+    adCreatedAt: timestamp("ad_created_at", { withTimezone: true }),
+    creativeKey: text("creative_key").notNull(),
+    /** video | image | other */
+    mediaType: text("media_type").notNull().default("other"),
+    /** signed CDN link from Meta; it expires, so it is refreshed whenever the ad is synced */
+    thumbnailUrl: text("thumbnail_url"),
+    /** the landing page the ad links to, as set on the ad */
+    link: text("link"),
+    urlTags: text("url_tags"),
+    /** the ad's headline */
+    title: text("title"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(sql`now()`),
+  },
+  (t) => [
+    uniqueIndex("performance_ads_brand_platform_ad_uq").on(t.brandId, t.platform, t.adId),
+    index("performance_ads_brand_creative_idx").on(t.brandId, t.creativeKey),
+  ],
+);
+
+/**
+ * Ad × day × country numbers as Meta reports them (level=ad, time_increment=1, breakdowns=country).
+ * `day` is the report day in the ad account's time zone. Purchases and purchase value are Meta's
+ * attribution, not Shopify's. A synced window replaces the account's rows in it.
+ */
+export const performanceAdDays = pgTable(
+  "performance_ad_days",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    brandId: uuid("brand_id").notNull(),
+    platform: text("platform").notNull(),
+    accountId: text("account_id").notNull(),
+    adId: text("ad_id").notNull(),
+    /** YYYY-MM-DD in the account's zone */
+    day: text("day").notNull(),
+    /** ISO-2 country; "" = unknown */
+    country: text("country").notNull().default(""),
+    spend: numeric("spend", { precision: 12, scale: 4 }).notNull(),
+    impressions: integer("impressions").notNull().default(0),
+    outboundClicks: integer("outbound_clicks").notNull().default(0),
+    landingPageViews: integer("landing_page_views").notNull().default(0),
+    addToCarts: integer("add_to_carts").notNull().default(0),
+    purchases: integer("purchases").notNull().default(0),
+    purchaseValue: numeric("purchase_value", { precision: 14, scale: 4 }).notNull().default("0"),
+    /** 3-second video views */
+    video3s: integer("video_3s").notNull().default(0),
+    thruplays: integer("thruplays").notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex("performance_ad_days_uq").on(t.brandId, t.platform, t.adId, t.day, t.country),
+    index("performance_ad_days_brand_day_idx").on(t.brandId, t.day),
+  ],
+);
+
+/**
+ * How many people an ad reached in the 7 days ending on `day` (the account's days). Reach cannot be
+ * added up over days, so it is stored per window: the one ending yesterday, and one per Sunday for
+ * the history. Frequency = impressions ÷ reach. Decides the breakthrough label on the Creatives page.
+ */
+export const performanceAdReach = pgTable(
+  "performance_ad_reach",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    brandId: uuid("brand_id").notNull(),
+    platform: text("platform").notNull(),
+    accountId: text("account_id").notNull(),
+    adId: text("ad_id").notNull(),
+    /** YYYY-MM-DD, last day of the window */
+    day: text("day").notNull(),
+    spend: numeric("spend", { precision: 12, scale: 4 }).notNull(),
+    impressions: integer("impressions").notNull(),
+    reach: integer("reach").notNull(),
+  },
+  (t) => [
+    uniqueIndex("performance_ad_reach_uq").on(t.brandId, t.platform, t.adId, t.day),
+    index("performance_ad_reach_brand_day_idx").on(t.brandId, t.day),
+  ],
+);
+
+/**
+ * Creatives page, step 2: what Inana knows about one creative (one media file, `creativeKey` as in
+ * performance_ads). The transcript and hook line come from the video (Whisper); `ai` is Claude's
+ * suggestion against the brand's list; `manual` holds what a person set or accepted. Tag values are
+ * codes of the brand's list (performance_client_configs.creative_taxonomy). The media file itself is
+ * not stored.
+ */
+export const performanceCreativeTags = pgTable(
+  "performance_creative_tags",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    brandId: uuid("brand_id").notNull(),
+    creativeKey: text("creative_key").notNull(),
+    /** C0001, … assigned once per creative in order of first spend; used as the ID in ad names */
+    code: text("code"),
+    transcript: text("transcript"),
+    hookLine: text("hook_line"),
+    transcribedAt: timestamp("transcribed_at", { withTimezone: true }),
+    /** why there is no transcript (no file reachable, transcription failed, static image) */
+    mediaNote: text("media_note"),
+    /** the ad's primary text (Meta creative body), read once; Claude's input when there is no transcript */
+    adCopy: text("ad_copy"),
+    /** the ad record (shared/performance/adRecord.ts): what Claude saw, with brand fields as free text */
+    record: jsonb("record"),
+    recordAt: timestamp("record_at", { withTimezone: true }),
+    /** what the record was made from: video | image | copy (no file reachable) */
+    recordBasis: text("record_basis"),
+    recordCostUsd: real("record_cost_usd"),
+    /** failed attempts since the last record; the automatic run gives up after 2 */
+    recordTries: integer("record_tries").notNull().default(0),
+    /** brand fields as codes of the confirmed lists: { angle, subAngle, profile, desire, mechanism, creator } */
+    mapped: jsonb("mapped"),
+    mappedAt: timestamp("mapped_at", { withTimezone: true }),
+    checkedAt: timestamp("checked_at", { withTimezone: true }),
+    checkedBy: uuid("checked_by"),
+    /** values a person set: field id → values, plus parent (the ID this ad iterates on) */
+    manual: jsonb("manual").notNull().default(sql`'{}'::jsonb`),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(sql`now()`),
+  },
+  (t) => [
+    uniqueIndex("performance_creative_tags_brand_key_uq").on(t.brandId, t.creativeKey),
+    uniqueIndex("performance_creative_tags_brand_code_uq").on(t.brandId, t.code),
   ],
 );
 

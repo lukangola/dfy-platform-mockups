@@ -21,8 +21,8 @@ What to click:
   from the end of the range) and the metric; **Also chart** stacks more metrics underneath, **Table**
   shows the same numbers. Margin metrics are greyed out by product (no cost of goods per product).
 - **Today / Yesterday / Last 3 days / Last 7 days / Last 30 days / This month / Year to date /
-  Custom** — cards, tables and sparklines rescope; ranges of up to 3 days are hourly, longer ones
-  daily. "Last N days" are the N full days ending yesterday (today left out, as in Ads Manager).
+  Custom** — cards, tables and sparklines rescope; a single day (Today, Yesterday, a one-day
+  Custom range) is hourly, Last 3 days and longer are daily. "Last N days" are the N full days ending yesterday (today left out, as in Ads Manager).
   **Custom** shows two date fields (start and end day, both included, in the shop's time zone;
   earliest = 1 January of last year, latest = today). Every range is compared with the same
   number of days right before it. The selected days are printed next to the buttons and under
@@ -345,6 +345,54 @@ Laundry = products: laundry, durga | campaigns: laundry
   discounts, tax and shipping); Inana uses the same revenue definition as the rest of the dashboard
   (order total by default), so absolute revenue differs slightly while ROAS/NCPA stay comparable in
   shape.
+
+## Creatives page
+
+Menu: **Creatives**, below Retention. Same access as Performance: managers and admins, on brands unlocked in Settings → Clients.
+
+**What it shows.** Meta's own ad-level numbers for the active brand:
+
+- **Overview**: spend, Meta ROAS, CPA, number of creatives, launches in the range, share of spend in the five biggest creatives, share of spend analysed and checked, share of spend on ads without URL tags.
+- **Top creatives**: one row per video or image with every ad that shows it. Hook rate is 3-second views ÷ impressions, hold rate is ThruPlays ÷ 3-second views.
+- **Recent tests**: creatives whose first spend falls in the last 7, 14 or 30 days, grouped by ad set, with a status and the ascension ladder (how many passed 500, 1,000, 5,000 and 10,000 in spend since launch).
+- **Landing pages**: the page each ad links to, with spend, ROAS and purchases per landing page view.
+
+**Read this before comparing numbers.** Purchases and ROAS on this page are Meta-attributed and include returning customers. They are not the new-customer numbers on the Performance page.
+
+**Filters.** Country, product line, campaign, "Evergreen only / Promo only" (an ad counts as promo when its campaign, ad set or ad name contains promo, holiday, BFCM, Black Friday, cyber or sale), active ads only, minimum spend.
+
+**Where the data comes from.** Every Meta sync also pulls ad-level rows per day and country and each ad's names, media file, link and thumbnail (tables `performance_ads` and `performance_ad_days`). The first run loads 180 days over a few syncs; the page says so while history is still loading. Nothing is written to Meta.
+
+**Meta's call budget.** Meta gives every ad account a call budget per app, shared by every copy of Inana (live and any dev machine) and by the spend sync. The ad-level pass reads Meta's usage headers and only runs while the account is below 40%, one 7-day window per run, and once caught up at most hourly. On 10 Dec 2026 an earlier, unthrottled backfill from a dev machine used up Guests on Earth's budget and the live spend sync failed with "too many calls" for about 40 minutes. A dev machine whose database holds live brands should set `PERFORMANCE_SYNC_LOOP=off` (Refresh still works).
+
+**Ad records.** Claude watches each ad and fills one record: who it speaks to, how it is made, what it says, how it is crafted. Fields and values are those of the `ad-teardown` skill (tag schema 1.0) and live in `shared/performance/adRecord.ts`; the instructions are in `server/lib/performance/adRecorder.ts`. When the skill changes, both have to be changed by hand.
+
+1. **Analyse ads** (`record`): ads with lifetime spend of at least 1,000 (shop currency), biggest first, 4 at a time. Claude Opus 5.5 gets up to 24 frames (every second for the first 4 seconds, then every 2 seconds or wider), the speech with timings (fal Whisper), the ad copy and the text of the landing page. About $0.10 per ad. The page offers 5 ads first, so the cost is known before the rest.
+   - *Video file:* Meta refuses a video by its Facebook ID (#10) and by the post ID (#100), but the creative's `effective_instagram_media_id` returns `media_url` with `ads_read` (185 of 186 GoE videos, 19 Dec 2026). Links are read fresh; video and frames are deleted afterwards.
+   - *No Instagram version:* the record is made from copy and one frame and marked "read without video".
+   - *Same video uploaded twice:* recognised by its frames; the copy reuses the record.
+   - Images go to Claude inline, because Anthropic may not fetch Meta's CDN links (robots.txt).
+   - An ad that fails twice is skipped by the automatic run. Five failures in a row stop a run.
+2. **Confirm the lists** (`propose`): from at least 20 records Claude proposes angles with sub-angles, customer profiles, desires, mechanisms and creators. A person edits and confirms them. Each product line (front-end offer) has its own angle list: every angle and sub-angle carries the product lines it is for, none = all of them. The product code for ad names (LAUNDRY → LDR) is set there too. A later proposal waits next to the confirmed lists until someone merges it.
+3. **Put ads onto the lists** (`map`): reads only the records. Claude first decides which product line the ad sells, from its content with the campaign as a hint, and then uses only that product's angles. Ads in campaigns without a product (promo, retargeting) take this product in the filter, tables and names. Runs by itself after the lists are saved.
+
+After the lists are confirmed, every Meta sync analyses up to 25 new ads by itself. Confirming is therefore also the go-ahead for that brand's running cost.
+
+Where a value comes from, highest first: set by a person → an ad name that follows the convention → creator names and "Copy" / "V2" in old names → Claude. Claude's values count at once; the tables show the share nobody checked. *Review* lists the biggest unchecked ads first and can accept all ads of the selection at once. An accepted ad keeps its values when the lists change later, as long as they are still in the lists.
+
+**ROAS vs. campaign** (`rates.vsCampaign`): the purchase value an ad brought in, divided by what the same spend would have brought at the average ROAS of its campaigns. 1.00 is average. Campaigns are taken whole; only country and date range change them. An ad that carries most of its campaign is compared mainly with itself.
+
+**Outcome labels**, judged in the campaign where the creative spent the most. With 15%+ of the campaign's spend, frequency decides: breakthrough (7-day frequency up to 1.3), warm spender (above), spend winner (not known). Under 15%, Meta ROAS decides: KPI winner (at or above the campaign's), loser (below). Too early = live under 7 days, under 1,000 of spend, or a campaign without purchases. An arrow means the campaign's budget rose by 10% or more in a week the ad held a winner's share. Both limits are edited above *Top creatives* and saved with the lists.
+
+**Frequency** (`performance_ad_reach`) = impressions ÷ people reached in 7 days. Each ad pass reads the window ending yesterday once, plus one missing Sunday window of the last 180 days (`syncReach`). The page uses the last window in the range in which the ad spent at least half of its usual week (`pickReach`). For several ads together, people who saw two of them count twice.
+
+*Breakdown* works with any field, sorts by any column, and opens to a second field and to the ads. *Matrix* crosses two fields. *Awareness* shows the 12 levels. *Opportunities* (`shared/performance/coverage.ts`) lists what to scale and which gaps to test, per product line, from fixed rules; "never run" looks at the whole stored history. *Names* previews the new ad names; Inana does not rename ads yet.
+
+Tables: `performance_creative_tags` (ID, transcript, copy, record, mapping, a person's values, checked by) and `performance_client_configs.creative_taxonomy` (the lists). Migrations `0044` to `0050`. ffmpeg comes from the npm package `@ffmpeg-installer/ffmpeg`; `FFMPEG_PATH` overrides it.
+
+**Not there yet.** New-customer ROAS and % new visitors per creative need Triple Whale (step 3). The ladder levels (500 / 1,000 / 5,000 / 10,000) are not a setting yet.
+
+Specs: `docs/superpowers/specs/2026-12-10-creative-reporting-dashboard-design.md` and, newer, `2026-12-19-ad-record-teardown-iterations-design.md`.
 
 ## Still open (not blocking the live dashboard)
 
