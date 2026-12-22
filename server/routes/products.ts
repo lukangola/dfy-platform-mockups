@@ -13,6 +13,7 @@ import { harvestRedditStatements, formatCandidates, isApifyConfigured } from "..
 import { requireAuth, requireManager } from "../lib/auth.js";
 import { canSeeBrand, canSeeProduct } from "../lib/brandAccess.js";
 import { db, schema } from "../lib/db.js";
+import { replaceInJsonStrings } from "../lib/productNameReplace.js";
 import { extractJsonObject } from "../lib/jsonExtract.js";
 import { loadPrompt, PromptNotConfiguredError } from "../lib/prompts.js";
 import { generateImage, uploadToFalStorage } from "../lib/fal.js";
@@ -202,13 +203,32 @@ productsRouter.patch("/:id", async (req: Request, res: Response) => {
     if (Object.keys(updates).length === 0) {
       return sendError(res, 400, "No supported fields provided. Patch only accepts: name");
     }
+    const [current] = await db
+      .select({ name: schema.products.name, research: schema.products.research })
+      .from(schema.products)
+      .where(eq(schema.products.id, req.params.id))
+      .limit(1);
+    if (!current) return sendError(res, 404, "Product not found");
+
+    // A rename follows the name into the stored research: angle copy, message
+    // rewrites and ad copy all carry the product name in their prose, and
+    // every creative regenerated from them would otherwise keep the old one.
+    let renamedMentions = 0;
+    if (updates.name && updates.name !== current.name && current.research) {
+      const { value, count } = replaceInJsonStrings(current.research, [{ from: current.name, to: updates.name }]);
+      if (count > 0) {
+        updates.research = value;
+        renamedMentions = count;
+      }
+    }
+
     const [row] = await db
       .update(schema.products)
       .set(updates)
       .where(eq(schema.products.id, req.params.id))
       .returning();
     if (!row) return sendError(res, 404, "Product not found");
-    res.json({ product: row });
+    res.json({ product: row, renamedMentions });
   } catch (err) {
     console.error("[products] patch failed:", err);
     sendError(res, 500, err instanceof Error ? err.message : String(err));
@@ -2564,7 +2584,7 @@ function renderComponentsBreakdown(components: BundleComponent[]): string {
  * and every scraped / user-provided product candidate as supporting inputs so
  * the model has all the angles and packaging shots it can fuse.
  */
-async function runReferenceSheetGeneration(
+export async function runReferenceSheetGeneration(
   productId: string,
   opts: { feedback?: string } = {},
 ): Promise<void> {
