@@ -1,6 +1,7 @@
 // client/src/components/CreativeTagsView.tsx
 /**
  * Creatives page: the ad records and the tables built on them.
+ * Records tab:
  *   Analysis    Claude records each ad → proposes the brand's lists → a person confirms → ads are put onto them
  *   Review      check the records, biggest spend first
  *   Breakdown   spend and Meta's numbers per value of any field, with a second field and the ads inside
@@ -30,15 +31,18 @@ import {
   type MixDim, type PastCreative, type StoredCreativeTags, type TaggedCreative, type Taxonomy, type TaxonomyState,
 } from "@shared/performance/creativeTags";
 
-export const TAG_SECTIONS = [
+/** jump links: the record sections of the Records tab, and the tables of the Explore tab */
+export const RECORD_SECTIONS = [
   { id: "cr-tagging", label: "Analysis" },
   { id: "cr-review", label: "Review" },
+  { id: "cr-naming", label: "Names" },
+];
+export const EXPLORE_TAG_SECTIONS = [
   { id: "cr-mix", label: "Breakdown" },
   { id: "cr-matrix", label: "Matrix" },
   { id: "cr-awareness", label: "Awareness" },
   { id: "cr-opportunities", label: "Opportunities" },
   { id: "cr-launch", label: "Launch mix" },
-  { id: "cr-naming", label: "Names" },
 ];
 
 type Products = Array<{ key: string; label: string }>;
@@ -131,7 +135,9 @@ function Names({ list, tax }: { list: TaggedCreative[]; tax: Taxonomy }) {
 // ── All sections ─────────────────────────────────────────────────────────────
 
 /** `list`, `stored` and `taxState` live in CreativesView: its tables show the same values. */
-export default function CreativeTagsView({ brandId, res, built, list, past, stored, taxState, onSaved, onAccepted, onTaxonomy, currency }: {
+export default function CreativeTagsView({ part, brandId, res, built, list, past, stored, taxState, onSaved, onAccepted, onTaxonomy, currency }: {
+  /** which tab's sections to show */
+  part: "explore" | "records";
   past: PastCreative[]; onAccepted: (tags: Record<string, StoredCreativeTags>) => void;
   brandId: string; res: PerformanceCreatives; built: CreativesBuild; list: TaggedCreative[]; stored: Record<string, StoredCreativeTags>; taxState: TaxonomyState;
   onSaved: (key: string, s: StoredCreativeTags | null) => void; onTaxonomy: (s: TaxonomyState) => void; currency: string;
@@ -141,14 +147,23 @@ export default function CreativeTagsView({ brandId, res, built, list, past, stor
   // a creative outside the range still has its code (examples can come from any time)
   const nameOf = (key: string) => names.get(key) ?? stored[key]?.code ?? key;
   const proposals = useMemo(() => newValues(stored), [stored]);
-  return (
-    <>
+  if (part === "records") {
+    return (
+      <>
       <Section id="cr-tagging" title="Analysis" note="Claude watches each ad (video or image, speech, copy, landing page) and fills one record per ad. You confirm the brand's lists once; after that new ads are analysed after each sync.">
         <TaggingPanel brandId={brandId} currency={currency} state={taxState} products={res.products} nameOf={nameOf} proposals={proposals} onTaxonomy={onTaxonomy} />
       </Section>
       <Section id="cr-review" title="Review" note="Claude's values count right away. Check the ads that carry the spend first. What you change or accept stays, also when the lists change later.">
         <ReviewPanel list={list} tax={tax} brandId={brandId} products={res.products} stored={stored} currency={currency} onSaved={onSaved} onAccepted={onAccepted} />
       </Section>
+      <Section id="cr-naming" title="Names">
+        <Names list={list} tax={tax} />
+      </Section>
+    </>
+    );
+  }
+  return (
+    <>
       <Section id="cr-mix" title="Breakdown" note="Spend and Meta's numbers for every value of a field. Open a row for its ads, or pick a second field. “vs. campaign” compares with the average of the ads' own campaigns, so promo campaigns do not distort it: 1.00 is average.">
         <Breakdown confirmed={taxState.status === "confirmed"} list={list} tax={tax} products={res.products} currency={currency} />
       </Section>
@@ -163,9 +178,6 @@ export default function CreativeTagsView({ brandId, res, built, list, past, stor
       </Section>
       <Section id="cr-launch" title="Launch mix" note="What was bet on in a week: creatives whose first spend falls in that week.">
         <LaunchMixView list={list} tax={tax} products={res.products} from={res.from} />
-      </Section>
-      <Section id="cr-naming" title="Names">
-        <Names list={list} tax={tax} />
       </Section>
     </>
   );

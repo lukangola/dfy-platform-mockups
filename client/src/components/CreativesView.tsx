@@ -1,35 +1,36 @@
 // client/src/components/CreativesView.tsx
 /**
- * Creatives — Meta's ad-level numbers for one brand and date range.
- *   filters        country, product line, campaign, offer, active only, minimum spend
- *   overview, top creatives, recent tests, landing pages; the ad records and their tables are in CreativeTagsView
+ * Creatives — Meta's ad-level numbers for one brand and date range, in three tabs under one set of filters.
+ *   filters    country, product line, campaign, offer, active only, minimum spend
+ *   Overview   the account in a few seconds (creatives/OverviewTab)
+ *   Explore    account numbers, all creatives, test ladder, landing pages (here), and the tables on the ad records (CreativeTagsView)
+ *   Records    analysis, review, names (CreativeTagsView)
  * Math: shared/performance/creatives.ts. Data: GET /api/performance/creatives.
- * Specs: docs/superpowers/specs/2026-12-10-creative-reporting-dashboard-design.md, 2026-12-19-ad-record-teardown-iterations-design.md
+ * Specs: docs/superpowers/specs/2026-12-23-creatives-overview-design.md, 2026-12-10-creative-reporting-dashboard-design.md, 2026-12-19-ad-record-teardown-iterations-design.md
  */
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { getPerformanceCreatives, saveCreativesTaxonomy, type PerformanceCreatives } from "@/lib/api";
-import CreativeTagsView, { TAG_SECTIONS } from "@/components/CreativeTagsView";
+import CreativeTagsView, { EXPLORE_TAG_SECTIONS, RECORD_SECTIONS } from "@/components/CreativeTagsView";
+import { OVERVIEW_SECTIONS, OverviewTab } from "@/components/creatives/OverviewTab";
 import { bodyCls, cardCls, pc, tdCls, thCls, x2 } from "@/components/creativesUi";
-import { FREQ_TITLE, OutcomeTag, Thumb, VS_TITLE, adTone, freq, inputCls, vs, vsTone } from "@/components/creatives/ui";
+import { FREQ_TITLE, OutcomeTag, StatusTag, Thumb, VS_TITLE, adTone, freq, inputCls, vs, vsTone } from "@/components/creatives/ui";
 import { SegButton, selectCls } from "@/components/PerformanceUi";
 import { money, num } from "@shared/performance/engine";
 import {
-  DEFAULT_MAX_FREQUENCY, DEFAULT_WINNER_SHARE, NO_FILTER, OUTCOMES, OUTCOME_LABEL, buildCreatives, ladderBy, ladderCounts, landingPages, overview, recentTests, testStatus,
-  type CreativeFilter, type CreativeSummary, type LabelRules, type Ladder, type Outcome, type PageRow, type Rates, type TestStatus,
+  DEFAULT_MAX_FREQUENCY, DEFAULT_WINNER_SHARE, LABEL_GROUPS, NO_FILTER, buildCreatives, groupOf, ladderBy, ladderCounts, landingPages, overview, recentTests, testStatus,
+  type CreativeFilter, type CreativeSummary, type LabelGroup, type LabelRules, type Ladder, type PageRow, type Rates,
 } from "@shared/performance/creatives";
 
 import { labelOf, pastCreatives, readTaxonomyState, reviewStatus, tagCreatives, valuesIn, withProducts, type StoredCreativeTags, type TaxonomyState } from "@shared/performance/creativeTags";
 
-export const CREATIVE_SECTIONS = [
-  { id: "cr-overview", label: "Overview" },
-  { id: "cr-top", label: "Top creatives" },
-  { id: "cr-tests", label: "Recent tests" },
-  { id: "cr-pages", label: "Landing pages" },
+type TabId = "overview" | "explore" | "records";
+/** The tabs and the jump links inside each. */
+const TABS: ReadonlyArray<{ id: TabId; label: string; sections: Array<{ id: string; label: string }> }> = [
+  { id: "overview", label: "Overview", sections: OVERVIEW_SECTIONS },
+  { id: "explore", label: "Explore", sections: [{ id: "cr-overview", label: "Account numbers" }, { id: "cr-top", label: "All creatives" }, { id: "cr-tests", label: "Test ladder" }, { id: "cr-pages", label: "Landing pages" }, ...EXPLORE_TAG_SECTIONS] },
+  { id: "records", label: "Records", sections: RECORD_SECTIONS },
 ];
-/** every jump link of the page: step 1 sections, then the tag sections (step 2) */
-export const ALL_CREATIVE_SECTIONS = [...CREATIVE_SECTIONS, ...TAG_SECTIONS];
-
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -75,17 +76,17 @@ const PAGE = 25;
 function TopCreatives({ creatives, base, currency, histFrom, formatOf, idOf, winnerInput }: { winnerInput: ReactNode; idOf: (c: CreativeSummary) => string | null; formatOf: (c: CreativeSummary) => string; creatives: CreativeSummary[]; base: Rates; currency: string; histFrom: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
-  const [only, setOnly] = useState<Outcome | null>(null);
+  const [only, setOnly] = useState<LabelGroup | null>(null);
   const spend = creatives.reduce((s, c) => s + c.totals.spend, 0);
-  const matching = only ? creatives.filter((c) => c.outcome === only) : creatives;
+  const matching = only ? creatives.filter((c) => groupOf(c.outcome) === only) : creatives;
   const list = matching.slice(0, shown);
   return (
     <div className="space-y-3">
     <div className="flex items-center gap-2 flex-wrap">
       <SegButton active={only === null} onClick={() => setOnly(null)}>All</SegButton>
-      {OUTCOMES.map((o) => {
-        const mine = creatives.filter((c) => c.outcome === o);
-        return <SegButton key={o} active={only === o} onClick={() => { setOnly(only === o ? null : o); setShown(PAGE); }}>{OUTCOME_LABEL[o]} {num(mine.length)} <span className="text-white/40">· {pc(spend > 0 ? mine.reduce((s, c) => s + c.totals.spend, 0) / spend : 0)} of spend</span></SegButton>;
+      {LABEL_GROUPS.map((g) => {
+        const mine = creatives.filter((c) => groupOf(c.outcome) === g.id);
+        return <SegButton key={g.id} active={only === g.id} onClick={() => { setOnly(only === g.id ? null : g.id); setShown(PAGE); }}>{g.label} {num(mine.length)} <span className="text-white/40">· {pc(spend > 0 ? mine.reduce((s, c) => s + c.totals.spend, 0) / spend : 0)} of spend</span></SegButton>;
       })}
       {winnerInput}
     </div>
@@ -209,13 +210,6 @@ function LabelRulesInput({ brandId, state, onSaved }: { brandId: string; state: 
   );
 }
 
-const STATUS_CLS: Record<TestStatus, string> = {
-  Scaling: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
-  Promising: "bg-cyan-500/15 text-cyan-300 border-cyan-400/30",
-  Testing: "bg-white/[0.05] text-white/60 border-white/[0.1]",
-  "Not picked up": "bg-amber-500/10 text-amber-300 border-amber-400/25",
-  Stopped: "bg-white/[0.03] text-white/35 border-white/[0.06]",
-};
 const TEST_WINDOWS = [7, 14, 30];
 
 function LadderRow({ label, ladder }: { label: string; ladder: Ladder }) {
@@ -230,7 +224,7 @@ function LadderRow({ label, ladder }: { label: string; ladder: Ladder }) {
   );
 }
 
-function RecentTests({ creatives, to, levels, accountRoas, currency, histFrom, formatOf }: { formatOf: (c: CreativeSummary) => string; creatives: CreativeSummary[]; to: string; levels: number[]; accountRoas: number | null; currency: string; histFrom: string }) {
+function RecentTests({ creatives, to, levels, currency, histFrom, formatOf }: { formatOf: (c: CreativeSummary) => string; creatives: CreativeSummary[]; to: string; levels: number[]; currency: string; histFrom: string }) {
   const [days, setDays] = useState(14);
   const tests = useMemo(() => recentTests(creatives, to, days), [creatives, to, days]);
   const all = useMemo(() => ladderCounts(tests, levels), [tests, levels]);
@@ -279,11 +273,11 @@ function RecentTests({ creatives, to, levels, accountRoas, currency, histFrom, f
             </thead>
             <tbody className={bodyCls}>
               {list.map((c) => {
-                const st = testStatus(c, accountRoas, levels);
+                const st = testStatus(c, levels);
                 return (
                   <tr key={c.key} className="border-b border-white/[0.04]">
                     <td className={tdCls}><div className="flex items-center gap-2.5"><Thumb url={c.thumbnailUrl} /><span className="text-white/85 truncate max-w-[240px]" title={c.name}>{c.name}</span></div></td>
-                    <td className={tdCls}><span className={`inline-block rounded border px-1.5 py-0.5 text-[10px] ${STATUS_CLS[st]}`}>{st}</span></td>
+                    <td className={tdCls}><StatusTag status={st} /></td>
                     <td className={tdCls}>{formatOf(c)}</td>
                     <td className={`${tdCls} text-right text-white/90`}>{money(c.lifeSpend, 0, currency)}</td>
                     <td className={`${tdCls} text-right`}>{x2(c.rates.roas)}</td><td className={`${tdCls} text-right ${adTone(c)}`}>{vs(c.rates.vsCampaign)}</td>
@@ -353,6 +347,7 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<CreativeFilter>(NO_FILTER);
   const [bump, setBump] = useState(0);
+  const [tab, setTab] = useState<TabId>("overview");
   const tag = `${brandId}|${from}|${to}`;
 
   useEffect(() => {
@@ -417,8 +412,27 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
   const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const partial = res.coverage.from > res.from || res.coverage.to < dayBefore(res.to);
 
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const sections = TABS.find((t) => t.id === tab)!.sections;
+
   return (
     <div className="space-y-8">
+      <div className="space-y-2">
+        <div role="tablist" aria-label="Creatives" className="flex items-center gap-1 border-b border-white/[0.07]">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+              className={`-mb-px px-4 py-2.5 text-[13px] font-medium border-b-2 transition-colors ${tab === t.id ? "border-cyan-400 text-white/95" : "border-transparent text-white/45 hover:text-white/80"}`}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <nav aria-label="Sections" className="flex items-center gap-1 overflow-x-auto">
+          {sections.map((l) => (
+            <button key={l.id} type="button" onClick={() => jump(l.id)} className="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-mono text-white/45 hover:text-cyan-300 hover:bg-white/[0.04] transition-colors">{l.label}</button>
+          ))}
+        </nav>
+      </div>
+
       <div className="flex items-center gap-3 flex-wrap">
         <select className={selectCls} value={filter.region} onChange={(e) => set({ region: e.target.value })} aria-label="Country">
           <option value="">All countries</option>
@@ -456,52 +470,62 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
         <p className="text-[11px] font-mono text-amber-300/80">Ad history is still loading: stored days run from {res.coverage.from} to {res.coverage.to}, the selected range is {res.from} to {res.to}. Numbers fill in over the next Meta syncs.</p>
       )}
 
-      <section id="cr-overview" className="scroll-mt-16 space-y-3">
-        <div>
-          <h2 className="text-sm font-semibold text-white/85">Overview</h2>
-          <p className="text-[11px] font-mono text-white/40 mt-0.5">Meta's own numbers. Purchases include returning customers, so this ROAS is not the NC ROAS on Performance.</p>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Stat label="Spend" value={money(over.spend, 0, cur)} />
-          <Stat label="Meta ROAS" value={x2(over.roas)} />
-          <Stat label="CPA" value={money(over.cpa, 0, cur)} note="spend per Meta purchase" />
-          <Stat label="Creatives" value={num(over.creatives)} note={`${num(over.activeCreatives)} with an active ad`} />
-          <Stat label="Launched in range" value={num(over.launched)} note="first spend inside the range" />
-          <Stat label="Top 5 share" value={pc(over.top5Share)} note="of spend in the 5 biggest creatives" />
-          <Stat label="Analysed" value={pc(review.recordedShare)} note={`of spend, ${pc(review.checkedShare)} checked by a person`} />
-          <Stat label="No tracking tags" value={pc(over.noUrlTagsShare)} note="of spend on ads without URL tags" />
-        </div>
-      </section>
+      {tab === "overview" && (
+        <OverviewTab list={tagged} past={past} built={built} over={over} tax={taxState.taxonomy} products={res.products} from={res.from} to={res.to} levels={res.ladder} currency={cur} brandId={brandId} />
+      )}
 
-      <section id="cr-top" className="scroll-mt-16 space-y-3">
-        <div>
-          <h2 className="text-sm font-semibold text-white/85">Top creatives</h2>
-          <p className="text-[11px] font-mono text-white/40 mt-0.5">One row per video or image, with every ad that shows it. “vs. campaign” compares with the average of the ad's own campaigns: 1.00 is average. Breakthrough = carries its campaign's spend and still reaches new people (low 7-day frequency). Warm spender = carries it with the same people. Below that share, ROAS against the campaign decides. Not confirmed on new customers; hover for the numbers. Other colours compare with the account average. Hook = 3-second views ÷ impressions. Hold = ThruPlays ÷ 3-second views.</p>
-        </div>
-        <TopCreatives winnerInput={<LabelRulesInput brandId={brandId} state={taxState} onSaved={setTaxState} />} idOf={(c) => stored[c.key]?.code ?? null} formatOf={formatOf} creatives={built.creatives} base={built.rates} currency={cur} histFrom={res.coverage.from} />
-      </section>
+      {tab === "explore" && (
+        <>
+          <section id="cr-overview" className="scroll-mt-16 space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-white/85">Account numbers</h2>
+              <p className="text-[11px] font-mono text-white/40 mt-0.5">Meta's own numbers. Purchases include returning customers, so this ROAS is not the NC ROAS on Performance.</p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Stat label="Spend" value={money(over.spend, 0, cur)} />
+              <Stat label="Meta ROAS" value={x2(over.roas)} />
+              <Stat label="CPA" value={money(over.cpa, 0, cur)} note="spend per Meta purchase" />
+              <Stat label="Creatives" value={num(over.creatives)} note={`${num(over.activeCreatives)} with an active ad`} />
+              <Stat label="Launched in range" value={num(over.launched)} note="first spend inside the range" />
+              <Stat label="Top 5 share" value={pc(over.top5Share)} note="of spend in the 5 biggest creatives" />
+              <Stat label="Analysed" value={pc(review.recordedShare)} note={`of spend, ${pc(review.checkedShare)} checked by a person`} />
+              <Stat label="No tracking tags" value={pc(over.noUrlTagsShare)} note="of spend on ads without URL tags" />
+            </div>
+          </section>
 
-      <section id="cr-tests" className="scroll-mt-16 space-y-3">
-        <div>
-          <h2 className="text-sm font-semibold text-white/85">Recent tests</h2>
-          <p className="text-[11px] font-mono text-white/40 mt-0.5">
-            Creatives whose first spend falls in the chosen days, grouped by ad set. The ladder counts how many passed each spend level since launch.
-            Scaling = passed the top level at or above the account's ROAS. Promising = above the account's ROAS with 3+ purchases. Not picked up = live 5+ days under {money(100, 0, cur)}.
-            A test only shows here when its first spend lies inside the selected date range.
-          </p>
-        </div>
-        <RecentTests formatOf={formatOf} creatives={built.all} to={res.to} levels={res.ladder} accountRoas={built.rates.roas} currency={cur} histFrom={res.coverage.from} />
-      </section>
+          <section id="cr-top" className="scroll-mt-16 space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-white/85">All creatives</h2>
+              <p className="text-[11px] font-mono text-white/40 mt-0.5">One row per video or image, with every ad that shows it. “vs. campaign” compares with the average of the ad's own campaigns: 1.00 is average. Breakthrough = carries its campaign's spend and still reaches new people (low 7-day frequency). Spend winner = carries it mostly with the same people (frequency above the limit, or not known). Below that share, ROAS against the campaign decides. Not confirmed on new customers; hover for the numbers. Other colours compare with the account average. Hook = 3-second views ÷ impressions. Hold = ThruPlays ÷ 3-second views.</p>
+            </div>
+            <TopCreatives winnerInput={<LabelRulesInput brandId={brandId} state={taxState} onSaved={setTaxState} />} idOf={(c) => stored[c.key]?.code ?? null} formatOf={formatOf} creatives={built.creatives} base={built.rates} currency={cur} histFrom={res.coverage.from} />
+          </section>
 
-      <section id="cr-pages" className="scroll-mt-16 space-y-3">
-        <div>
-          <h2 className="text-sm font-semibold text-white/85">Landing pages</h2>
-          <p className="text-[11px] font-mono text-white/40 mt-0.5">The page each ad links to, read from the ad itself. Purchases are Meta-attributed. Use "Evergreen only" to compare pages without promo traffic.</p>
-        </div>
-        <LandingPages pages={pages} base={built.rates} currency={cur} />
-      </section>
+          <section id="cr-tests" className="scroll-mt-16 space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-white/85">Test ladder</h2>
+              <p className="text-[11px] font-mono text-white/40 mt-0.5">
+                Creatives whose first spend falls in the chosen days, grouped by ad set. The ladder counts how many passed each spend level since launch.
+                Scaling = passed the top level while beating its own campaign. Promising = beats its own campaign with 3+ purchases. Not picked up = live 5+ days under {money(100, 0, cur)}.
+                A test only shows here when its first spend lies inside the selected date range.
+              </p>
+            </div>
+            <RecentTests formatOf={formatOf} creatives={built.all} to={res.to} levels={res.ladder} currency={cur} histFrom={res.coverage.from} />
+          </section>
 
-      <CreativeTagsView brandId={brandId} res={res} built={built} list={tagged} past={past} stored={stored} taxState={taxState} onAccepted={onAccepted} onSaved={onSaved} onTaxonomy={setTaxState} currency={cur} />
+          <section id="cr-pages" className="scroll-mt-16 space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-white/85">Landing pages</h2>
+              <p className="text-[11px] font-mono text-white/40 mt-0.5">The page each ad links to, read from the ad itself. Purchases are Meta-attributed. Use "Evergreen only" to compare pages without promo traffic.</p>
+            </div>
+            <LandingPages pages={pages} base={built.rates} currency={cur} />
+          </section>
+
+          <CreativeTagsView part="explore" brandId={brandId} res={res} built={built} list={tagged} past={past} stored={stored} taxState={taxState} onAccepted={onAccepted} onSaved={onSaved} onTaxonomy={setTaxState} currency={cur} />
+        </>
+      )}
+
+      {tab === "records" && <CreativeTagsView part="records" brandId={brandId} res={res} built={built} list={tagged} past={past} stored={stored} taxState={taxState} onAccepted={onAccepted} onSaved={onSaved} onTaxonomy={setTaxState} currency={cur} />}
     </div>
   );
 }

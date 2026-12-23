@@ -5,6 +5,7 @@ import {
   listAdPipelineCards, updateAdPipelineCard, listProducts,
   type AdPipelineCard, type AdPipelineStage, type Product,
 } from "@/lib/api";
+import { BriefView } from "@/components/creatives/BriefView";
 
 const COLUMNS: { stage: AdPipelineStage; label: string }[] = [
   { stage: "idea", label: "Idea" },
@@ -273,10 +274,18 @@ function CardDetailModal({
             </a>
           )}
 
+          {/* A brief written on the Creatives page (suggested iteration) */}
+          {card.brief.iteration && (
+            <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/[0.03] p-3">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-cyan-300/70 mb-2">Brief</p>
+              <BriefView it={card.brief.iteration} />
+            </div>
+          )}
+
           {/* Original script / transcript (or reference image for static) */}
           <div>
             <p className="text-[10px] font-mono uppercase tracking-wider text-white/30 mb-1.5">
-              Original {card.format === "static" ? "reference" : "script"}
+              {card.brief.iteration ? "The ad it starts from" : `Original ${card.format === "static" ? "reference" : "script"}`}
             </p>
             {card.originalScript ? (
               <p className="text-[12px] text-white/70 leading-relaxed whitespace-pre-wrap">{card.originalScript}</p>

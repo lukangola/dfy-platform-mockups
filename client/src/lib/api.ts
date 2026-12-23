@@ -2197,6 +2197,8 @@ export type AdConsoleCreativeBrief = {
     websiteUrl: string | null;
     guidelinesMarkdown: string | null;
   };
+  /** set when the card is a brief written on the Creatives page (suggested iteration) */
+  iteration?: import("@shared/performance/iterationBrief").StoredIteration;
 };
 
 /** "Pull this week's feed" background-run snapshot (one per brand, in-memory). */
@@ -2725,6 +2727,14 @@ export function saveCreativesTaxonomy(brandId: string, taxonomy: unknown, confir
 /** One creative in full: record with evidence, transcript, copy. */
 export function getCreativeDetail(brandId: string, key: string): Promise<{ detail: import("@shared/performance/creativeTags").CreativeDetail }> {
   return get(`/api/performance/creatives/record?brandId=${encodeURIComponent(brandId)}&key=${encodeURIComponent(key)}`);
+}
+/** Briefs written for suggested iterations; each is an Ad Pipeline card. */
+export function getCreativeBriefs(brandId: string): Promise<{ briefs: import("@shared/performance/iterationBrief").BriefEntry[] }> {
+  return get(`/api/performance/creatives/briefs?brandId=${encodeURIComponent(brandId)}`);
+}
+/** Claude writes the brief for one suggestion (about a minute) and it becomes an Ad Pipeline card. The same suggestion returns its card. */
+export function writeCreativeBrief(brandId: string, request: import("@shared/performance/iterationBrief").BriefRequest, from: string, to: string): Promise<{ entry: import("@shared/performance/iterationBrief").BriefEntry }> {
+  return post(`/api/performance/creatives/brief?brandId=${encodeURIComponent(brandId)}`, { request, from, to });
 }
 export type CreativeTagPatch = { values?: Record<string, string[] | null>; parent?: string | null; product?: string | null; checked?: boolean };
 /** Values a person sets (null clears), the parent ad, and the "checked" mark. */

@@ -73,7 +73,7 @@ function group(list: TaggedCreative[]): Group {
   return { list, totals, videos: by.size, oneVideo: totals.spend > 0 ? Math.max(0, ...Array.from(by.values())) / totals.spend : 0, breakthroughs: list.filter((t) => t.c.outcome === "breakthrough").length };
 }
 /** An ad that only sells the discount says nothing about the creative: it is no pattern to scale and no model for another ad. */
-const isOffer = (t: TaggedCreative): boolean => valuesIn(t, "structure")[0] === "offer_ad";
+export const isOffer = (t: TaggedCreative): boolean => valuesIn(t, "structure")[0] === "offer_ad";
 const extraOf = (t: Totals): number => t.value - t.expected;
 const enough = (g: Group): boolean =>
   g.videos >= OPPORTUNITY_RULES.minVideos && g.totals.spend >= OPPORTUNITY_RULES.minSpend && g.oneVideo <= OPPORTUNITY_RULES.maxOneVideo;
@@ -156,7 +156,7 @@ export interface GapEntry {
 
 /** order of the playbook's swaps */
 const SWAPS: readonly FieldId[] = ["format", "profile", "subAngle", "structure", "angle", "level"];
-/** what a new ad may be modelled on; a warm spender is not: it carries spend without reaching new people */
+/** what a new ad may be modelled on; a spend winner above the frequency limit ("warm_spender") is not: it carries spend without reaching new people */
 const RANK = { breakthrough: 0, spend_winner: 1, kpi_winner: 2 } as Record<string, number>;
 
 /** Combinations never run (in all of `past`, not only in the selection) that are one field away from a proven ad. Empty warm levels first, then one swap per field in the playbook's order, and again. */
