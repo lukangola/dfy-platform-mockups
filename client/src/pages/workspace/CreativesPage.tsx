@@ -1,12 +1,12 @@
 /**
  * DESIGN: Studio Control Room — Creatives
  *
- * Creative reporting for the ACTIVE brand from Meta's ad-level numbers: top creatives, recent
- * tests with the ascension ladder, landing pages. Reads data the Meta sync stores; connecting
- * sources and Refresh stay on Performance.
+ * Creative reporting for the ACTIVE brand from Meta's ad-level numbers: an overview first (what
+ * works, what to test, what to cut), then the tables and the ad records in two more tabs. Reads
+ * data the Meta sync stores; connecting sources and Refresh stay on Performance.
  * Access: managers + admins, on brands an admin unlocked in Settings → Clients
  * (brands.performance_enabled) — the same switch as Performance and Retention.
- * Spec: docs/superpowers/specs/2026-12-10-creative-reporting-dashboard-design.md
+ * Specs: docs/superpowers/specs/2026-12-10-creative-reporting-dashboard-design.md, 2026-12-23-creatives-overview-design.md
  */
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useBrand } from "@/contexts/BrandContext";
 import { usePerformanceData } from "@/hooks/usePerformanceData";
 import { EmptyState, SegButton } from "@/components/PerformanceUi";
-import CreativesView, { ALL_CREATIVE_SECTIONS } from "@/components/CreativesView";
+import CreativesView from "@/components/CreativesView";
 import { validTimeZone } from "@shared/performance/engine";
 
 const RANGES = [7, 14, 30, 90];
@@ -58,8 +58,6 @@ export default function CreativesPage() {
     );
   }
 
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-
   return (
     <div className="p-8 space-y-8">
       <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -75,14 +73,6 @@ export default function CreativesPage() {
           {RANGES.map((d) => <SegButton key={d} active={days === d} onClick={() => setDays(d)}>{d} days</SegButton>)}
         </div>
       </div>
-
-      <nav aria-label="Sections" className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.06] pb-2">
-        {ALL_CREATIVE_SECTIONS.map((l) => (
-          <button key={l.id} type="button" onClick={() => jump(l.id)} className="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-mono text-white/50 hover:text-cyan-300 hover:bg-white/[0.04] transition-colors">
-            {l.label}
-          </button>
-        ))}
-      </nav>
 
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-mono text-rose-300">

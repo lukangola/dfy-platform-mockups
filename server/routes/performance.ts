@@ -13,6 +13,8 @@
  *   GET  /api/performance/creatives/enrich?brandId=          → { job, progress }   ad records: how far, what runs
  *   POST /api/performance/creatives/enrich?brandId=&action=record|propose|map[&limit=] → 202 { started }
  *   GET  /api/performance/creatives/record?brandId=&key=     → { detail }  one creative in full: record, evidence, transcript, copy
+ *   GET  /api/performance/creatives/briefs?brandId=          → { briefs }  briefs written for suggested iterations (Ad Pipeline cards)
+ *   POST /api/performance/creatives/brief?brandId=           { request: { key, kind: "gap" | "hooks", field?, value? }, from, to } → { entry }  Claude writes one brief (on click only)
  *   PUT  /api/performance/creatives/taxonomy?brandId=        { taxonomy, confirm } → { taxonomy }  edit / confirm the brand's lists
  *   PUT  /api/performance/creatives/tags?brandId=&key=       { values: { angle: ["SCENT"] | null }, parent, checked } → { tags }  a person sets or checks values
  *   GET  /api/performance/shopify/install?brandId=&origin= → 302 to Shopify's authorize page (Partner app install flow)
@@ -36,7 +38,9 @@ import { clearCohortCache, cohortReport } from "../lib/performance/cohorts.js";
 import { clearRetentionCache, retentionReport } from "../lib/performance/retention.js";
 import { creativesReport } from "../lib/performance/creatives.js";
 import { acceptCreatives, creativeDetail, enrichJob, enrichProgress, getTaxonomyState, saveTaxonomyState, setManualTags, startEnrich, tagsForBrowser, type EnrichAction, type TagPatch } from "../lib/performance/creativeEnrich.js";
+import { BriefError, listBriefs, writeBrief } from "../lib/performance/iterationBrief.js";
 import { normalizeTaxonomy } from "../../shared/performance/creativeTags.js";
+import { readRequest } from "../../shared/performance/iterationBrief.js";
 import { REQUIRED_SCOPES, forgetShopifyToken, testShopify } from "../lib/performance/shopify.js";
 import { createShopifyInstallUrl, exchangeShopifyCode, shopifyShopHost, storeShopifyTokens, takeShopifyInstallState, verifyShopifyCallbackHmac } from "../lib/performance/shopifyOAuth.js";
 import { testMeta } from "../lib/performance/meta.js";
@@ -349,6 +353,33 @@ performanceRouter.get("/creatives/record", async (req, res) => {
     if (!detail) { res.status(404).json({ error: "No such creative" }); return; }
     res.json({ detail });
   } catch (err) { fail(res, err); }
+});
+
+/** Briefs written for suggested iterations (each is an Ad Pipeline card). */
+performanceRouter.get("/creatives/briefs", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    res.json({ briefs: await listBriefs(brand.id) });
+  } catch (err) { fail(res, err); }
+});
+
+/** Claude writes the brief for one suggested iteration and it becomes an Ad Pipeline card. Only on a person's click; the same suggestion returns its card. */
+performanceRouter.post("/creatives/brief", async (req, res) => {
+  try {
+    const brand = await loadBrand(req, res); if (!brand) return;
+    const body = (req.body ?? {}) as { request?: unknown; from?: unknown; to?: unknown };
+    const request = readRequest(body.request);
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    if (!request) { res.status(400).json({ error: "request must name an ad and, for a gap, a field and its new value" }); return; }
+    if (typeof body.from !== "string" || typeof body.to !== "string" || !day.test(body.from) || !day.test(body.to) || body.to < body.from) { res.status(400).json({ error: "from and to must be YYYY-MM-DD with to >= from" }); return; }
+    const config = await getClientConfig(brand.id, brand.name);
+    if (config.dataSource !== "live") { res.status(400).json({ error: "Briefs need live data (connect Meta first)" }); return; }
+    res.json({ entry: await writeBrief(config, request, body.from, body.to) });
+  } catch (err) {
+    if (err instanceof BriefError) { res.status(400).json({ error: err.message }); return; }
+    console.error("[performance] brief failed", err instanceof Error ? err.message : err);
+    fail(res, err);
+  }
 });
 
 performanceRouter.post("/creatives/accept", async (req, res) => {

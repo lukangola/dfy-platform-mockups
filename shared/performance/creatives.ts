@@ -239,7 +239,18 @@ function matching(res: CreativesResponse, f: CreativeFilter): Matched[] {
  */
 export type Outcome = "breakthrough" | "spend_winner" | "warm_spender" | "kpi_winner" | "loser" | "too_early";
 export const OUTCOMES: readonly Outcome[] = ["breakthrough", "spend_winner", "warm_spender", "kpi_winner", "loser", "too_early"];
-export const OUTCOME_LABEL: Record<Outcome, string> = { breakthrough: "Breakthrough", spend_winner: "Spend winner", warm_spender: "Warm spender", kpi_winner: "KPI winner", loser: "Loser", too_early: "Too early" };
+/** A spend winner above the frequency limit ("warm_spender") is shown under the same name: the frequency is next to it. */
+export const OUTCOME_LABEL: Record<Outcome, string> = { breakthrough: "Breakthrough", spend_winner: "Spend winner", warm_spender: "Spend winner", kpi_winner: "KPI winner", loser: "Loser", too_early: "Too early" };
+/** The labels as the page shows them: both kinds of spend winner in one group. */
+export type LabelGroup = "breakthrough" | "spend" | "kpi" | "loser" | "early";
+export const LABEL_GROUPS: ReadonlyArray<{ id: LabelGroup; label: string; plural: string; outcomes: readonly Outcome[] }> = [
+  { id: "breakthrough", label: "Breakthrough", plural: "Breakthroughs", outcomes: ["breakthrough"] },
+  { id: "spend", label: "Spend winner", plural: "Spend winners", outcomes: ["spend_winner", "warm_spender"] },
+  { id: "kpi", label: "KPI winner", plural: "KPI winners", outcomes: ["kpi_winner"] },
+  { id: "loser", label: "Loser", plural: "Losers", outcomes: ["loser"] },
+  { id: "early", label: "Too early", plural: "Too early", outcomes: ["too_early"] },
+];
+export const groupOf = (o: Outcome): LabelGroup => LABEL_GROUPS.find((g) => g.outcomes.includes(o))!.id;
 /** share of campaign spend from which an ad counts as a winner, when the brand sets none */
 export const DEFAULT_WINNER_SHARE = 0.15;
 /** 7-day frequency up to which a winner counts as reaching new people, when the brand sets none */
@@ -456,15 +467,19 @@ const IDLE_DAYS = 5, IDLE_SPEND = 100;
 /** fewer purchases than this say nothing about ROAS yet */
 const MIN_PURCHASES = 3;
 
-/** Fixed rules. `accountRoas` is the ROAS of everything that matched the filter (no target setting in step 1). */
-export function testStatus(c: CreativeSummary, accountRoas: number | null, levels: number[]): TestStatus {
+/** Better than the average of its own campaign, on enough purchases to say so. */
+export function beatsCampaign(c: Pick<CreativeSummary, "rates" | "totals">): boolean {
+  return c.rates.vsCampaign != null && c.rates.vsCampaign >= 1 && c.totals.purchases >= MIN_PURCHASES;
+}
+
+/** Fixed rules. A test is judged against its own campaign: the account's ROAS is pulled up by promo campaigns. */
+export function testStatus(c: CreativeSummary, levels: number[]): TestStatus {
   if (!c.active) return "Stopped";
   const top = levels[levels.length - 1] ?? Infinity;
-  const beats = accountRoas != null && c.rates.roas != null && c.rates.roas >= accountRoas;
+  const beats = beatsCampaign(c);
   if (c.lifeSpend >= top && beats) return "Scaling";
   if ((c.ageDays ?? 0) >= IDLE_DAYS && c.lifeSpend < IDLE_SPEND) return "Not picked up";
-  if (c.lifeSpend < top && beats && c.totals.purchases >= MIN_PURCHASES) return "Promising";
-  return "Testing";
+  return beats ? "Promising" : "Testing";
 }
 
 // ── Landing pages ────────────────────────────────────────────────────────────

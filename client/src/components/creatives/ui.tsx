@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ImageOff } from "lucide-react";
 import { pc, x2 } from "@/components/creativesUi";
-import { MIN_LABEL_DAYS, MIN_LABEL_SPEND, OUTCOME_LABEL, type CreativeSummary, type Outcome } from "@shared/performance/creatives";
+import { MIN_LABEL_DAYS, MIN_LABEL_SPEND, OUTCOME_LABEL, type CreativeSummary, type LabelGroup, type Outcome, type TestStatus } from "@shared/performance/creatives";
 import { money, num } from "@shared/performance/engine";
 import { OTHER_NEW, UNTAGGED, orderOf, type MixDim, type TaggedCreative, type Taxonomy } from "@shared/performance/creativeTags";
 import { UNCLEAR } from "@shared/performance/adRecord";
@@ -56,7 +56,7 @@ export const adTone = (c: CreativeSummary): string => (c.outcome === "breakthrou
 
 const OUTCOME_CLS: Record<Outcome, string> = {
   breakthrough: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30", spend_winner: "bg-amber-500/10 text-amber-200 border-amber-400/30",
-  warm_spender: "bg-orange-500/15 text-orange-300 border-orange-400/30", kpi_winner: "bg-cyan-500/15 text-cyan-300 border-cyan-400/30", loser: "bg-rose-500/10 text-rose-300/90 border-rose-400/25", too_early: "bg-white/[0.03] text-white/40 border-white/[0.08]",
+  warm_spender: "bg-amber-500/10 text-amber-200 border-amber-400/30", kpi_winner: "bg-cyan-500/15 text-cyan-300 border-cyan-400/30", loser: "bg-rose-500/10 text-rose-300/90 border-rose-400/25", too_early: "bg-white/[0.03] text-white/40 border-white/[0.08]",
 };
 export function OutcomeTag({ c }: { c: CreativeSummary }) {
   const r = c.campaign;
@@ -64,6 +64,23 @@ export function OutcomeTag({ c }: { c: CreativeSummary }) {
     : `${pc(r.share)} of the spend of ${r.name}. ${r.window ? `Frequency ${freq(r.frequency)} in the 7 days to ${r.window.day}` : "Frequency not known"}. ${x2(r.roas)} against the campaign's ${x2(r.campaignRoas)}. Not confirmed on new customers.${r.budgetRose ? " The campaign's budget rose by 10% or more in a week this ad carried it." : ""}`;
   return <span title={why} className={`inline-block rounded border px-1.5 py-0.5 text-[10px] font-mono whitespace-nowrap ${OUTCOME_CLS[c.outcome]}`}>{OUTCOME_LABEL[c.outcome]}{r.budgetRose && c.outcome !== "too_early" ? " ↑" : ""}</span>;
 }
+
+/** one colour per label group, the same in the spend bar, the lists and the legend */
+export const LABEL_COLOR: Record<LabelGroup, string> = { breakthrough: "#34d399", spend: "#fbbf24", kpi: "#22d3ee", loser: "#fb7185", early: "rgba(255,255,255,0.16)" };
+
+export const STATUS_CLS: Record<TestStatus, string> = {
+  Scaling: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
+  Promising: "bg-cyan-500/15 text-cyan-300 border-cyan-400/30",
+  Testing: "bg-white/[0.05] text-white/60 border-white/[0.1]",
+  "Not picked up": "bg-amber-500/10 text-amber-300 border-amber-400/25",
+  Stopped: "bg-white/[0.03] text-white/35 border-white/[0.06]",
+};
+export function StatusTag({ status }: { status: TestStatus }) {
+  return <span className={`inline-block rounded border px-1.5 py-0.5 text-[10px] font-mono whitespace-nowrap ${STATUS_CLS[status]}`}>{status}</span>;
+}
+
+/** "C0397 · Hook 1": the ID first, when the creative has one */
+export const adTitle = (t: Pick<TaggedCreative, "code" | "c">): string => (t.code ? `${t.code} · ${t.c.name}` : t.c.name);
 
 export function Thumb({ url, size = "h-10 w-10" }: { url: string | null; size?: string }) {
   const [broken, setBroken] = useState(false);

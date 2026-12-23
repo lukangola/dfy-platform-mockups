@@ -210,11 +210,12 @@ describe("recent tests and ladder", () => {
   });
   it("gives each test a status", () => {
     const by = (k: string) => b.creatives.find((c) => c.key === k)!;
-    expect(testStatus(by("v:1"), 2.15, RES.ladder)).toBe("Testing"); // passed the top level but under the account's ROAS
-    expect(testStatus({ ...by("v:1"), rates: { ...by("v:1").rates, roas: 2.5 } }, 2.15, RES.ladder)).toBe("Scaling");
-    expect(testStatus(by("i:9"), 2.15, RES.ladder)).toBe("Promising");
-    expect(testStatus({ ...by("v:2"), active: false }, 2.15, RES.ladder)).toBe("Stopped");
-    expect(testStatus({ ...by("v:2"), lifeSpend: 40, ageDays: 6 }, 2.15, RES.ladder)).toBe("Not picked up");
+    expect(testStatus(by("v:1"), RES.ladder)).toBe("Testing"); // passed the top level but under its campaigns' average
+    expect(testStatus({ ...by("v:1"), rates: { ...by("v:1").rates, vsCampaign: 1.2 } }, RES.ladder)).toBe("Scaling");
+    expect(testStatus(by("i:9"), RES.ladder)).toBe("Promising");
+    expect(testStatus({ ...by("i:9"), totals: { ...by("i:9").totals, purchases: 2 } }, RES.ladder)).toBe("Testing"); // two purchases say nothing yet
+    expect(testStatus({ ...by("v:2"), active: false }, RES.ladder)).toBe("Stopped");
+    expect(testStatus({ ...by("v:2"), lifeSpend: 40, ageDays: 6 }, RES.ladder)).toBe("Not picked up");
   });
 });
 

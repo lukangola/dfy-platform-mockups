@@ -69,12 +69,17 @@ export function AwarenessView({ list, past, tax, currency }: { past: PastCreativ
 /** Below this many purchases a difference can easily be chance. */
 const THIN_PURCHASES = 50;
 
-function GapRow({ g, n, label, productLabel, currency }: { g: GapEntry; n: number; label: (d: MixDim, v: string) => string; productLabel: string; currency: string }) {
-  const t = g.proven;
+/** Why a gap is worth a test, in one sentence. */
+export function GapWhy({ g, label, productLabel, currency }: { g: GapEntry; label: (d: MixDim, v: string) => string; productLabel: string; currency: string }) {
   const levels = [g.to, ...g.alsoEmpty].sort((a, b) => Number(a) - Number(b));
-  const why = !g.anchor ? <>{levels.length > 1 ? `Levels ${list3(levels)} have` : `Level ${levels[0]} has`} never been run{productLabel ? ` for ${productLabel}` : ""}. The playbook starts every angle on levels 7–10.</>
+  return !g.anchor ? <>{levels.length > 1 ? `Levels ${list3(levels)} have` : `Level ${levels[0]} has`} never been run{productLabel ? ` for ${productLabel}` : ""}. The playbook starts every angle on levels 7–10.</>
     : !g.works ? <>“{label(g.anchor.field, g.anchor.value)}” has never been run at level {g.to}, one step colder than this ad.</>
       : <>“{label(g.field, g.to)}” works in {num(g.works.videos)} other ads ({money(g.works.spend, 0, currency)} of spend, <span className={vsTone(g.works.vsCampaign)}>{vs(g.works.vsCampaign)}</span> vs. campaign{g.works.breakthroughs ? `, ${g.works.breakthroughs === 1 ? "one breakthrough" : `${num(g.works.breakthroughs)} breakthroughs`}` : ""}), but never ran with “{label(g.anchor.field, g.anchor.value)}”.</>;
+}
+
+function GapRow({ g, n, label, productLabel, currency }: { g: GapEntry; n: number; label: (d: MixDim, v: string) => string; productLabel: string; currency: string }) {
+  const t = g.proven;
+  const why = <GapWhy g={g} label={label} productLabel={productLabel} currency={currency} />;
   return (
     <div className="flex items-start gap-3 px-3 py-3 border-b border-white/[0.05] last:border-b-0">
       <span className="text-[11px] font-mono text-white/30 w-4 shrink-0 text-right pt-0.5">{n}</span>
@@ -141,7 +146,7 @@ export function OpportunitiesView({ list, past, tax, products, currency }: { pas
       </div>
       <div className="space-y-2">
         <h3 className="text-xs font-semibold text-white/75">Close the gaps</h3>
-        <p className="text-[11px] font-mono text-white/40">Combinations that never ran at any time in the stored history, one change away from an ad that works. Breakthroughs are used first; warm spenders are not used as a model. Empty warm levels first, then the playbook's order: visual format, profile, sub-angle, structure, angle, one level colder.</p>
+        <p className="text-[11px] font-mono text-white/40">Combinations that never ran at any time in the stored history, one change away from an ad that works. Breakthroughs are used first; spend winners above the frequency limit are not used as a model. Empty warm levels first, then the playbook's order: visual format, profile, sub-angle, structure, angle, one level colder.</p>
         {!gaps.length ? <p className="text-[11px] font-mono text-white/45">No gaps next to a proven ad in this selection.</p>
           : <div className={cardCls}>{gaps.map((g, i) => <GapRow key={`${g.product}|${g.field}|${g.to}|${g.proven.c.key}`} g={g} n={i + 1} label={label} productLabel={productLabel(g.product)} currency={currency} />)}</div>}
       </div>
