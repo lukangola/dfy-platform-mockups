@@ -13,6 +13,7 @@ import { harvestRedditStatements, formatCandidates, isApifyConfigured } from "..
 import { requireAuth, requireManager } from "../lib/auth.js";
 import { canSeeBrand, canSeeProduct } from "../lib/brandAccess.js";
 import { db, schema } from "../lib/db.js";
+import { limiter } from "../lib/limiter.js";
 import { replaceInJsonStrings } from "../lib/productNameReplace.js";
 import { extractJsonObject } from "../lib/jsonExtract.js";
 import { loadPrompt, PromptNotConfiguredError } from "../lib/prompts.js";
@@ -1501,7 +1502,19 @@ productsRouter.post("/:id/extract-offer", async (req: Request, res: Response) =>
  * { markdown: "..." } in research jsonb, and flips researchStatus to "complete"
  * or "failed". Also writes a row to generations for accounting.
  */
-export async function runResearch(productId: string) {
+/**
+ * At most two product pipelines (a research run, or a product's chain of angle artifacts) work at once;
+ * the others wait. Ten products added together used to start ten research runs and then ten artifact
+ * chains in parallel, on top of the sync loops (the load behind the 24 Dec 2026 outage). A waiting
+ * product keeps its "researching" status. The two limited functions never call each other.
+ */
+const pipelineSlot = limiter(2);
+
+export function runResearch(productId: string): Promise<void> {
+  return pipelineSlot(() => runResearchNow(productId));
+}
+
+async function runResearchNow(productId: string): Promise<void> {
   const started = Date.now();
   try {
     const [existing] = await db
@@ -1681,16 +1694,18 @@ export async function runResearch(productId: string) {
  * runAngleArtifact swallows its own errors (writes a "failed" status), so one
  * angle or kind failing never aborts the rest of the batch.
  */
-async function autoGenerateAngleArtifacts(
+function autoGenerateAngleArtifacts(
   productId: string,
   angles: StoredAngle[],
 ): Promise<void> {
-  for (const angle of angles) {
-    if (!angle?.id) continue;
-    await runAngleArtifact(productId, angle.id, "statements");
-    await runAngleArtifact(productId, angle.id, "messages");
-    await runAngleArtifact(productId, angle.id, "adCopy");
-  }
+  return pipelineSlot(async () => {
+    for (const angle of angles) {
+      if (!angle?.id) continue;
+      await runAngleArtifact(productId, angle.id, "statements");
+      await runAngleArtifact(productId, angle.id, "messages");
+      await runAngleArtifact(productId, angle.id, "adCopy");
+    }
+  });
 }
 
 /**
@@ -2228,11 +2243,11 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
   let research = 0;
   let referenceSheets = 0;
   let angleArtifacts = 0;
-  // Resumed work runs one after another, never all at once: a boot with many orphans used to start
-  // every product's pipeline in parallel, on top of the sync loops, and pile onto the database.
-  let queue: Promise<void> = Promise.resolve();
+  // Resumed work never runs all at once: a boot with many orphans used to start every product's
+  // pipeline in parallel, on top of the sync loops, and pile onto the database. Research and artifact
+  // chains take one of the two pipeline slots (runResearch takes its own); a failure is logged, never thrown.
   const resume = (what: string, work: () => Promise<unknown>) => {
-    queue = queue.then(work).then(() => undefined, (err) => { console.error(`[products] research sweep: ${what} failed: ${err instanceof Error ? err.message : String(err)}`); });
+    void work().catch((err) => { console.error(`[products] research sweep: ${what} failed: ${err instanceof Error ? err.message : String(err)}`); });
   };
   const all = await db.select().from(schema.products);
   for (const p of all) {
@@ -2282,12 +2297,12 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
         console.log(
           `[products] research sweep: resuming ${stuckArtifacts.length} orphaned angle artifact(s) for "${p.name}" (${p.id})`,
         );
-        resume(`angle artifacts for ${p.id}`, async () => {
+        resume(`angle artifacts for ${p.id}`, () => pipelineSlot(async () => {
           for (const s of stuckArtifacts) {
             // runAngleArtifact swallows its own errors (writes "failed").
             await runAngleArtifact(p.id, s.angleId, s.kind);
           }
-        });
+        }));
       } else {
         const stuckByAngle = new Map<string, Set<AngleArtifactKind>>();
         for (const s of stuckArtifacts) {
