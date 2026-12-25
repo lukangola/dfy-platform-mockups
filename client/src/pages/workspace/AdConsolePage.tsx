@@ -24,7 +24,7 @@ import {
   Radar, Loader2, ShieldAlert, Building2, RefreshCw, Sparkles, Settings2,
   Plus, Trash2, Archive, ArrowUpRight, Wand2, Play,
   Megaphone, Flame, Lightbulb, X, ExternalLink, Clock, Eye, Bookmark, Share2, Heart,
-  CheckCircle2, AlertTriangle, ChevronDown,
+  CheckCircle2, AlertTriangle, ChevronDown, Video, Image as ImageIcon,
 } from "lucide-react";
 import {
   adConsoleImg,
@@ -53,6 +53,13 @@ import { LANGUAGES } from "@/lib/mockData";
 // ─────────────────────────────────────────────────────────────────────────────
 
 type Notice = { kind: "info" | "success" | "error"; text: string };
+
+/** The two kinds the competitor rail can show. Anything that is not a static counts as video, as the old "Statics only" switch did. */
+const AD_FORMAT_KINDS = ["video", "static"] as const;
+type AdFormatKind = (typeof AD_FORMAT_KINDS)[number];
+function adFormatKind(format: string | null | undefined): AdFormatKind {
+  return (format ?? "").toLowerCase() === "static" ? "static" : "video";
+}
 
 /** Compact number formatting: 12345 → "12.3K", 1200000 → "1.2M". */
 function compact(n: number | null | undefined): string | null {
@@ -169,8 +176,8 @@ export default function AdConsolePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Competitor-ads rail filter: when on, show only static (non-video) creatives.
-  const [staticsOnly, setStaticsOnly] = useState(false);
+  // Competitor-ads rail filter: which formats to show. Videos by default; statics, both or neither on a click.
+  const [shownFormats, setShownFormats] = useState<Record<AdFormatKind, boolean>>({ video: true, static: false });
 
   // "What is this feed?" explainer — dismissible, remembered per browser.
   const [explainerDismissed, setExplainerDismissed] = useState<boolean>(() => {
@@ -487,10 +494,8 @@ export default function AdConsolePage() {
   };
   const competitorCards = feedCards.filter((c) => c.item.rail === "competitor_ads" && isRenderable(c));
   const organicCards = feedCards.filter((c) => c.item.rail === "trending_organic" && isRenderable(c));
-  // "Statics only" filter on the competitor rail — hides video creatives.
-  const competitorVisible = staticsOnly
-    ? competitorCards.filter((c) => (c.ad?.format ?? "").toLowerCase() === "static")
-    : competitorCards;
+  // Video / Static buttons on the competitor rail: a card shows when its format is selected.
+  const competitorVisible = competitorCards.filter((c) => shownFormats[adFormatKind(c.ad?.format)]);
 
   const nicheLabel = niche?.stream?.displayName ?? niche?.nicheType ?? null;
 
@@ -714,38 +719,38 @@ export default function AdConsolePage() {
                 subtitle="Longest-running creatives in the niche"
                 count={competitorVisible.length}
                 empty={
-                  staticsOnly
-                    ? "No static creatives in this rail — turn off “Statics only” to see videos too."
-                    : "No ranked competitor ads yet — pull this week's feed to populate this rail."
+                  !shownFormats.video && !shownFormats.static
+                    ? "Select Video or Static to see ads."
+                    : competitorCards.length === 0 || (shownFormats.video && shownFormats.static)
+                      ? "No ranked competitor ads yet — pull this week's feed to populate this rail."
+                      : shownFormats.video
+                        ? "No video creatives in this rail. Select Static to see the statics."
+                        : "No static creatives in this rail. Select Video to see the videos."
                 }
                 controls={
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={staticsOnly}
-                    onClick={() => setStaticsOnly((v) => !v)}
-                    className="group -mx-1 flex select-none items-center gap-2.5 rounded-md px-1 py-0.5 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-violet-400/40"
-                    title="Show only static (non-video) creatives"
-                  >
-                    <span
-                      className={`relative h-[18px] w-8 shrink-0 rounded-full transition-colors ${
-                        staticsOnly ? "bg-violet-500/70" : "bg-white/[0.18]"
-                      }`}
-                    >
-                      <span
-                        className={`absolute left-0.5 top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform ${
-                          staticsOnly ? "translate-x-3.5" : "translate-x-0"
-                        }`}
-                      />
-                    </span>
-                    <span
-                      className={`text-[10px] font-mono tracking-wide transition-colors ${
-                        staticsOnly ? "text-violet-200" : "text-white/40 group-hover:text-white/70"
-                      }`}
-                    >
-                      Statics only
-                    </span>
-                  </button>
+                  <div role="group" aria-label="Formats shown" className="flex items-center gap-1.5">
+                    {AD_FORMAT_KINDS.map((kind) => {
+                      const on = shownFormats[kind];
+                      const Icon = kind === "video" ? Video : ImageIcon;
+                      return (
+                        <button
+                          key={kind}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setShownFormats((f) => ({ ...f, [kind]: !f[kind] }))}
+                          title={`${on ? "Hide" : "Show"} ${kind === "video" ? "video" : "static"} creatives`}
+                          className={`inline-flex select-none items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-mono tracking-wide transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-violet-400/40 ${
+                            on
+                              ? "border-violet-400/40 bg-violet-500/20 text-violet-100"
+                              : "border-white/[0.1] text-white/40 hover:border-white/[0.2] hover:text-white/70"
+                          }`}
+                        >
+                          <Icon size={11} />
+                          {kind === "video" ? "Video" : "Static"}
+                        </button>
+                      );
+                    })}
+                  </div>
                 }
               >
                 {competitorVisible.map((card) => (

@@ -1896,8 +1896,22 @@ async function mineAngleStatements(
     return mined.content;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    await writeAngleArtifact(productId, angleId, "statements", { status: "failed", error: msg });
+    await markAngleArtifactFailed(productId, angleId, "statements", msg);
     throw err;
+  }
+}
+
+/**
+ * Write "failed" on an artifact without ever throwing. These jobs run in the background with nobody
+ * awaiting them, and they fail exactly when the database is unreachable or overloaded, which is when
+ * this write fails too. On 25 Dec 2026 that second failure went uncaught and took the live server down
+ * in a restart loop. If the write is lost the artifact stays "running" and the next boot sweep retries it.
+ */
+async function markAngleArtifactFailed(productId: string, angleId: string, kind: AngleArtifactKind, error: string): Promise<void> {
+  try {
+    await writeAngleArtifact(productId, angleId, kind, { status: "failed", error });
+  } catch (err) {
+    console.error(`[products] could not mark angle artifact ${kind} failed for ${productId}/${angleId}: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -2031,7 +2045,7 @@ export async function runAngleArtifact(
           ? err.message
           : String(err);
     console.error(`[products] angle artifact ${kind} failed for ${productId}/${angleId}:`, err);
-    await writeAngleArtifact(productId, angleId, kind, { status: "failed", error: msg });
+    await markAngleArtifactFailed(productId, angleId, kind, msg);
   }
 }
 
@@ -2214,6 +2228,12 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
   let research = 0;
   let referenceSheets = 0;
   let angleArtifacts = 0;
+  // Resumed work runs one after another, never all at once: a boot with many orphans used to start
+  // every product's pipeline in parallel, on top of the sync loops, and pile onto the database.
+  let queue: Promise<void> = Promise.resolve();
+  const resume = (what: string, work: () => Promise<unknown>) => {
+    queue = queue.then(work).then(() => undefined, (err) => { console.error(`[products] research sweep: ${what} failed: ${err instanceof Error ? err.message : String(err)}`); });
+  };
   const all = await db.select().from(schema.products);
   for (const p of all) {
     const r = (p.research ?? {}) as Record<string, unknown>;
@@ -2221,7 +2241,7 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
       research++;
       if (opts.resume) {
         console.log(`[products] research sweep: resuming orphaned research for "${p.name}" (${p.id})`);
-        void runResearch(p.id);
+        resume(`research for ${p.id}`, () => runResearch(p.id));
       } else {
         await db
           .update(schema.products)
@@ -2262,12 +2282,12 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
         console.log(
           `[products] research sweep: resuming ${stuckArtifacts.length} orphaned angle artifact(s) for "${p.name}" (${p.id})`,
         );
-        void (async () => {
+        resume(`angle artifacts for ${p.id}`, async () => {
           for (const s of stuckArtifacts) {
             // runAngleArtifact swallows its own errors (writes "failed").
             await runAngleArtifact(p.id, s.angleId, s.kind);
           }
-        })();
+        });
       } else {
         const stuckByAngle = new Map<string, Set<AngleArtifactKind>>();
         for (const s of stuckArtifacts) {
@@ -2300,7 +2320,7 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
       referenceSheets++;
       if (opts.resume) {
         console.log(`[products] research sweep: resuming orphaned reference sheet for "${p.name}" (${p.id})`);
-        void runReferenceSheetGeneration(p.id);
+        resume(`reference sheet for ${p.id}`, () => runReferenceSheetGeneration(p.id));
       } else {
         await db
           .update(schema.products)
