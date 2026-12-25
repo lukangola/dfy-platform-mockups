@@ -2243,11 +2243,11 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
   let research = 0;
   let referenceSheets = 0;
   let angleArtifacts = 0;
-  // Resumed work runs one after another, never all at once: a boot with many orphans used to start
-  // every product's pipeline in parallel, on top of the sync loops, and pile onto the database.
-  let queue: Promise<void> = Promise.resolve();
+  // Resumed work never runs all at once: a boot with many orphans used to start every product's
+  // pipeline in parallel, on top of the sync loops, and pile onto the database. Research and artifact
+  // chains take one of the two pipeline slots (runResearch takes its own); a failure is logged, never thrown.
   const resume = (what: string, work: () => Promise<unknown>) => {
-    queue = queue.then(work).then(() => undefined, (err) => { console.error(`[products] research sweep: ${what} failed: ${err instanceof Error ? err.message : String(err)}`); });
+    void work().catch((err) => { console.error(`[products] research sweep: ${what} failed: ${err instanceof Error ? err.message : String(err)}`); });
   };
   const all = await db.select().from(schema.products);
   for (const p of all) {
@@ -2297,12 +2297,12 @@ export async function sweepOrphanedProductPipelines(opts: { resume: boolean }): 
         console.log(
           `[products] research sweep: resuming ${stuckArtifacts.length} orphaned angle artifact(s) for "${p.name}" (${p.id})`,
         );
-        resume(`angle artifacts for ${p.id}`, async () => {
+        resume(`angle artifacts for ${p.id}`, () => pipelineSlot(async () => {
           for (const s of stuckArtifacts) {
             // runAngleArtifact swallows its own errors (writes "failed").
             await runAngleArtifact(p.id, s.angleId, s.kind);
           }
-        });
+        }));
       } else {
         const stuckByAngle = new Map<string, Set<AngleArtifactKind>>();
         for (const s of stuckArtifacts) {
