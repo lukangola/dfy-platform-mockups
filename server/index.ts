@@ -114,6 +114,25 @@ async function startServer() {
     res.json({ ok: true, env: env.NODE_ENV });
   });
 
+  // Is the database answering? For the uptime watcher: the server can be up while every page fails
+  // because queries wait for a connection (the hours before the 24 Dec 2026 outage looked like that).
+  // 200 with the time one trivial query took, 503 when it fails or takes longer than 10 seconds.
+  app.get("/api/health/db", async (_req, res) => {
+    const started = Date.now();
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      await Promise.race([
+        db.execute(sqlTag`select 1`),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("no answer within 10 s")), 10_000); }),
+      ]);
+      res.json({ ok: true, ms: Date.now() - started });
+    } catch (err) {
+      res.status(503).json({ ok: false, ms: Date.now() - started, error: err instanceof Error ? err.message.slice(0, 200) : "database check failed" });
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
   // Dev-only screenshot save endpoint. Used by the docs walkthrough flow
   // to capture step-by-step screenshots of the app via the Chrome MCP
   // (which can't otherwise write files to disk). Disabled in production.
