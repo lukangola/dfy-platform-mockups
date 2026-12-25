@@ -62,16 +62,33 @@ async function runMigrationsOnBoot() {
   // root). Avoiding __dirname so the path works whether the entry is
   // `server/index.ts` (dev) or the bundled `dist/index.js` (prod).
   const migrationsFolder = path.resolve(process.cwd(), "drizzle");
-  const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
-  try {
-    const migrationDb = drizzle(pool);
-    console.log(`[boot] applying drizzle migrations from ${migrationsFolder}`);
-    await migrate(migrationDb, { migrationsFolder });
-    console.log(`[boot] migrations complete`);
-  } finally {
-    await pool.end();
+  // A slow or briefly unreachable database must not end the boot: exiting makes the host restart the
+  // server at once, and after a few such restarts it stops trying and the app stays down. Wait and retry.
+  const waits = [5, 10, 20, 30, 60];
+  for (let attempt = 0; ; attempt++) {
+    const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
+    try {
+      const migrationDb = drizzle(pool);
+      console.log(`[boot] applying drizzle migrations from ${migrationsFolder}`);
+      await migrate(migrationDb, { migrationsFolder });
+      console.log(`[boot] migrations complete`);
+      return;
+    } catch (err) {
+      if (attempt >= waits.length) throw err;
+      console.error(`[boot] migrations failed (${err instanceof Error ? err.message : String(err)}); trying again in ${waits[attempt]} s`);
+      await new Promise((r) => setTimeout(r, waits[attempt] * 1000));
+    } finally {
+      await pool.end().catch(() => {});
+    }
   }
 }
+
+// Background jobs (research, sweeps, sync) run without anyone awaiting them. Node ends the process on a
+// promise rejection nobody handles, so one failed database write in such a job took the whole app down
+// (25 Dec 2026). Log it and keep serving; the job itself is lost and its sweep picks it up again.
+process.on("unhandledRejection", (reason) => {
+  console.error("[api] unhandled rejection in a background job (server keeps running):", reason);
+});
 
 async function startServer() {
   if (!isDev) {
