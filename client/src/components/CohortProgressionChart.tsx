@@ -120,7 +120,7 @@ export default function CohortProgressionChart({ rows, groups, nowMs, tz, brandI
   );
   const cohortsAt = useMemo(() => new Map(series.map((s) => [s.id, s.cohorts])), [series]);
   const seg = (on: boolean) =>
-    `px-3 py-1.5 rounded-md text-[11px] font-mono ${on ? "bg-cyan-500/15 text-cyan-300 border border-cyan-400/30" : "text-white/45 hover:text-white/75 border border-transparent"}`;
+    `px-3 py-1.5 rounded-md text-[13px] ${on ? "bg-primary/15 text-primary border border-primary/30" : "text-foreground/45 hover:text-foreground/75 border border-transparent"}`;
   const loadingCountries = mode === "countries" && !regionError && (!byRegion || byRegion.brandId !== brandId);
 
   const tip = ({ active: on, label, payload }: TipProps) => {
@@ -133,20 +133,20 @@ export default function CohortProgressionChart({ rows, groups, nowMs, tz, brandI
     if (!vals.length) return null;
     const shown = vals.slice(0, TIP_ROWS);
     return (
-      <div className="rounded-md border border-white/[0.1] bg-[#1A1D23] px-2.5 py-2 text-[11px] font-mono shadow-lg">
-        <div className="text-white/45 mb-1">M{k} · day {k * 30} after first order</div>
+      <div className="rounded-md border border-foreground/[0.1] bg-card px-2.5 py-2 text-[13px] shadow-lg">
+        <div className="text-foreground/45 mb-1">M{k} · day {k * 30} after first order</div>
         {shown.map((x) => {
           const n = cohortsAt.get(x.id)?.[k];
           return (
             <div key={x.id} className={`flex items-center gap-2 tabular-nums ${hov && x.id !== hov ? "opacity-50" : ""}`}>
               <span className="inline-block h-[2px] w-3 rounded" style={{ background: colors.get(x.id) }} />
-              <span className="text-white/60">{labels.get(x.id)}</span>
-              {n != null && <span className="text-white/30">{n} cohort{n === 1 ? "" : "s"}</span>}
-              <span className={`ml-auto pl-4 ${reached(x.v) ? "text-emerald-300" : "text-white/90"}`}>{ratioText(x.v)}</span>
+              <span className="text-foreground/60">{labels.get(x.id)}</span>
+              {n != null && <span className="text-foreground/30">{n} cohort{n === 1 ? "" : "s"}</span>}
+              <span className={`ml-auto pl-4 ${reached(x.v) ? "text-ok" : "text-foreground/90"}`}>{ratioText(x.v)}</span>
             </div>
           );
         })}
-        {vals.length > shown.length && <div className="text-white/35 mt-0.5">+{vals.length - shown.length} more (lower)</div>}
+        {vals.length > shown.length && <div className="text-foreground/35 mt-0.5">+{vals.length - shown.length} more (lower)</div>}
       </div>
     );
   };
@@ -158,11 +158,11 @@ export default function CohortProgressionChart({ rows, groups, nowMs, tz, brandI
     : "No cohort with ad spend in this range is old enough yet.";
 
   return (
-    <section className={`rounded-xl border border-white/[0.07] bg-[#0D0F12] p-4 ${className}`}>
+    <section className={`rounded-xl border border-foreground/[0.07] bg-background p-4 ${className}`}>
       <div className="flex items-center gap-3 flex-wrap mb-2">
-        <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">LTV:CAC by month since first order</h2>
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] p-1">
-          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-white/35">Lines</span>
+        <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70">LTV:CAC by month since first order</h2>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] p-1">
+          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">Lines</span>
           {MODES.map((m) => (
             <button key={m.v} type="button" aria-pressed={mode === m.v} className={seg(mode === m.v)} onClick={() => { setMode(m.v); setHover(null); }}>{m.label}</button>
           ))}
@@ -178,11 +178,11 @@ export default function CohortProgressionChart({ rows, groups, nowMs, tz, brandI
       </div>
 
       {regionError && mode === "countries" ? (
-        <p className="text-[11px] font-mono text-rose-300 py-6">Could not load the countries: {regionError}</p>
+        <p className="text-[13px] text-destructive py-6">Could not load the countries: {regionError}</p>
       ) : loadingCountries ? (
-        <p className="text-[11px] font-mono text-white/40 py-6 inline-flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Loading every country's cohorts…</p>
+        <p className="text-[13px] text-foreground/40 py-6 inline-flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Loading every country's cohorts…</p>
       ) : series.length === 0 ? (
-        <p className="text-[11px] font-mono text-white/35 py-6">{empty}</p>
+        <p className="text-[13px] text-foreground/35 py-6">{empty}</p>
       ) : (
         <>
           <div className="h-[300px]" onMouseLeave={() => setHover(null)}>
@@ -216,7 +216,7 @@ export default function CohortProgressionChart({ rows, groups, nowMs, tz, brandI
                       dot={(p: { cx?: number; cy?: number; index?: number }) => {
                         if (p.cx == null || p.cy == null) return <g key={`${s.id}-${p.index}`} />;
                         // break-even: radius 4 with a surface ring; line end: small dot (a one-point line stays visible)
-                        if (p.index === s.breakEven) return <circle key={`${s.id}-be`} cx={p.cx} cy={p.cy} r={4} fill={color} stroke="#0D0F12" strokeWidth={2} opacity={faded ? 0.2 : 1} />;
+                        if (p.index === s.breakEven) return <circle key={`${s.id}-be`} cx={p.cx} cy={p.cy} r={4} fill={color} stroke="var(--background)" strokeWidth={2} opacity={faded ? 0.2 : 1} />;
                         if (p.index === s.horizon) return <circle key={`${s.id}-end`} cx={p.cx} cy={p.cy} r={2} fill={color} opacity={faded ? 0.2 : 1} />;
                         return <g key={`${s.id}-${p.index}`} />;
                       }}
@@ -233,21 +233,21 @@ export default function CohortProgressionChart({ rows, groups, nowMs, tz, brandI
                 key={s.id}
                 onMouseEnter={() => setHover(s.id)}
                 onMouseLeave={() => setHover(null)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-mono tabular-nums cursor-default ${hover === s.id ? "border-cyan-400/40 bg-cyan-500/10" : "border-white/[0.07]"}`}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-mono tabular-nums cursor-default ${hover === s.id ? "border-primary/40 bg-primary/10" : "border-foreground/[0.07]"}`}
               >
                 <span className="inline-block h-[2px] w-3 rounded" style={{ background: s.color }} />
-                <span className="text-white/70">{s.label}</span>
-                <span className="text-white/35">→</span>
+                <span className="text-foreground/70">{s.label}</span>
+                <span className="text-foreground/35">→</span>
                 {s.breakEven != null
-                  ? <span className="text-emerald-300">M{s.breakEven}</span>
-                  : <span className="text-white/45">not yet · M{s.horizon}</span>}
+                  ? <span className="text-ok">M{s.breakEven}</span>
+                  : <span className="text-foreground/45">not yet · M{s.horizon}</span>}
               </span>
             ))}
           </div>
         </>
       )}
 
-      <p className="mt-2 text-[10px] font-mono text-white/30">
+      <p className="mt-2 text-xs text-foreground/30">
         {mode === "cohorts"
           ? "Each line = customers who first ordered in that month. "
           : `Each line = all cohorts in the range averaged${mode === "groups" ? " per product line" : " per country"}: Σ gross profit ÷ Σ (customers × their month's CAC), bigger months weigh more. Later months only use cohorts old enough to have them (the tooltip shows how many), so a bend can come from the cohort mix. `}

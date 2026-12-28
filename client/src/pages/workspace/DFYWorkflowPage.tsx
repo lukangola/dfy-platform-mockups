@@ -405,43 +405,43 @@ export default function DFYWorkflowPage() {
   const renderProductSelect = () => (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl mx-auto py-12">
       <div className="text-center mb-10">
-        <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "linear-gradient(135deg, #00D4FF20, #00D4FF05)" }}>
-          <Zap size={28} className="text-cyan-400" />
+        <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--primary) 13%, transparent), color-mix(in srgb, var(--primary) 2%, transparent))" }}>
+          <Zap size={28} className="text-primary" />
         </div>
-        <h2 className="text-2xl font-semibold text-white mb-2" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Done For You Workflow</h2>
-        <p className="text-white/40 text-sm max-w-md mx-auto">Select a product and hit Go. The system runs the full DFY playbook automatically.</p>
+        <h2 className="text-2xl font-medium text-foreground mb-2">Done For You Workflow</h2>
+        <p className="text-foreground/40 text-sm max-w-md mx-auto">Select a product and hit Go. The system runs the full DFY playbook automatically.</p>
       </div>
 
-      <div className="rounded-xl border border-white/[0.06] p-6" style={{ background: "#13161B" }}>
-        <label className="block text-[10px] font-mono text-white/30 uppercase tracking-widest mb-3">Select Product</label>
+      <div className="rounded-xl border border-foreground/[0.06] p-6" style={{ background: "var(--card)" }}>
+        <label className="block text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-3">Select Product</label>
         <div className="space-y-2 mb-6">
           {MOCK_PRODUCTS.filter(p => p.researchStatus !== "pending").map((p) => (
-            <button key={p.id} onClick={() => setSelectedProduct(p.id)} className={`w-full flex items-center gap-4 p-3 rounded-lg border transition-all ${selectedProduct === p.id ? "border-cyan-500/40 bg-cyan-500/5" : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04]"}`}>
+            <button key={p.id} onClick={() => setSelectedProduct(p.id)} className={`w-full flex items-center gap-4 p-3 rounded-lg border transition-all ${selectedProduct === p.id ? "border-primary/40 bg-primary/5" : "border-foreground/[0.06] bg-foreground/[0.02] hover:bg-foreground/[0.04]"}`}>
               <img src={p.productImage} alt={p.name} className="w-12 h-12 rounded-lg object-cover" />
               <div className="text-left flex-1">
-                <div className={`text-sm font-medium ${selectedProduct === p.id ? "text-cyan-400" : "text-white/70"}`}>{p.name}</div>
-                <div className="text-[11px] text-white/30">{p.category}</div>
+                <div className={`text-sm font-medium ${selectedProduct === p.id ? "text-primary" : "text-foreground/70"}`}>{p.name}</div>
+                <div className="text-[11px] text-foreground/30">{p.category}</div>
               </div>
-              {selectedProduct === p.id && <div className="w-5 h-5 rounded-full bg-cyan-500 flex items-center justify-center"><Check size={12} className="text-[#0D0F12]" /></div>}
+              {selectedProduct === p.id && <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center"><Check size={12} className="text-background" /></div>}
             </button>
           ))}
         </div>
-        <button onClick={handleStartWorkflow} disabled={!selectedProduct || isProcessing} className="w-full py-3 rounded-lg font-mono text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2" style={{ background: selectedProduct ? "linear-gradient(135deg, #00D4FF, #0099CC)" : undefined, color: selectedProduct ? "#0D0F12" : undefined }}>
+        <button onClick={handleStartWorkflow} disabled={!selectedProduct || isProcessing} className="w-full py-3 rounded-full text-sm font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2" style={{ background: selectedProduct ? "linear-gradient(135deg, var(--primary), var(--primary))" : undefined, color: selectedProduct ? "var(--background)" : undefined }}>
           {isProcessing ? <><RefreshCw size={14} className="animate-spin" /> Starting workflow...</> : <><Play size={14} /> GO — Start Full DFY Workflow</>}
         </button>
       </div>
 
-      <div className="mt-8 rounded-xl border border-white/[0.04] p-5" style={{ background: "#0F1115" }}>
-        <div className="text-[10px] font-mono text-white/20 uppercase tracking-widest mb-4">Workflow Pipeline</div>
+      <div className="mt-8 rounded-xl border border-foreground/[0.04] p-5" style={{ background: "var(--background)" }}>
+        <div className="text-[10px] font-mono text-foreground/20 uppercase tracking-widest mb-4">Workflow Pipeline</div>
         <div className="space-y-2">
           {DFY_STEPS.slice(1).map((step, i) => {
             const Icon = step.icon;
             return (
-              <div key={step.id} className="flex items-center gap-3 text-white/20">
-                <div className="w-6 h-6 rounded-md border border-white/[0.06] flex items-center justify-center text-[10px] font-mono">{i + 1}</div>
+              <div key={step.id} className="flex items-center gap-3 text-foreground/20">
+                <div className="w-6 h-6 rounded-md border border-foreground/[0.06] flex items-center justify-center text-xs">{i + 1}</div>
                 <Icon size={14} />
                 <span className="text-xs">{step.label}</span>
-                <span className="text-[10px] text-white/10 ml-auto">{step.description}</span>
+                <span className="text-[10px] text-foreground/10 ml-auto">{step.description}</span>
               </div>
             );
           })}
@@ -459,13 +459,13 @@ export default function DFYWorkflowPage() {
       {/* Header with approve */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-lg font-semibold text-white" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Strategic Research — {product?.name}</h2>
-          <p className="text-xs text-white/30 mt-1">Full research output including angles, messages, and competitive analysis</p>
+          <h2 className="text-lg font-medium text-foreground">Strategic Research — {product?.name}</h2>
+          <p className="text-xs text-foreground/30 mt-1">Full research output including angles, messages, and competitive analysis</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => openChat("research")} className="px-3 py-1.5 rounded-lg text-[11px] font-mono border border-white/[0.08] text-white/40 hover:text-white/70 hover:bg-white/[0.04] transition-all flex items-center gap-1.5"><MessageSquare size={12} /> Feedback</button>
-          <button onClick={() => openChat("add angle")} className="px-3 py-1.5 rounded-lg text-[11px] font-mono border border-white/[0.08] text-white/40 hover:text-white/70 hover:bg-white/[0.04] transition-all flex items-center gap-1.5"><Plus size={12} /> Add Angle</button>
-          <button onClick={() => setResearchApproved(true)} className="px-4 py-1.5 rounded-lg text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-all" style={{ background: researchApproved ? "#10B981" : "linear-gradient(135deg, #00D4FF, #0099CC)", color: "#0D0F12" }}>
+          <button onClick={() => openChat("research")} className="px-3 py-1.5 rounded-full text-xs border border-foreground/[0.08] text-foreground/40 hover:text-foreground/70 hover:bg-foreground/[0.04] transition-all flex items-center gap-1.5"><MessageSquare size={12} /> Feedback</button>
+          <button onClick={() => openChat("add angle")} className="px-3 py-1.5 rounded-full text-xs border border-foreground/[0.08] text-foreground/40 hover:text-foreground/70 hover:bg-foreground/[0.04] transition-all flex items-center gap-1.5"><Plus size={12} /> Add Angle</button>
+          <button onClick={() => setResearchApproved(true)} className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all" style={{ background: researchApproved ? "var(--ok)" : "linear-gradient(135deg, var(--primary), var(--primary))", color: "var(--background)" }}>
             {researchApproved ? <><Check size={12} /> Approved</> : <><ThumbsUp size={12} /> Approve Research</>}
           </button>
         </div>
@@ -474,94 +474,94 @@ export default function DFYWorkflowPage() {
       {/* ===== SECTION: STRATEGIC ANGLES (PRIMARY) ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <Target size={16} className="text-cyan-400" />
-          <h3 className="text-sm font-mono font-semibold text-cyan-400 uppercase tracking-wider">Strategic Angles</h3>
-          <span className="text-[10px] font-mono text-white/20 ml-2">{selectedAngles.length} of {RESEARCH_ANGLES.length} selected</span>
+          <Target size={16} className="text-primary" />
+          <h3 className="text-sm font-medium text-primary font-mono uppercase tracking-wider">Strategic Angles</h3>
+          <span className="text-xs text-foreground/20 ml-2">{selectedAngles.length} of {RESEARCH_ANGLES.length} selected</span>
         </div>
 
         <div className="space-y-3">
           {RESEARCH_ANGLES.map((angle, angleIdx) => {
             const isExpanded = expandedAngle === angle.id;
             const isSelected = angleSelections[angle.id];
-            const angleColor = ["#00D4FF", "#A855F7", "#F59E0B", "#10B981", "#F43F5E"][angleIdx % 5];
+            const angleColor = ["var(--primary)", "var(--muted-foreground)", "var(--warning)", "var(--ok)", "var(--destructive)"][angleIdx % 5];
 
             return (
-              <div key={angle.id} className={`rounded-xl border transition-all ${isSelected ? `border-[${angleColor}]/20` : "border-white/[0.04] opacity-40"}`} style={{ background: "#13161B", borderColor: isSelected ? `${angleColor}33` : undefined }}>
+              <div key={angle.id} className={`rounded-xl border transition-all ${isSelected ? `border-[${angleColor}]/20` : "border-foreground/[0.04] opacity-40"}`} style={{ background: "var(--card)", borderColor: isSelected ? `color-mix(in srgb, ${angleColor} 20%, transparent)` : undefined }}>
                 {/* Angle Header */}
                 <div className="flex items-center gap-3 p-4 cursor-pointer" onClick={() => setExpandedAngle(isExpanded ? null : angle.id)}>
-                  <button onClick={(e) => { e.stopPropagation(); setAngleSelections(prev => ({ ...prev, [angle.id]: !prev[angle.id] })); }} className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-all`} style={{ borderColor: isSelected ? angleColor : "rgba(255,255,255,0.15)", background: isSelected ? angleColor : "transparent" }}>
-                    {isSelected && <Check size={12} className="text-[#0D0F12]" />}
+                  <button onClick={(e) => { e.stopPropagation(); setAngleSelections(prev => ({ ...prev, [angle.id]: !prev[angle.id] })); }} className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all`} style={{ borderColor: isSelected ? angleColor : "rgba(255,255,255,0.15)", background: isSelected ? angleColor : "transparent" }}>
+                    {isSelected && <Check size={12} className="text-background" />}
                   </button>
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-mono font-bold" style={{ background: `${angleColor}15`, color: angleColor }}>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-semibold" style={{ background: `color-mix(in srgb, ${angleColor} 8%, transparent)`, color: angleColor }}>
                     {angleIdx + 1}
                   </div>
                   <div className="flex-1">
-                    <div className="text-sm font-medium text-white/80">{angle.name}</div>
-                    <div className="text-[11px] text-white/30">{angle.tagline}</div>
+                    <div className="text-sm font-medium text-foreground/80">{angle.name}</div>
+                    <div className="text-[11px] text-foreground/30">{angle.tagline}</div>
                   </div>
-                  <span className="text-[10px] font-mono text-white/15">{angle.messages.length} messages</span>
-                  <button onClick={(e) => { e.stopPropagation(); openChat(`angle: ${angle.name}`); }} className="text-white/10 hover:text-white/30 p-1"><Edit3 size={12} /></button>
-                  {isExpanded ? <ChevronUp size={14} className="text-white/20" /> : <ChevronDown size={14} className="text-white/20" />}
+                  <span className="text-xs text-foreground/15">{angle.messages.length} messages</span>
+                  <button onClick={(e) => { e.stopPropagation(); openChat(`angle: ${angle.name}`); }} className="text-foreground/10 hover:text-foreground/30 p-1"><Edit3 size={12} /></button>
+                  {isExpanded ? <ChevronUp size={14} className="text-foreground/20" /> : <ChevronDown size={14} className="text-foreground/20" />}
                 </div>
 
                 {/* Expanded Angle Content */}
                 <AnimatePresence>
                   {isExpanded && isSelected && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                      <div className="px-4 pb-5 border-t border-white/[0.04] pt-4 space-y-3">
+                      <div className="px-4 pb-5 border-t border-foreground/[0.04] pt-4 space-y-3">
 
                         {/* Angle Description / Analysis */}
-                        <div className="rounded-lg border border-white/[0.04] p-4" style={{ background: "#0D0F12" }}>
+                        <div className="rounded-lg border border-foreground/[0.04] p-4" style={{ background: "var(--background)" }}>
                           <div className="space-y-3">
                             {[
-                              { label: "Primary Root Cause", value: angle.rootCause, color: "#F43F5E" },
-                              { label: "Physical Pain / Symptom", value: angle.physicalPain, color: "#F97316" },
-                              { label: "Emotional Pain / Gap", value: angle.emotionalPain, color: "#EAB308" },
-                              { label: "Failed Solutions", value: angle.failedSolutions, color: "#EF4444" },
-                              { label: "New Biological Framing", value: angle.newFraming, color: "#3B82F6" },
-                              { label: "Product Solution", value: angle.productSolution, color: "#10B981" },
-                              { label: "Competitive Advantage", value: angle.competitiveAdvantage, color: "#06B6D4" },
+                              { label: "Primary Root Cause", value: angle.rootCause, color: "var(--muted-foreground)" },
+                              { label: "Physical Pain / Symptom", value: angle.physicalPain, color: "var(--muted-foreground)" },
+                              { label: "Emotional Pain / Gap", value: angle.emotionalPain, color: "var(--muted-foreground)" },
+                              { label: "Failed Solutions", value: angle.failedSolutions, color: "var(--muted-foreground)" },
+                              { label: "New Biological Framing", value: angle.newFraming, color: "var(--muted-foreground)" },
+                              { label: "Product Solution", value: angle.productSolution, color: "var(--muted-foreground)" },
+                              { label: "Competitive Advantage", value: angle.competitiveAdvantage, color: "var(--muted-foreground)" },
                             ].map((item) => (
                               <div key={item.label}>
-                                <div className="text-[9px] font-mono uppercase tracking-wider mb-1" style={{ color: `${item.color}99` }}>{item.label}</div>
-                                <p className="text-xs text-white/50 leading-relaxed">{item.value}</p>
+                                <div className="text-[10px] font-mono uppercase tracking-wider mb-1" style={{ color: `color-mix(in srgb, ${item.color} 60%, transparent)` }}>{item.label}</div>
+                                <p className="text-xs text-foreground/50 leading-relaxed">{item.value}</p>
                               </div>
                             ))}
                           </div>
                         </div>
 
                         {/* Audience */}
-                        <button onClick={() => toggleAngleSection(angle.id, "audience")} className="w-full flex items-center justify-between rounded-lg border border-white/[0.04] px-4 py-2.5 hover:bg-white/[0.01] transition-all" style={{ background: "#0D0F12" }}>
-                          <div className="flex items-center gap-2"><Users size={12} className="text-white/20" /><span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Target Audience</span></div>
-                          {isAngleSectionOpen(angle.id, "audience") ? <ChevronUp size={12} className="text-white/15" /> : <ChevronDown size={12} className="text-white/15" />}
+                        <button onClick={() => toggleAngleSection(angle.id, "audience")} className="w-full flex items-center justify-between rounded-lg border border-foreground/[0.04] px-4 py-2.5 hover:bg-foreground/[0.01] transition-all" style={{ background: "var(--background)" }}>
+                          <div className="flex items-center gap-2"><Users size={12} className="text-foreground/20" /><span className="text-[10px] font-mono text-foreground/40 uppercase tracking-wider">Target Audience</span></div>
+                          {isAngleSectionOpen(angle.id, "audience") ? <ChevronUp size={12} className="text-foreground/15" /> : <ChevronDown size={12} className="text-foreground/15" />}
                         </button>
                         <AnimatePresence>
                           {isAngleSectionOpen(angle.id, "audience") && (
                             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden space-y-2">
-                              <div className="rounded-lg border border-white/[0.04] p-3" style={{ background: "#0A0C0F" }}>
-                                <div className="text-[9px] font-mono text-cyan-400/60 uppercase mb-1">Primary Ideal Audience</div>
-                                <p className="text-xs text-white/45 leading-relaxed">{angle.primaryAudience}</p>
+                              <div className="rounded-lg border border-foreground/[0.04] p-3" style={{ background: "var(--background)" }}>
+                                <div className="text-[10px] font-mono text-primary/60 uppercase mb-1">Primary Ideal Audience</div>
+                                <p className="text-xs text-foreground/45 leading-relaxed">{angle.primaryAudience}</p>
                               </div>
-                              <div className="rounded-lg border border-white/[0.04] p-3" style={{ background: "#0A0C0F" }}>
-                                <div className="text-[9px] font-mono text-white/20 uppercase mb-1">Secondary Buyer Group</div>
-                                <p className="text-xs text-white/45 leading-relaxed">{angle.secondaryAudience}</p>
+                              <div className="rounded-lg border border-foreground/[0.04] p-3" style={{ background: "var(--background)" }}>
+                                <div className="text-[10px] font-mono text-foreground/20 uppercase mb-1">Secondary Buyer Group</div>
+                                <p className="text-xs text-foreground/45 leading-relaxed">{angle.secondaryAudience}</p>
                               </div>
                             </motion.div>
                           )}
                         </AnimatePresence>
 
                         {/* Customer Resonance Statements */}
-                        <button onClick={() => toggleAngleSection(angle.id, "resonance")} className="w-full flex items-center justify-between rounded-lg border border-white/[0.04] px-4 py-2.5 hover:bg-white/[0.01] transition-all" style={{ background: "#0D0F12" }}>
-                          <div className="flex items-center gap-2"><Quote size={12} className="text-white/20" /><span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Customer Resonance Statements</span><span className="text-[9px] font-mono text-white/15">{angle.resonanceStatements.length}</span></div>
-                          {isAngleSectionOpen(angle.id, "resonance") ? <ChevronUp size={12} className="text-white/15" /> : <ChevronDown size={12} className="text-white/15" />}
+                        <button onClick={() => toggleAngleSection(angle.id, "resonance")} className="w-full flex items-center justify-between rounded-lg border border-foreground/[0.04] px-4 py-2.5 hover:bg-foreground/[0.01] transition-all" style={{ background: "var(--background)" }}>
+                          <div className="flex items-center gap-2"><Quote size={12} className="text-foreground/20" /><span className="text-[10px] font-mono text-foreground/40 uppercase tracking-wider">Customer Resonance Statements</span><span className="text-[11px] text-foreground/15">{angle.resonanceStatements.length}</span></div>
+                          {isAngleSectionOpen(angle.id, "resonance") ? <ChevronUp size={12} className="text-foreground/15" /> : <ChevronDown size={12} className="text-foreground/15" />}
                         </button>
                         <AnimatePresence>
                           {isAngleSectionOpen(angle.id, "resonance") && (
                             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden space-y-2">
                               {angle.resonanceStatements.map((stmt, i) => (
-                                <div key={i} className="rounded-lg border border-white/[0.04] p-3 flex gap-3" style={{ background: "#0A0C0F" }}>
-                                  <Quote size={10} className="text-white/10 shrink-0 mt-1" />
-                                  <p className="text-xs text-white/40 italic leading-relaxed">"{stmt}"</p>
+                                <div key={i} className="rounded-lg border border-foreground/[0.04] p-3 flex gap-3" style={{ background: "var(--background)" }}>
+                                  <Quote size={10} className="text-foreground/10 shrink-0 mt-1" />
+                                  <p className="text-xs text-foreground/40 italic leading-relaxed">"{stmt}"</p>
                                 </div>
                               ))}
                             </motion.div>
@@ -569,18 +569,18 @@ export default function DFYWorkflowPage() {
                         </AnimatePresence>
 
                         {/* Messages */}
-                        <button onClick={() => toggleAngleSection(angle.id, "messages")} className="w-full flex items-center justify-between rounded-lg border border-white/[0.04] px-4 py-2.5 hover:bg-white/[0.01] transition-all" style={{ background: "#0D0F12" }}>
-                          <div className="flex items-center gap-2"><MessageSquare size={12} className="text-white/20" /><span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Messages</span><span className="text-[9px] font-mono text-white/15">{angle.messages.length}</span></div>
-                          {isAngleSectionOpen(angle.id, "messages") ? <ChevronUp size={12} className="text-white/15" /> : <ChevronDown size={12} className="text-white/15" />}
+                        <button onClick={() => toggleAngleSection(angle.id, "messages")} className="w-full flex items-center justify-between rounded-lg border border-foreground/[0.04] px-4 py-2.5 hover:bg-foreground/[0.01] transition-all" style={{ background: "var(--background)" }}>
+                          <div className="flex items-center gap-2"><MessageSquare size={12} className="text-foreground/20" /><span className="text-[10px] font-mono text-foreground/40 uppercase tracking-wider">Messages</span><span className="text-[11px] text-foreground/15">{angle.messages.length}</span></div>
+                          {isAngleSectionOpen(angle.id, "messages") ? <ChevronUp size={12} className="text-foreground/15" /> : <ChevronDown size={12} className="text-foreground/15" />}
                         </button>
                         <AnimatePresence>
                           {isAngleSectionOpen(angle.id, "messages") && (
                             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden space-y-1.5">
                               {angle.messages.map((msg, i) => (
-                                <div key={i} className="flex items-center gap-2 rounded-lg border border-white/[0.04] px-3 py-2" style={{ background: "#0A0C0F" }}>
-                                  <span className="text-[10px] font-mono text-white/15 w-5 shrink-0">{i + 1}.</span>
-                                  <span className="text-xs text-white/50 flex-1">{msg}</span>
-                                  <button onClick={() => openChat(`message ${i + 1} of ${angle.name}`)} className="text-white/10 hover:text-white/30"><Edit3 size={10} /></button>
+                                <div key={i} className="flex items-center gap-2 rounded-lg border border-foreground/[0.04] px-3 py-2" style={{ background: "var(--background)" }}>
+                                  <span className="text-xs text-foreground/15 w-5 shrink-0">{i + 1}.</span>
+                                  <span className="text-xs text-foreground/50 flex-1">{msg}</span>
+                                  <button onClick={() => openChat(`message ${i + 1} of ${angle.name}`)} className="text-foreground/10 hover:text-foreground/30"><Edit3 size={10} /></button>
                                 </div>
                               ))}
                             </motion.div>
@@ -588,15 +588,15 @@ export default function DFYWorkflowPage() {
                         </AnimatePresence>
 
                         {/* Angle Copy */}
-                        <button onClick={() => toggleAngleSection(angle.id, "copy")} className="w-full flex items-center justify-between rounded-lg border border-white/[0.04] px-4 py-2.5 hover:bg-white/[0.01] transition-all" style={{ background: "#0D0F12" }}>
-                          <div className="flex items-center gap-2"><FileText size={12} className="text-white/20" /><span className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Angle Copy</span></div>
-                          {isAngleSectionOpen(angle.id, "copy") ? <ChevronUp size={12} className="text-white/15" /> : <ChevronDown size={12} className="text-white/15" />}
+                        <button onClick={() => toggleAngleSection(angle.id, "copy")} className="w-full flex items-center justify-between rounded-lg border border-foreground/[0.04] px-4 py-2.5 hover:bg-foreground/[0.01] transition-all" style={{ background: "var(--background)" }}>
+                          <div className="flex items-center gap-2"><FileText size={12} className="text-foreground/20" /><span className="text-[10px] font-mono text-foreground/40 uppercase tracking-wider">Angle Copy</span></div>
+                          {isAngleSectionOpen(angle.id, "copy") ? <ChevronUp size={12} className="text-foreground/15" /> : <ChevronDown size={12} className="text-foreground/15" />}
                         </button>
                         <AnimatePresence>
                           {isAngleSectionOpen(angle.id, "copy") && (
                             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                              <div className="rounded-lg border border-white/[0.04] p-4" style={{ background: "#0A0C0F" }}>
-                                <pre className="text-xs text-white/45 leading-relaxed whitespace-pre-wrap font-sans">{angle.angleCopy}</pre>
+                              <div className="rounded-lg border border-foreground/[0.04] p-4" style={{ background: "var(--background)" }}>
+                                <pre className="text-xs text-foreground/45 leading-relaxed whitespace-pre-wrap font-sans">{angle.angleCopy}</pre>
                               </div>
                             </motion.div>
                           )}
@@ -614,23 +614,23 @@ export default function DFYWorkflowPage() {
       {/* ===== SECTION: PRODUCT CONTEXT ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <BookOpen size={16} className="text-white/30" />
-          <h3 className="text-sm font-mono font-semibold text-white/50 uppercase tracking-wider">Product Context</h3>
+          <BookOpen size={16} className="text-foreground/30" />
+          <h3 className="text-sm font-medium text-foreground/50 font-mono uppercase tracking-wider">Product Context</h3>
         </div>
-        <div className="rounded-xl border border-white/[0.06] p-5 space-y-3" style={{ background: "#13161B" }}>
-          <div><span className="text-[9px] font-mono text-white/20 uppercase block mb-1">Description</span><p className="text-xs text-white/50 leading-relaxed">{RESEARCH_DATA.productContext.description}</p></div>
-          <div><span className="text-[9px] font-mono text-white/20 uppercase block mb-1">Primary Purpose</span><p className="text-xs text-white/50 leading-relaxed">{RESEARCH_DATA.productContext.primaryPurpose}</p></div>
-          <div className="flex items-center gap-2"><span className="text-[9px] font-mono text-white/20 uppercase">Framework:</span><span className="text-xs text-cyan-400/60 font-mono">{RESEARCH_DATA.productContext.framework}</span></div>
+        <div className="rounded-xl border border-foreground/[0.06] p-5 space-y-3" style={{ background: "var(--card)" }}>
+          <div><span className="text-[10px] font-mono text-foreground/20 uppercase block mb-1">Description</span><p className="text-xs text-foreground/50 leading-relaxed">{RESEARCH_DATA.productContext.description}</p></div>
+          <div><span className="text-[10px] font-mono text-foreground/20 uppercase block mb-1">Primary Purpose</span><p className="text-xs text-foreground/50 leading-relaxed">{RESEARCH_DATA.productContext.primaryPurpose}</p></div>
+          <div className="flex items-center gap-2"><span className="text-[10px] font-mono text-foreground/20 uppercase">Framework:</span><span className="text-[13px] text-primary/60">{RESEARCH_DATA.productContext.framework}</span></div>
         </div>
       </div>
 
       {/* ===== SECTION: PRODUCT INPUT ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <Package size={16} className="text-white/30" />
-          <h3 className="text-sm font-mono font-semibold text-white/50 uppercase tracking-wider">Product Input — Extracted Data</h3>
+          <Package size={16} className="text-foreground/30" />
+          <h3 className="text-sm font-medium text-foreground/50 font-mono uppercase tracking-wider">Product Input — Extracted Data</h3>
         </div>
-        <div className="rounded-xl border border-white/[0.06] p-5" style={{ background: "#13161B" }}>
+        <div className="rounded-xl border border-foreground/[0.06] p-5" style={{ background: "var(--card)" }}>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
             {[
               { label: "Product", value: RESEARCH_DATA.productInput.productName },
@@ -640,17 +640,17 @@ export default function DFYWorkflowPage() {
               { label: "Rating", value: `${RESEARCH_DATA.productInput.rating.stars} ★ (${RESEARCH_DATA.productInput.rating.reviews} reviews)` },
               { label: "Source", value: RESEARCH_DATA.productInput.sourceUrl },
             ].map((item, i) => (
-              <div key={i} className="rounded-lg border border-white/[0.04] p-3" style={{ background: "#0F1115" }}>
-                <div className="text-[9px] font-mono text-white/20 uppercase mb-1">{item.label}</div>
-                <div className="text-xs text-white/50 break-all">{item.value}</div>
+              <div key={i} className="rounded-lg border border-foreground/[0.04] p-3" style={{ background: "var(--background)" }}>
+                <div className="text-[10px] font-mono text-foreground/20 uppercase mb-1">{item.label}</div>
+                <div className="text-xs text-foreground/50 break-all">{item.value}</div>
               </div>
             ))}
           </div>
-          <div className="rounded-lg border border-white/[0.04] p-3" style={{ background: "#0F1115" }}>
-            <div className="text-[9px] font-mono text-white/20 uppercase mb-2">Ingredient List</div>
+          <div className="rounded-lg border border-foreground/[0.04] p-3" style={{ background: "var(--background)" }}>
+            <div className="text-[10px] font-mono text-foreground/20 uppercase mb-2">Ingredient List</div>
             <div className="space-y-1">
               {RESEARCH_DATA.productInput.ingredients.map((ing, i) => (
-                <div key={i} className="flex items-start gap-2 text-xs"><span className="text-white/15 font-mono shrink-0">{i + 1}.</span><span className="text-white/50">{ing.name}</span><span className="text-white/20 italic">— {ing.mechanism}</span></div>
+                <div key={i} className="flex items-start gap-2 text-xs"><span className="text-foreground/15 shrink-0">{i + 1}.</span><span className="text-foreground/50">{ing.name}</span><span className="text-foreground/20 italic">— {ing.mechanism}</span></div>
               ))}
             </div>
           </div>
@@ -660,17 +660,17 @@ export default function DFYWorkflowPage() {
       {/* ===== SECTION: INGREDIENT ANALYSIS ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <Beaker size={16} className="text-white/30" />
-          <h3 className="text-sm font-mono font-semibold text-white/50 uppercase tracking-wider">Deep Ingredient Analysis</h3>
+          <Beaker size={16} className="text-foreground/30" />
+          <h3 className="text-sm font-medium text-foreground/50 font-mono uppercase tracking-wider">Deep Ingredient Analysis</h3>
         </div>
         <div className="space-y-3">
           {RESEARCH_DATA.ingredientAnalysis.map((ing, i) => (
-            <div key={i} className="rounded-xl border border-white/[0.06] p-5" style={{ background: "#13161B" }}>
+            <div key={i} className="rounded-xl border border-foreground/[0.06] p-5" style={{ background: "var(--card)" }}>
               <div className="flex items-center justify-between mb-2">
-                <div><h4 className="text-sm font-medium text-white/70">{ing.name}</h4><div className="text-[10px] font-mono text-cyan-400/50">Active: {ing.active}</div></div>
-                <button onClick={() => openChat(`ingredient: ${ing.name}`)} className="text-white/10 hover:text-white/30"><Edit3 size={12} /></button>
+                <div><h4 className="text-sm font-medium text-foreground/70">{ing.name}</h4><div className="text-xs text-primary/50">Active: {ing.active}</div></div>
+                <button onClick={() => openChat(`ingredient: ${ing.name}`)} className="text-foreground/10 hover:text-foreground/30"><Edit3 size={12} /></button>
               </div>
-              <p className="text-xs text-white/45 leading-relaxed">{ing.analysis}</p>
+              <p className="text-xs text-foreground/45 leading-relaxed">{ing.analysis}</p>
             </div>
           ))}
         </div>
@@ -679,17 +679,17 @@ export default function DFYWorkflowPage() {
       {/* ===== SECTION: COMPETITIVE MAPPING ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <Shield size={16} className="text-white/30" />
-          <h3 className="text-sm font-mono font-semibold text-white/50 uppercase tracking-wider">Competitive Mapping</h3>
+          <Shield size={16} className="text-foreground/30" />
+          <h3 className="text-sm font-medium text-foreground/50 font-mono uppercase tracking-wider">Competitive Mapping</h3>
         </div>
         <div className="space-y-3">
           {RESEARCH_DATA.competitiveMapping.map((comp, i) => (
-            <div key={i} className="rounded-xl border border-white/[0.06] p-5" style={{ background: "#13161B" }}>
-              <h4 className="text-sm font-medium text-white/70 mb-1">{comp.category}</h4>
-              <div className="text-[10px] font-mono text-white/20 mb-3">Examples: {comp.examples}</div>
+            <div key={i} className="rounded-xl border border-foreground/[0.06] p-5" style={{ background: "var(--card)" }}>
+              <h4 className="text-sm font-medium text-foreground/70 mb-1">{comp.category}</h4>
+              <div className="text-xs text-foreground/20 mb-3">Examples: {comp.examples}</div>
               <div className="space-y-2">
-                <div><span className="text-[9px] font-mono text-red-400/60 uppercase block mb-1">Why They Fail</span><p className="text-xs text-white/40 leading-relaxed">{comp.failures}</p></div>
-                <div><span className="text-[9px] font-mono text-green-400/60 uppercase block mb-1">Our Opportunity</span><p className="text-xs text-white/40 leading-relaxed">{comp.opportunity}</p></div>
+                <div><span className="text-[10px] font-mono text-destructive/60 uppercase block mb-1">Why They Fail</span><p className="text-xs text-foreground/40 leading-relaxed">{comp.failures}</p></div>
+                <div><span className="text-[10px] font-mono text-ok/60 uppercase block mb-1">Our Opportunity</span><p className="text-xs text-foreground/40 leading-relaxed">{comp.opportunity}</p></div>
               </div>
             </div>
           ))}
@@ -699,14 +699,14 @@ export default function DFYWorkflowPage() {
       {/* ===== SECTION: ROOT CAUSES ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <Brain size={16} className="text-white/30" />
-          <h3 className="text-sm font-mono font-semibold text-white/50 uppercase tracking-wider">Root Cause Mapping</h3>
+          <Brain size={16} className="text-foreground/30" />
+          <h3 className="text-sm font-medium text-foreground/50 font-mono uppercase tracking-wider">Root Cause Mapping</h3>
         </div>
         <div className="space-y-3">
           {RESEARCH_DATA.rootCauses.map((rc, i) => (
-            <div key={i} className="rounded-xl border border-white/[0.06] p-4 flex gap-4" style={{ background: "#13161B" }}>
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0" style={{ background: "#00D4FF10", color: "#00D4FF" }}>{i + 1}</div>
-              <div><h4 className="text-sm font-medium text-white/70 mb-1">{rc.name}</h4><p className="text-xs text-white/45 leading-relaxed">{rc.description}</p></div>
+            <div key={i} className="rounded-xl border border-foreground/[0.06] p-4 flex gap-4" style={{ background: "var(--card)" }}>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-semibold shrink-0" style={{ background: "color-mix(in srgb, var(--primary) 6%, transparent)", color: "var(--primary)" }}>{i + 1}</div>
+              <div><h4 className="text-sm font-medium text-foreground/70 mb-1">{rc.name}</h4><p className="text-xs text-foreground/45 leading-relaxed">{rc.description}</p></div>
             </div>
           ))}
         </div>
@@ -715,17 +715,17 @@ export default function DFYWorkflowPage() {
       {/* ===== SECTION: CUSTOMER LANGUAGE ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <Users size={16} className="text-white/30" />
-          <h3 className="text-sm font-mono font-semibold text-white/50 uppercase tracking-wider">Real-World Customer Language</h3>
+          <Users size={16} className="text-foreground/30" />
+          <h3 className="text-sm font-medium text-foreground/50 font-mono uppercase tracking-wider">Real-World Customer Language</h3>
         </div>
         <div className="space-y-3">
           {RESEARCH_DATA.customerLanguage.map((cat, i) => (
-            <div key={i} className="rounded-xl border border-white/[0.06] p-5" style={{ background: "#13161B" }}>
-              <h4 className="text-xs font-mono text-cyan-400/60 uppercase tracking-wider mb-3">{cat.category}</h4>
+            <div key={i} className="rounded-xl border border-foreground/[0.06] p-5" style={{ background: "var(--card)" }}>
+              <h4 className="text-xs text-primary/60 font-mono uppercase tracking-wider mb-3">{cat.category}</h4>
               <div className="space-y-2">
                 {cat.quotes.map((q, j) => (
-                  <div key={j} className="rounded-lg border border-white/[0.04] p-3 text-xs text-white/40 italic leading-relaxed flex gap-2" style={{ background: "#0F1115" }}>
-                    <Quote size={10} className="text-white/10 shrink-0 mt-0.5" />"{q}"
+                  <div key={j} className="rounded-lg border border-foreground/[0.04] p-3 text-xs text-foreground/40 italic leading-relaxed flex gap-2" style={{ background: "var(--background)" }}>
+                    <Quote size={10} className="text-foreground/10 shrink-0 mt-0.5" />"{q}"
                   </div>
                 ))}
               </div>
@@ -737,25 +737,25 @@ export default function DFYWorkflowPage() {
       {/* ===== SECTION: REVIEW ANALYSIS ===== */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-4">
-          <Heart size={16} className="text-white/30" />
-          <h3 className="text-sm font-mono font-semibold text-white/50 uppercase tracking-wider">Review Analysis — {RESEARCH_DATA.reviewAnalysis.totalReviews} Reviews</h3>
+          <Heart size={16} className="text-foreground/30" />
+          <h3 className="text-sm font-medium text-foreground/50 font-mono uppercase tracking-wider">Review Analysis — {RESEARCH_DATA.reviewAnalysis.totalReviews} Reviews</h3>
         </div>
-        <div className="rounded-xl border border-white/[0.06] p-5" style={{ background: "#13161B" }}>
+        <div className="rounded-xl border border-foreground/[0.06] p-5" style={{ background: "var(--card)" }}>
           <div className="space-y-3 mb-4">
             {RESEARCH_DATA.reviewAnalysis.themes.map((theme, i) => (
-              <div key={i} className="rounded-lg border border-white/[0.04] p-3" style={{ background: "#0F1115" }}>
+              <div key={i} className="rounded-lg border border-foreground/[0.04] p-3" style={{ background: "var(--background)" }}>
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-medium text-white/60">{theme.name}</span>
-                  <span className="text-xs font-mono text-cyan-400">{theme.pct}%</span>
+                  <span className="text-xs font-medium text-foreground/60">{theme.name}</span>
+                  <span className="text-[13px] text-primary">{theme.pct}%</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-white/[0.04] mb-2"><div className="h-full rounded-full bg-cyan-400/40" style={{ width: `${theme.pct}%` }} /></div>
-                <p className="text-[11px] text-white/35 leading-relaxed">{theme.desc}</p>
+                <div className="h-1.5 rounded-full bg-foreground/[0.04] mb-2"><div className="h-full rounded-full bg-primary/40" style={{ width: `${theme.pct}%` }} /></div>
+                <p className="text-[11px] text-foreground/35 leading-relaxed">{theme.desc}</p>
               </div>
             ))}
           </div>
-          <div className="rounded-lg border border-amber-500/20 p-3" style={{ background: "#F59E0B08" }}>
-            <div className="text-[9px] font-mono text-amber-400/60 uppercase mb-1">Key Observation</div>
-            <p className="text-xs text-white/50 leading-relaxed">{RESEARCH_DATA.reviewAnalysis.keyObservation}</p>
+          <div className="rounded-lg border border-warning/20 p-3" style={{ background: "color-mix(in srgb, var(--warning) 3%, transparent)" }}>
+            <div className="text-[10px] font-mono text-warning/60 uppercase mb-1">Key Observation</div>
+            <p className="text-xs text-foreground/50 leading-relaxed">{RESEARCH_DATA.reviewAnalysis.keyObservation}</p>
           </div>
         </div>
       </div>
@@ -784,8 +784,8 @@ export default function DFYWorkflowPage() {
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="py-6 pb-24">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-lg font-semibold text-white" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Message Testing</h2>
-          <p className="text-xs text-white/30 mt-1">
+          <h2 className="text-lg font-medium text-foreground">Message Testing</h2>
+          <p className="text-xs text-foreground/30 mt-1">
             {mtStep === "templates" ? "Choose a template for your message testing ads" : mtStep === "review" ? `Review ${mtAds.length} generated ads across ${selectedAngles.length} angles` : "Message testing ads approved"}
           </p>
         </div>
@@ -793,21 +793,21 @@ export default function DFYWorkflowPage() {
 
       {mtStep === "templates" && (
         <div className="space-y-4">
-          <div className="text-xs text-white/30 mb-2">Select one template style. The first message from each angle will be used to generate 3 preview variations.</div>
+          <div className="text-xs text-foreground/30 mb-2">Select one template style. The first message from each angle will be used to generate 3 preview variations.</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {MOCK_MESSAGE_TEMPLATES.map((tmpl) => (
-              <button key={tmpl.id} onClick={() => setSelectedTemplate(tmpl.id)} className={`rounded-xl border p-4 text-left transition-all ${selectedTemplate === tmpl.id ? "border-cyan-500/40 bg-cyan-500/5" : "border-white/[0.06] bg-[#13161B] hover:bg-[#161920]"}`}>
-                <div className="aspect-[4/5] rounded-lg bg-white/[0.03] mb-3 overflow-hidden flex items-center justify-center">
+              <button key={tmpl.id} onClick={() => setSelectedTemplate(tmpl.id)} className={`rounded-xl border p-4 text-left transition-all ${selectedTemplate === tmpl.id ? "border-primary/40 bg-primary/5" : "border-foreground/[0.06] bg-card hover:bg-[#161920]"}`}>
+                <div className="aspect-[4/5] rounded-lg bg-foreground/[0.03] mb-3 overflow-hidden flex items-center justify-center">
                   <img src={tmpl.previewImage} alt={tmpl.name} className="w-full h-full object-cover opacity-60" />
                 </div>
-                <div className={`text-sm font-medium mb-1 ${selectedTemplate === tmpl.id ? "text-cyan-400" : "text-white/70"}`}>{tmpl.name}</div>
-                <p className="text-[11px] text-white/30 leading-relaxed">{tmpl.description}</p>
-                {selectedTemplate === tmpl.id && <div className="mt-2 flex items-center gap-1 text-[10px] font-mono text-cyan-400"><Check size={10} /> Selected</div>}
+                <div className={`text-sm font-medium mb-1 ${selectedTemplate === tmpl.id ? "text-primary" : "text-foreground/70"}`}>{tmpl.name}</div>
+                <p className="text-[11px] text-foreground/30 leading-relaxed">{tmpl.description}</p>
+                {selectedTemplate === tmpl.id && <div className="mt-2 flex items-center gap-1 text-xs text-primary"><Check size={10} /> Selected</div>}
               </button>
             ))}
           </div>
           {selectedTemplate && (
-            <button onClick={() => { setMtAdsGenerated(true); setMtStep("review"); }} className="w-full py-3 rounded-lg font-mono text-sm font-semibold flex items-center justify-center gap-2 transition-all" style={{ background: "linear-gradient(135deg, #00D4FF, #0099CC)", color: "#0D0F12" }}>
+            <button onClick={() => { setMtAdsGenerated(true); setMtStep("review"); }} className="w-full py-3 rounded-full text-sm font-medium flex items-center justify-center gap-2 transition-all" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary))", color: "var(--background)" }}>
               <Sparkles size={14} /> Generate All Message Testing Ads ({selectedAngles.length * 10} ads)
             </button>
           )}
@@ -816,12 +816,12 @@ export default function DFYWorkflowPage() {
 
       {mtStep === "review" && (
         <div className="space-y-6">
-          <div className="sticky top-12 z-20 rounded-xl border border-white/[0.06] p-3 flex items-center justify-between" style={{ background: "#13161Bee", backdropFilter: "blur(8px)" }}>
-            <div className="text-xs text-white/40 font-mono">{Object.values(mtApprovals).filter(Boolean).length}/{mtAds.length} ads approved</div>
+          <div className="sticky top-12 z-20 rounded-xl border border-foreground/[0.06] p-3 flex items-center justify-between" style={{ background: "color-mix(in srgb, var(--card) 93%, transparent)", backdropFilter: "blur(8px)" }}>
+            <div className="text-[13px] text-foreground/40">{Object.values(mtApprovals).filter(Boolean).length}/{mtAds.length} ads approved</div>
             <div className="flex gap-2">
-              <button onClick={() => { const n: Record<string, boolean> = {}; mtAds.forEach(a => { n[a.id] = true; }); setMtApprovals(n); }} className="px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold border border-cyan-500/20 text-cyan-400 hover:bg-cyan-500/10 transition-all flex items-center gap-1"><ThumbsUp size={10} /> Approve All</button>
+              <button onClick={() => { const n: Record<string, boolean> = {}; mtAds.forEach(a => { n[a.id] = true; }); setMtApprovals(n); }} className="px-3 py-1.5 rounded-full text-xs font-medium border border-primary/20 text-primary hover:bg-primary/10 transition-all flex items-center gap-1"><ThumbsUp size={10} /> Approve All</button>
               {Object.values(mtApprovals).filter(Boolean).length >= mtAds.length * 0.5 && (
-                <button onClick={() => { setMtStep("done"); setMessageTestingDone(true); }} className="px-4 py-1.5 rounded-lg text-[10px] font-mono font-semibold flex items-center gap-1 transition-all text-[#0D0F12]" style={{ background: "linear-gradient(135deg, #00D4FF, #0099CC)" }}><Check size={10} /> Continue to Produce Creatives</button>
+                <button onClick={() => { setMtStep("done"); setMessageTestingDone(true); }} className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 transition-all text-background" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary))" }}><Check size={10} /> Continue to Produce Creatives</button>
               )}
             </div>
           </div>
@@ -830,10 +830,10 @@ export default function DFYWorkflowPage() {
             const approvedCount = angleAds.filter(a => mtApprovals[a.id]).length;
             const allApproved = approvedCount === angleAds.length;
             return (
-              <div key={angle.id} className="rounded-xl border border-white/[0.06]" style={{ background: "#13161B" }}>
-                <div className="flex items-center justify-between p-4 border-b border-white/[0.04]">
-                  <div><div className="text-sm font-medium text-white/70">{angle.name}</div><div className="text-[10px] text-white/25">{approvedCount}/{angleAds.length} approved</div></div>
-                  <button onClick={() => { const n = { ...mtApprovals }; angleAds.forEach(a => { n[a.id] = true; }); setMtApprovals(n); }} className={`px-3 py-1 rounded-lg text-[10px] font-mono font-semibold flex items-center gap-1 transition-all ${allApproved ? "bg-green-500/10 text-green-400 border border-green-500/20" : "text-[#0D0F12]"}`} style={!allApproved ? { background: "linear-gradient(135deg, #00D4FF, #0099CC)" } : undefined}>
+              <div key={angle.id} className="rounded-xl border border-foreground/[0.06]" style={{ background: "var(--card)" }}>
+                <div className="flex items-center justify-between p-4 border-b border-foreground/[0.04]">
+                  <div><div className="text-sm font-medium text-foreground/70">{angle.name}</div><div className="text-[10px] text-foreground/25">{approvedCount}/{angleAds.length} approved</div></div>
+                  <button onClick={() => { const n = { ...mtApprovals }; angleAds.forEach(a => { n[a.id] = true; }); setMtApprovals(n); }} className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 transition-all ${allApproved ? "bg-ok/10 text-ok border border-ok/20" : "text-background"}`} style={!allApproved ? { background: "linear-gradient(135deg, var(--primary), var(--primary))" } : undefined}>
                     {allApproved ? <><Check size={10} /> All Approved</> : <><ThumbsUp size={10} /> Approve All</>}
                   </button>
                 </div>
@@ -841,14 +841,14 @@ export default function DFYWorkflowPage() {
                   {angleAds.map((ad) => {
                     const isApproved = mtApprovals[ad.id];
                     return (
-                      <div key={ad.id} className={`rounded-lg border p-2 transition-all ${isApproved ? "border-green-500/20" : "border-white/[0.04]"}`} style={{ background: "#0F1115" }}>
-                        <div className="aspect-[4/5] rounded bg-white/[0.03] mb-2 overflow-hidden relative">
+                      <div key={ad.id} className={`rounded-lg border p-2 transition-all ${isApproved ? "border-ok/20" : "border-foreground/[0.04]"}`} style={{ background: "var(--background)" }}>
+                        <div className="aspect-[4/5] rounded bg-foreground/[0.03] mb-2 overflow-hidden relative">
                           <img src={ad.image} alt="" className="w-full h-full object-cover opacity-50" />
-                          <div className="absolute inset-0 flex items-center justify-center p-2"><p className="text-[8px] text-white/70 text-center leading-tight font-medium">{ad.message.slice(0, 60)}...</p></div>
+                          <div className="absolute inset-0 flex items-center justify-center p-2"><p className="text-[8px] text-foreground/70 text-center leading-tight font-medium">{ad.message.slice(0, 60)}...</p></div>
                         </div>
                         <div className="flex gap-1">
-                          <button onClick={() => openChat(`ad: ${ad.message.slice(0, 30)}`)} className="flex-1 py-1 rounded text-[8px] font-mono border border-white/[0.06] text-white/25 hover:text-white/50 flex items-center justify-center gap-0.5"><Edit3 size={8} /></button>
-                          <button onClick={() => setMtApprovals(prev => ({ ...prev, [ad.id]: !prev[ad.id] }))} className={`flex-1 py-1 rounded text-[8px] font-mono font-semibold flex items-center justify-center gap-0.5 ${isApproved ? "bg-green-500/10 text-green-400 border border-green-500/20" : "text-[#0D0F12]"}`} style={!isApproved ? { background: "#00D4FF" } : undefined}>
+                          <button onClick={() => openChat(`ad: ${ad.message.slice(0, 30)}`)} className="flex-1 py-1 rounded-full text-[8px] border border-foreground/[0.06] text-foreground/25 hover:text-foreground/50 flex items-center justify-center gap-0.5"><Edit3 size={8} /></button>
+                          <button onClick={() => setMtApprovals(prev => ({ ...prev, [ad.id]: !prev[ad.id] }))} className={`flex-1 py-1 rounded-full text-[8px] font-medium flex items-center justify-center gap-0.5 ${isApproved ? "bg-ok/10 text-ok border border-ok/20" : "text-background"}`} style={!isApproved ? { background: "var(--primary)" } : undefined}>
                             {isApproved ? <Check size={8} /> : <ThumbsUp size={8} />}
                           </button>
                         </div>
@@ -863,10 +863,10 @@ export default function DFYWorkflowPage() {
       )}
 
       {mtStep === "done" && (
-        <div className="rounded-xl border border-green-500/20 p-6 text-center" style={{ background: "#13161B" }}>
-          <div className="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-3"><Check size={24} className="text-green-400" /></div>
-          <div className="text-lg font-semibold text-green-400 mb-1" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Message Testing Ads Approved</div>
-          <p className="text-xs text-white/30">{Object.values(mtApprovals).filter(Boolean).length} ads approved across {selectedAngles.length} angles.</p>
+        <div className="rounded-xl border border-ok/20 p-6 text-center" style={{ background: "var(--card)" }}>
+          <div className="w-12 h-12 rounded-full bg-ok/10 flex items-center justify-center mx-auto mb-3"><Check size={24} className="text-ok" /></div>
+          <div className="text-lg font-display font-medium tracking-tight text-ok mb-1">Message Testing Ads Approved</div>
+          <p className="text-xs text-foreground/30">{Object.values(mtApprovals).filter(Boolean).length} ads approved across {selectedAngles.length} angles.</p>
         </div>
       )}
     </motion.div>
@@ -877,51 +877,51 @@ export default function DFYWorkflowPage() {
   // ============================================================
 
   const CREATIVE_TYPES = [
-    { id: "founder", label: "Founder Ads", count: 5, description: "Personal story-driven ads", icon: Megaphone, color: "#00D4FF", items: MOCK_FOUNDER_ADS },
-    { id: "mini-vsl", label: "Mini VSLs", count: 3, description: "Short video sales letters", icon: Video, color: "#A855F7", items: MOCK_MINI_VSLS },
-    { id: "short-video", label: "Short Video Ads", count: 5, description: "15-30s scroll-stopping clips", icon: Play, color: "#F59E0B", items: MOCK_SHORT_VIDEO_ADS },
-    { id: "static-ads", label: "Static Ads", count: 8, description: "By awareness stage", icon: ImagePlus, color: "#10B981", items: MOCK_STATIC_ADS },
-    { id: "ugc-scripts", label: "UGC Scripts", count: 5, description: "Authentic creator scripts", icon: Type, color: "#F43F5E", items: MOCK_UGC_SCRIPTS },
+    { id: "founder", label: "Founder Ads", count: 5, description: "Personal story-driven ads", icon: Megaphone, color: "var(--primary)", items: MOCK_FOUNDER_ADS },
+    { id: "mini-vsl", label: "Mini VSLs", count: 3, description: "Short video sales letters", icon: Video, color: "var(--muted-foreground)", items: MOCK_MINI_VSLS },
+    { id: "short-video", label: "Short Video Ads", count: 5, description: "15-30s scroll-stopping clips", icon: Play, color: "var(--warning)", items: MOCK_SHORT_VIDEO_ADS },
+    { id: "static-ads", label: "Static Ads", count: 8, description: "By awareness stage", icon: ImagePlus, color: "var(--ok)", items: MOCK_STATIC_ADS },
+    { id: "ugc-scripts", label: "UGC Scripts", count: 5, description: "Authentic creator scripts", icon: Type, color: "var(--destructive)", items: MOCK_UGC_SCRIPTS },
   ];
 
   const renderCreativeDetail = (type: typeof CREATIVE_TYPES[0]) => (
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-      <button onClick={() => setActiveCreativeDetail(null)} className="flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 mb-4 transition-all"><ArrowLeft size={12} /> Back to all creatives</button>
+      <button onClick={() => setActiveCreativeDetail(null)} className="flex items-center gap-1.5 text-xs text-foreground/30 hover:text-foreground/60 mb-4 transition-all"><ArrowLeft size={12} /> Back to all creatives</button>
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: `${type.color}15` }}><type.icon size={18} style={{ color: type.color }} /></div>
-        <div><h3 className="text-sm font-semibold text-white/80">{type.label}</h3><div className="text-[10px] text-white/25">{type.items.length} items</div></div>
-        <button onClick={() => { const n = { ...creativeItemApprovals }; type.items.forEach(item => { n[item.id] = true; }); setCreativeItemApprovals(n); }} className="ml-auto px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold flex items-center gap-1.5 transition-all" style={{ background: type.color, color: "#0D0F12" }}><ThumbsUp size={10} /> Approve All</button>
+        <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in srgb, ${type.color} 8%, transparent)` }}><type.icon size={18} style={{ color: type.color }} /></div>
+        <div><h3 className="text-sm font-medium text-foreground/80">{type.label}</h3><div className="text-[10px] text-foreground/25">{type.items.length} items</div></div>
+        <button onClick={() => { const n = { ...creativeItemApprovals }; type.items.forEach(item => { n[item.id] = true; }); setCreativeItemApprovals(n); }} className="ml-auto px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all" style={{ background: type.color, color: "var(--background)" }}><ThumbsUp size={10} /> Approve All</button>
       </div>
       <div className="space-y-3">
         {type.items.map((item: any) => {
           const isApproved = creativeItemApprovals[item.id];
           return (
-            <div key={item.id} className={`rounded-xl border p-4 transition-all ${isApproved ? "border-green-500/15" : "border-white/[0.06]"}`} style={{ background: "#13161B" }}>
+            <div key={item.id} className={`rounded-xl border p-4 transition-all ${isApproved ? "border-ok/15" : "border-foreground/[0.06]"}`} style={{ background: "var(--card)" }}>
               <div className="flex gap-4">
                 {item.image && (type.id === "founder" || type.id === "short-video" || type.id === "static-ads") && (
-                  <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-white/[0.03]"><img src={item.image} alt="" className="w-full h-full object-cover" /></div>
+                  <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-foreground/[0.03]"><img src={item.image} alt="" className="w-full h-full object-cover" /></div>
                 )}
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <div className="text-sm font-medium text-white/70">{item.title}</div>
-                      {item.hook && <div className="text-[11px] text-cyan-400/60 italic mt-0.5">Hook: "{item.hook}"</div>}
-                      {item.message && !item.hook && <div className="text-[11px] text-cyan-400/60 italic mt-0.5">"{item.message}"</div>}
-                      {item.format && <div className="text-[10px] font-mono text-white/15 mt-0.5">{item.format}</div>}
-                      {item.duration && <div className="text-[10px] font-mono text-white/15 mt-0.5">Duration: {item.duration}</div>}
-                      {item.awarenessStage && <div className="text-[10px] font-mono text-white/15 mt-0.5">Stage: {item.awarenessStage}</div>}
+                      <div className="text-sm font-medium text-foreground/70">{item.title}</div>
+                      {item.hook && <div className="text-[11px] text-primary/60 italic mt-0.5">Hook: "{item.hook}"</div>}
+                      {item.message && !item.hook && <div className="text-[11px] text-primary/60 italic mt-0.5">"{item.message}"</div>}
+                      {item.format && <div className="text-xs text-foreground/15 mt-0.5">{item.format}</div>}
+                      {item.duration && <div className="text-xs text-foreground/15 mt-0.5">Duration: {item.duration}</div>}
+                      {item.awarenessStage && <div className="text-xs text-foreground/15 mt-0.5">Stage: {item.awarenessStage}</div>}
                     </div>
-                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${isApproved ? "bg-green-500/10 text-green-400 border border-green-500/20" : "bg-white/[0.03] text-white/20 border border-white/[0.04]"}`}>{isApproved ? "APPROVED" : "PENDING"}</span>
+                    <span className={`text-[11px] px-1.5 py-0.5 rounded ${isApproved ? "bg-ok/10 text-ok border border-ok/20" : "bg-foreground/[0.03] text-foreground/20 border border-foreground/[0.04]"}`}>{isApproved ? "APPROVED" : "PENDING"}</span>
                   </div>
                   {(item.script || item.description) && (
-                    <div className="rounded-lg border border-white/[0.04] p-3 mt-2" style={{ background: "#0D0F12" }}>
-                      <pre className="text-[11px] text-white/40 leading-relaxed whitespace-pre-wrap font-sans">{item.script || item.description}</pre>
+                    <div className="rounded-lg border border-foreground/[0.04] p-3 mt-2" style={{ background: "var(--background)" }}>
+                      <pre className="text-[11px] text-foreground/40 leading-relaxed whitespace-pre-wrap font-sans">{item.script || item.description}</pre>
                     </div>
                   )}
                   <div className="flex gap-2 mt-3">
-                    <button onClick={() => openChat(`${type.label}: ${item.title}`)} className="px-2.5 py-1 rounded-lg text-[10px] font-mono border border-white/[0.06] text-white/25 hover:text-white/50 flex items-center gap-1 transition-all"><MessageSquare size={10} /> Feedback</button>
-                    <button className="px-2.5 py-1 rounded-lg text-[10px] font-mono border border-white/[0.06] text-white/25 hover:text-white/50 flex items-center gap-1 transition-all"><RotateCcw size={10} /> Regenerate</button>
-                    <button onClick={() => setCreativeItemApprovals(prev => ({ ...prev, [item.id]: !prev[item.id] }))} className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold flex items-center gap-1 transition-all ${isApproved ? "bg-green-500/10 text-green-400 border border-green-500/20" : "text-[#0D0F12]"}`} style={!isApproved ? { background: type.color } : undefined}>
+                    <button onClick={() => openChat(`${type.label}: ${item.title}`)} className="px-2.5 py-1 rounded-full text-xs border border-foreground/[0.06] text-foreground/25 hover:text-foreground/50 flex items-center gap-1 transition-all"><MessageSquare size={10} /> Feedback</button>
+                    <button className="px-2.5 py-1 rounded-full text-xs border border-foreground/[0.06] text-foreground/25 hover:text-foreground/50 flex items-center gap-1 transition-all"><RotateCcw size={10} /> Regenerate</button>
+                    <button onClick={() => setCreativeItemApprovals(prev => ({ ...prev, [item.id]: !prev[item.id] }))} className={`px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1 transition-all ${isApproved ? "bg-ok/10 text-ok border border-ok/20" : "text-background"}`} style={!isApproved ? { background: type.color } : undefined}>
                       {isApproved ? <><Check size={10} /> Approved</> : <><ThumbsUp size={10} /> Approve</>}
                     </button>
                   </div>
@@ -931,10 +931,10 @@ export default function DFYWorkflowPage() {
           );
         })}
       </div>
-      <div className="mt-4 rounded-lg border border-white/[0.06] p-3 flex items-center justify-between" style={{ background: "#0F1115" }}>
-        <span className="text-xs text-white/30">{type.items.filter((item: any) => creativeItemApprovals[item.id]).length} / {type.items.length} approved</span>
+      <div className="mt-4 rounded-lg border border-foreground/[0.06] p-3 flex items-center justify-between" style={{ background: "var(--background)" }}>
+        <span className="text-xs text-foreground/30">{type.items.filter((item: any) => creativeItemApprovals[item.id]).length} / {type.items.length} approved</span>
         {type.items.every((item: any) => creativeItemApprovals[item.id]) && (
-          <button onClick={() => { setCreativeApprovals(prev => ({ ...prev, [type.id]: true })); setActiveCreativeDetail(null); }} className="px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold flex items-center gap-1.5 transition-all bg-green-500/10 text-green-400 border border-green-500/20"><Check size={10} /> Mark Complete</button>
+          <button onClick={() => { setCreativeApprovals(prev => ({ ...prev, [type.id]: true })); setActiveCreativeDetail(null); }} className="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all bg-ok/10 text-ok border border-ok/20"><Check size={10} /> Mark Complete</button>
         )}
       </div>
     </motion.div>
@@ -944,11 +944,11 @@ export default function DFYWorkflowPage() {
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="py-6 pb-24">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-lg font-semibold text-white" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Produce Creatives</h2>
-          <p className="text-xs text-white/30 mt-1">Review and approve each creative type in detail.</p>
+          <h2 className="text-lg font-medium text-foreground">Produce Creatives</h2>
+          <p className="text-xs text-foreground/30 mt-1">Review and approve each creative type in detail.</p>
         </div>
         {!creativesGenerated && (
-          <button onClick={() => setCreativesGenerated(true)} className="px-4 py-1.5 rounded-lg text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-all" style={{ background: "linear-gradient(135deg, #00D4FF, #0099CC)", color: "#0D0F12" }}><Sparkles size={12} /> Generate All Creatives</button>
+          <button onClick={() => setCreativesGenerated(true)} className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary))", color: "var(--background)" }}><Sparkles size={12} /> Generate All Creatives</button>
         )}
       </div>
       <AnimatePresence mode="wait">
@@ -958,33 +958,33 @@ export default function DFYWorkflowPage() {
               {CREATIVE_TYPES.map((type) => {
                 const isApproved = creativeApprovals[type.id];
                 return (
-                  <div key={type.id} className={`rounded-xl border p-5 transition-all ${isApproved ? "border-green-500/20" : "border-white/[0.06]"}`} style={{ background: "#13161B" }}>
+                  <div key={type.id} className={`rounded-xl border p-5 transition-all ${isApproved ? "border-ok/20" : "border-foreground/[0.06]"}`} style={{ background: "var(--card)" }}>
                     <div className="flex items-center gap-3 mb-4">
-                      <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: `${type.color}15` }}><type.icon size={18} style={{ color: type.color }} /></div>
-                      <div className="flex-1"><div className="text-sm font-medium text-white/70">{type.label}</div><div className="text-[10px] text-white/30">{type.description}</div></div>
+                      <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in srgb, ${type.color} 8%, transparent)` }}><type.icon size={18} style={{ color: type.color }} /></div>
+                      <div className="flex-1"><div className="text-sm font-medium text-foreground/70">{type.label}</div><div className="text-[10px] text-foreground/30">{type.description}</div></div>
                     </div>
-                    <div className="flex items-center justify-between mb-3"><span className="text-2xl font-bold font-mono" style={{ color: type.color }}>{type.count}</span><span className="text-[10px] font-mono text-white/20">creatives</span></div>
+                    <div className="flex items-center justify-between mb-3"><span className="text-2xl font-display font-medium tracking-tight" style={{ color: type.color }}>{type.count}</span><span className="text-xs text-foreground/20">creatives</span></div>
                     {creativesGenerated ? (
                       <div className="space-y-2">
-                        <div className="h-1.5 rounded-full bg-white/[0.04] overflow-hidden"><div className="h-full rounded-full transition-all duration-1000" style={{ width: isApproved ? "100%" : "0%", background: isApproved ? "#10B981" : type.color }} /></div>
+                        <div className="h-1.5 rounded-full bg-foreground/[0.04] overflow-hidden"><div className="h-full rounded-full transition-all duration-1000" style={{ width: isApproved ? "100%" : "0%", background: isApproved ? "var(--ok)" : type.color }} /></div>
                         <div className="flex gap-2">
-                          <button onClick={() => setActiveCreativeDetail(type.id)} className="flex-1 py-1.5 rounded-lg text-[10px] font-mono border border-white/[0.06] text-white/30 hover:text-white/60 hover:bg-white/[0.03] transition-all flex items-center justify-center gap-1"><Eye size={10} /> Review All</button>
-                          <button onClick={() => setCreativeApprovals(prev => ({ ...prev, [type.id]: !prev[type.id] }))} className={`flex-1 py-1.5 rounded-lg text-[10px] font-mono font-semibold flex items-center justify-center gap-1 transition-all ${isApproved ? "bg-green-500/10 text-green-400 border border-green-500/20" : "text-[#0D0F12]"}`} style={!isApproved ? { background: type.color } : undefined}>
+                          <button onClick={() => setActiveCreativeDetail(type.id)} className="flex-1 py-1.5 rounded-full text-xs border border-foreground/[0.06] text-foreground/30 hover:text-foreground/60 hover:bg-foreground/[0.03] transition-all flex items-center justify-center gap-1"><Eye size={10} /> Review All</button>
+                          <button onClick={() => setCreativeApprovals(prev => ({ ...prev, [type.id]: !prev[type.id] }))} className={`flex-1 py-1.5 rounded-full text-xs font-medium flex items-center justify-center gap-1 transition-all ${isApproved ? "bg-ok/10 text-ok border border-ok/20" : "text-background"}`} style={!isApproved ? { background: type.color } : undefined}>
                             {isApproved ? <><Check size={10} /> Approved</> : <><ThumbsUp size={10} /> Approve</>}
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <div className="h-1.5 rounded-full bg-white/[0.04]"><div className="h-full rounded-full bg-white/[0.08] w-0" /></div>
+                      <div className="h-1.5 rounded-full bg-foreground/[0.04]"><div className="h-full rounded-full bg-foreground/[0.08] w-0" /></div>
                     )}
                   </div>
                 );
               })}
             </div>
             {creativesGenerated && (
-              <div className="mt-6 rounded-xl border border-white/[0.06] p-4 flex items-center justify-between" style={{ background: "#13161B" }}>
-                <div className="flex items-center gap-3"><ListChecks size={16} className="text-white/30" /><span className="text-xs text-white/40">{Object.values(creativeApprovals).filter(Boolean).length} / {CREATIVE_TYPES.length} types approved</span></div>
-                <div className="text-xs font-mono text-white/20">Total: {CREATIVE_TYPES.reduce((s, t) => s + t.count, 0)} creatives</div>
+              <div className="mt-6 rounded-xl border border-foreground/[0.06] p-4 flex items-center justify-between" style={{ background: "var(--card)" }}>
+                <div className="flex items-center gap-3"><ListChecks size={16} className="text-foreground/30" /><span className="text-xs text-foreground/40">{Object.values(creativeApprovals).filter(Boolean).length} / {CREATIVE_TYPES.length} types approved</span></div>
+                <div className="text-[13px] text-foreground/20">Total: {CREATIVE_TYPES.reduce((s, t) => s + t.count, 0)} creatives</div>
               </div>
             )}
           </motion.div>
@@ -1001,32 +1001,32 @@ export default function DFYWorkflowPage() {
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="py-6 pb-24">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-lg font-semibold text-white" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Build Listicle</h2>
-          <p className="text-xs text-white/30 mt-1">11 reasons why — angle-specific listicle for {selectedAngles[0]?.name}.</p>
+          <h2 className="text-lg font-medium text-foreground">Build Listicle</h2>
+          <p className="text-xs text-foreground/30 mt-1">11 reasons why — angle-specific listicle for {selectedAngles[0]?.name}.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => openChat("listicle")} className="px-3 py-1.5 rounded-lg text-[11px] font-mono border border-white/[0.08] text-white/40 hover:text-white/70 hover:bg-white/[0.04] transition-all flex items-center gap-1.5"><MessageSquare size={12} /> Feedback</button>
-          <button onClick={() => setListiclePoints(prev => prev.map(p => ({ ...p, approved: true })))} className="px-4 py-1.5 rounded-lg text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-all" style={{ background: "linear-gradient(135deg, #00D4FF, #0099CC)", color: "#0D0F12" }}><ThumbsUp size={12} /> Approve All</button>
+          <button onClick={() => openChat("listicle")} className="px-3 py-1.5 rounded-full text-xs border border-foreground/[0.08] text-foreground/40 hover:text-foreground/70 hover:bg-foreground/[0.04] transition-all flex items-center gap-1.5"><MessageSquare size={12} /> Feedback</button>
+          <button onClick={() => setListiclePoints(prev => prev.map(p => ({ ...p, approved: true })))} className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary))", color: "var(--background)" }}><ThumbsUp size={12} /> Approve All</button>
         </div>
       </div>
       <div className="space-y-3">
         {listiclePoints.map((point, i) => (
-          <div key={point.id} className={`rounded-xl border p-4 flex gap-4 transition-all ${point.approved ? "border-green-500/15 bg-[#13161B]" : "border-white/[0.06] bg-[#13161B]"}`}>
-            <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-white/[0.03]"><img src={point.image} alt="" className="w-full h-full object-cover" /></div>
+          <div key={point.id} className={`rounded-xl border p-4 flex gap-4 transition-all ${point.approved ? "border-ok/15 bg-card" : "border-foreground/[0.06] bg-card"}`}>
+            <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-foreground/[0.03]"><img src={point.image} alt="" className="w-full h-full object-cover" /></div>
             <div className="flex-1">
               <div className="flex items-start justify-between mb-1">
-                <div className="flex items-center gap-2"><span className="text-[10px] font-mono text-cyan-400/40">#{i + 1}</span><h4 className="text-sm font-medium text-white/70">{point.headline}</h4></div>
+                <div className="flex items-center gap-2"><span className="text-xs text-primary/40">#{i + 1}</span><h4 className="text-sm font-medium text-foreground/70">{point.headline}</h4></div>
                 <div className="flex gap-1.5">
-                  <button onClick={() => openChat(`listicle #${i + 1}`)} className="text-white/15 hover:text-white/40"><Edit3 size={12} /></button>
-                  <button onClick={() => setListiclePoints(prev => prev.map(p => p.id === point.id ? { ...p, approved: !p.approved } : p))} className={`w-5 h-5 rounded border flex items-center justify-center ${point.approved ? "border-green-500 bg-green-500" : "border-white/15"}`}>{point.approved && <Check size={10} className="text-[#0D0F12]" />}</button>
+                  <button onClick={() => openChat(`listicle #${i + 1}`)} className="text-foreground/15 hover:text-foreground/40"><Edit3 size={12} /></button>
+                  <button onClick={() => setListiclePoints(prev => prev.map(p => p.id === point.id ? { ...p, approved: !p.approved } : p))} className={`w-5 h-5 rounded-full border flex items-center justify-center ${point.approved ? "border-ok bg-ok" : "border-foreground/15"}`}>{point.approved && <Check size={10} className="text-background" />}</button>
                 </div>
               </div>
-              <p className="text-[11px] text-white/40 leading-relaxed">{point.body}</p>
+              <p className="text-[11px] text-foreground/40 leading-relaxed">{point.body}</p>
             </div>
           </div>
         ))}
       </div>
-      <div className="mt-4 text-center text-xs text-white/20">{listiclePoints.filter(p => p.approved).length} / {listiclePoints.length} points approved</div>
+      <div className="mt-4 text-center text-xs text-foreground/20">{listiclePoints.filter(p => p.approved).length} / {listiclePoints.length} points approved</div>
     </motion.div>
   );
 
@@ -1037,25 +1037,25 @@ export default function DFYWorkflowPage() {
   const renderAnalysis = () => (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="py-6">
       <div className="text-center mb-8">
-        <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "linear-gradient(135deg, #10B98120, #10B98105)" }}><BarChart3 size={28} className="text-green-400" /></div>
-        <h2 className="text-2xl font-semibold text-white mb-2" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Sprint Complete</h2>
-        <p className="text-sm text-white/40 max-w-lg mx-auto">The Done For You workflow has been completed.</p>
+        <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--ok) 13%, transparent), color-mix(in srgb, var(--ok) 2%, transparent))" }}><BarChart3 size={28} className="text-ok" /></div>
+        <h2 className="text-2xl font-medium text-foreground mb-2">Sprint Complete</h2>
+        <p className="text-sm text-foreground/40 max-w-lg mx-auto">The Done For You workflow has been completed.</p>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         {[
-          { label: "Angles", value: `${selectedAngles.length}`, color: "#00D4FF" },
-          { label: "Message Testing Ads", value: `${selectedAngles.length * 10}`, color: "#A855F7" },
-          { label: "Total Creatives", value: `${CREATIVE_TYPES.reduce((s, t) => s + t.count, 0)}`, color: "#F59E0B" },
-          { label: "Listicle Points", value: "11", color: "#10B981" },
+          { label: "Angles", value: `${selectedAngles.length}`, color: "var(--primary)" },
+          { label: "Message Testing Ads", value: `${selectedAngles.length * 10}`, color: "var(--muted-foreground)" },
+          { label: "Total Creatives", value: `${CREATIVE_TYPES.reduce((s, t) => s + t.count, 0)}`, color: "var(--warning)" },
+          { label: "Listicle Points", value: "11", color: "var(--ok)" },
         ].map((stat, i) => (
-          <div key={i} className="rounded-xl border border-white/[0.06] p-4 text-center" style={{ background: "#13161B" }}>
-            <div className="text-[10px] font-mono text-white/20 uppercase tracking-wider mb-1">{stat.label}</div>
-            <div className="text-lg font-bold font-mono" style={{ color: stat.color }}>{stat.value}</div>
+          <div key={i} className="rounded-xl border border-foreground/[0.06] p-4 text-center" style={{ background: "var(--card)" }}>
+            <div className="text-[10px] font-mono text-foreground/20 uppercase tracking-wider mb-1">{stat.label}</div>
+            <div className="text-lg font-display font-medium tracking-tight" style={{ color: stat.color }}>{stat.value}</div>
           </div>
         ))}
       </div>
-      <div className="rounded-xl border border-white/[0.06] p-5 mb-6" style={{ background: "#13161B" }}>
-        <h3 className="text-xs font-mono text-cyan-400 uppercase tracking-wider mb-4">Deliverables Produced</h3>
+      <div className="rounded-xl border border-foreground/[0.06] p-5 mb-6" style={{ background: "var(--card)" }}>
+        <h3 className="text-xs text-primary font-mono uppercase tracking-wider mb-4">Deliverables Produced</h3>
         <div className="space-y-2">
           {[
             `Full Strategic Diagnosis Report`,
@@ -1069,16 +1069,16 @@ export default function DFYWorkflowPage() {
             "11-Point Listicle Page",
           ].map((d, i) => (
             <div key={i} className="flex items-center gap-3 py-1.5">
-              <div className="w-5 h-5 rounded-full bg-green-500/10 flex items-center justify-center"><Check size={10} className="text-green-400" /></div>
-              <span className="text-xs text-white/50 flex-1">{d}</span>
-              <span className="text-[9px] font-mono text-green-400/60 uppercase">delivered</span>
+              <div className="w-5 h-5 rounded-full bg-ok/10 flex items-center justify-center"><Check size={10} className="text-ok" /></div>
+              <span className="text-xs text-foreground/50 flex-1">{d}</span>
+              <span className="text-[10px] font-mono text-ok/60 uppercase">delivered</span>
             </div>
           ))}
         </div>
       </div>
       <div className="flex gap-3 justify-center">
-        <button className="px-6 py-2.5 rounded-lg text-xs font-mono font-semibold flex items-center gap-2 transition-all" style={{ background: "linear-gradient(135deg, #00D4FF, #0099CC)", color: "#0D0F12" }}><Download size={14} /> Export Full Report</button>
-        <button className="px-6 py-2.5 rounded-lg text-xs font-mono border border-white/[0.08] text-white/40 hover:text-white/70 hover:bg-white/[0.04] transition-all flex items-center gap-2"><ArrowRight size={14} /> Start Next Sprint</button>
+        <button className="px-6 py-2.5 rounded-full text-xs font-medium flex items-center gap-2 transition-all" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary))", color: "var(--background)" }}><Download size={14} /> Export Full Report</button>
+        <button className="px-6 py-2.5 rounded-full text-xs border border-foreground/[0.08] text-foreground/40 hover:text-foreground/70 hover:bg-foreground/[0.04] transition-all flex items-center gap-2"><ArrowRight size={14} /> Start Next Sprint</button>
       </div>
     </motion.div>
   );
@@ -1112,10 +1112,10 @@ export default function DFYWorkflowPage() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: "linear-gradient(180deg, #0D0F12 0%, #131620 100%)" }}>
+    <div className="min-h-screen" style={{ background: "linear-gradient(180deg, var(--background) 0%, var(--card) 100%)" }}>
       {/* Top Pipeline Bar */}
       {currentStep > 0 && (
-        <div className="sticky top-0 z-30 border-b border-white/[0.06]" style={{ background: "#0A0C0Fdd", backdropFilter: "blur(12px)" }}>
+        <div className="sticky top-0 z-30 border-b border-foreground/[0.06]" style={{ background: "color-mix(in srgb, var(--background) 87%, transparent)", backdropFilter: "blur(12px)" }}>
           <div className="max-w-6xl mx-auto px-6 py-3">
             <div className="flex items-center gap-1">
               {DFY_STEPS.map((step, i) => {
@@ -1125,11 +1125,11 @@ export default function DFYWorkflowPage() {
                 const isClickable = i <= currentStep;
                 return (
                   <div key={step.id} className="flex items-center">
-                    <button onClick={() => isClickable && setCurrentStep(i)} disabled={!isClickable} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-mono transition-all ${isActive ? "bg-cyan-500/10 text-cyan-400" : isCompleted ? "text-green-400/60 hover:bg-white/[0.03]" : "text-white/15"} ${isClickable ? "cursor-pointer" : "cursor-default"}`}>
-                      {isCompleted ? <Check size={10} className="text-green-400" /> : <Icon size={10} />}
+                    <button onClick={() => isClickable && setCurrentStep(i)} disabled={!isClickable} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs transition-all ${isActive ? "bg-primary/10 text-primary" : isCompleted ? "text-ok/60 hover:bg-foreground/[0.03]" : "text-foreground/15"} ${isClickable ? "cursor-pointer" : "cursor-default"}`}>
+                      {isCompleted ? <Check size={10} className="text-ok" /> : <Icon size={10} />}
                       <span className="hidden lg:inline">{step.label}</span>
                     </button>
-                    {i < DFY_STEPS.length - 1 && <ChevronRight size={10} className={`mx-0.5 ${i < currentStep ? "text-green-400/30" : "text-white/10"}`} />}
+                    {i < DFY_STEPS.length - 1 && <ChevronRight size={10} className={`mx-0.5 ${i < currentStep ? "text-ok/30" : "text-foreground/10"}`} />}
                   </div>
                 );
               })}
@@ -1145,11 +1145,11 @@ export default function DFYWorkflowPage() {
 
       {/* Bottom Navigation */}
       {currentStep > 0 && currentStep < DFY_STEPS.length - 1 && (
-        <div className="fixed bottom-10 left-0 right-0 border-t border-white/[0.06] py-3 z-30" style={{ background: "#0A0C0Fee", backdropFilter: "blur(12px)" }}>
+        <div className="fixed bottom-10 left-0 right-0 border-t border-foreground/[0.06] py-3 z-30" style={{ background: "color-mix(in srgb, var(--background) 93%, transparent)", backdropFilter: "blur(12px)" }}>
           <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
-            <button onClick={() => setCurrentStep(prev => Math.max(0, prev - 1))} className="px-4 py-2 rounded-lg text-xs font-mono border border-white/[0.06] text-white/30 hover:text-white/60 hover:bg-white/[0.03] transition-all flex items-center gap-1.5"><ChevronLeft size={12} /> Back</button>
-            <div className="text-[10px] font-mono text-white/15">Step {currentStep} of {DFY_STEPS.length - 1}</div>
-            <button onClick={() => setCurrentStep(prev => Math.min(DFY_STEPS.length - 1, prev + 1))} disabled={!canAdvance()} className="px-4 py-2 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5 transition-all disabled:opacity-30 disabled:cursor-not-allowed" style={{ background: canAdvance() ? "linear-gradient(135deg, #00D4FF, #0099CC)" : undefined, color: canAdvance() ? "#0D0F12" : undefined }}>
+            <button onClick={() => setCurrentStep(prev => Math.max(0, prev - 1))} className="px-4 py-2 rounded-full text-xs border border-foreground/[0.06] text-foreground/30 hover:text-foreground/60 hover:bg-foreground/[0.03] transition-all flex items-center gap-1.5"><ChevronLeft size={12} /> Back</button>
+            <div className="text-xs text-foreground/15">Step {currentStep} of {DFY_STEPS.length - 1}</div>
+            <button onClick={() => setCurrentStep(prev => Math.min(DFY_STEPS.length - 1, prev + 1))} disabled={!canAdvance()} className="px-4 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all disabled:opacity-30 disabled:cursor-not-allowed" style={{ background: canAdvance() ? "linear-gradient(135deg, var(--primary), var(--primary))" : undefined, color: canAdvance() ? "var(--background)" : undefined }}>
               Next Step <ChevronRight size={12} />
             </button>
           </div>
@@ -1159,31 +1159,31 @@ export default function DFYWorkflowPage() {
       {/* Chat Slide-Over */}
       <AnimatePresence>
         {showChat && (
-          <motion.div initial={{ x: 400 }} animate={{ x: 0 }} exit={{ x: 400 }} className="fixed top-0 right-0 bottom-0 w-96 z-50 border-l border-white/[0.06] flex flex-col" style={{ background: "#13161B" }}>
-            <div className="flex items-center justify-between p-4 border-b border-white/[0.06]">
+          <motion.div initial={{ x: 400 }} animate={{ x: 0 }} exit={{ x: 400 }} className="fixed top-0 right-0 bottom-0 w-96 z-50 border-l border-foreground/[0.06] flex flex-col" style={{ background: "var(--card)" }}>
+            <div className="flex items-center justify-between p-4 border-b border-foreground/[0.06]">
               <div>
-                <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider">Feedback</div>
-                <div className="text-[10px] text-white/25 mt-0.5 truncate max-w-[250px]">{chatContext}</div>
+                <div className="text-xs font-mono text-primary uppercase tracking-wider">Feedback</div>
+                <div className="text-[10px] text-foreground/25 mt-0.5 truncate max-w-[250px]">{chatContext}</div>
               </div>
-              <button onClick={() => setShowChat(false)} className="text-white/20 hover:text-white/50"><X size={16} /></button>
+              <button onClick={() => setShowChat(false)} className="text-foreground/20 hover:text-foreground/50"><X size={16} /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {chatMessages.length === 0 && (
                 <div className="text-center py-8">
-                  <MessageSquare size={24} className="text-white/10 mx-auto mb-2" />
-                  <p className="text-[11px] text-white/20">Describe what you'd like to change.</p>
+                  <MessageSquare size={24} className="text-foreground/10 mx-auto mb-2" />
+                  <p className="text-[11px] text-foreground/20">Describe what you'd like to change.</p>
                 </div>
               )}
               {chatMessages.map((msg, i) => (
-                <div key={i} className={`rounded-lg p-3 text-xs leading-relaxed ${msg.role === "user" ? "bg-cyan-500/10 text-cyan-400/80 ml-8" : "bg-white/[0.03] text-white/50 mr-8"}`}>
+                <div key={i} className={`rounded-lg p-3 text-xs leading-relaxed ${msg.role === "user" ? "bg-primary/10 text-primary/80 ml-8" : "bg-foreground/[0.03] text-foreground/50 mr-8"}`}>
                   {msg.content}
                 </div>
               ))}
             </div>
-            <div className="p-4 border-t border-white/[0.06]">
+            <div className="p-4 border-t border-foreground/[0.06]">
               <div className="flex gap-2">
-                <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleSendChat()} placeholder="Describe changes..." className="flex-1 bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2 text-xs text-white/70 placeholder:text-white/15 focus:outline-none focus:border-cyan-500/30" />
-                <button onClick={handleSendChat} className="w-9 h-9 rounded-lg flex items-center justify-center transition-all" style={{ background: "linear-gradient(135deg, #00D4FF, #0099CC)" }}><Send size={12} className="text-[#0D0F12]" /></button>
+                <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleSendChat()} placeholder="Describe changes..." className="flex-1 bg-foreground/[0.03] border border-foreground/[0.06] rounded-lg px-3 py-2 text-xs text-foreground/70 placeholder:text-foreground/15 focus:outline-none focus:border-primary/30" />
+                <button onClick={handleSendChat} className="w-9 h-9 rounded-full flex items-center justify-center transition-all" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary))" }}><Send size={12} className="text-background" /></button>
               </div>
             </div>
           </motion.div>

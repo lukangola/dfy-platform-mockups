@@ -115,13 +115,13 @@ export default function AdPipelineKanbanAppPage() {
     navigate(`${base}?${params.toString()}`);
   }
 
-  if (!activeBrandId) return <div className="p-8 text-white/60">Select a brand to view its Ad Pipeline.</div>;
+  if (!activeBrandId) return <div className="p-8 text-foreground/60">Select a brand to view its Ad Pipeline.</div>;
 
   return (
     <div className="p-6">
-      <h1 className="text-lg font-semibold text-white/90 mb-4">Ad Pipeline</h1>
+      <h1 className="text-lg font-medium text-foreground/90 mb-4">Ad Pipeline</h1>
       {loading ? (
-        <div className="text-white/50">Loading…</div>
+        <div className="text-foreground/50">Loading…</div>
       ) : (
         <div className="grid grid-cols-3 gap-4">
           {COLUMNS.map((col) => (
@@ -129,11 +129,11 @@ export default function AdPipelineKanbanAppPage() {
               key={col.stage}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => { const c = cards.find((x) => x.id === dragId); if (c) void moveCard(c, col.stage); setDragId(null); }}
-              className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3 min-h-[60vh]"
+              className="rounded-xl bg-foreground/[0.03] border border-foreground/[0.06] p-3 min-h-[60vh]"
             >
-              <div className="flex items-center gap-2 mb-3 text-sm font-medium text-white/80">
+              <div className="flex items-center gap-2 mb-3 text-sm font-medium text-foreground/80">
                 {col.label}
-                <span className="text-xs text-white/40">{byStage[col.stage].length}</span>
+                <span className="text-xs text-foreground/40">{byStage[col.stage].length}</span>
               </div>
               <div className="space-y-3">
                 {byStage[col.stage].map((card) => (
@@ -169,21 +169,21 @@ function PipelineCard({ card, onDragStart, onClick }: { card: AdPipelineCard; on
       draggable
       onDragStart={onDragStart}
       onClick={onClick}
-      className="rounded-lg bg-[#0D0F12] border border-white/10 p-3 space-y-2 cursor-pointer hover:border-white/20 transition-colors"
+      className="rounded-lg bg-background border border-foreground/10 p-3 space-y-2 cursor-pointer hover:border-foreground/20 transition-colors"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] uppercase tracking-wider text-white/40">{card.format}</span>
+        <span className="text-[10px] uppercase tracking-wider text-foreground/40">{card.format}</span>
         {card.bgJobStatus === "running" || card.bgJobStatus === "pending" ? (
-          <span className="text-[10px] text-cyan-400">enriching…</span>
+          <span className="text-[10px] text-primary">enriching…</span>
         ) : card.bgJobStatus === "failed" ? (
-          <span className="text-[10px] text-red-400" title={card.bgJobError ?? ""}>enrich failed</span>
+          <span className="text-[10px] text-destructive" title={card.bgJobError ?? ""}>enrich failed</span>
         ) : null}
       </div>
 
-      <p className="text-[13px] font-medium text-white/90 leading-snug line-clamp-2">{cardTitle(card)}</p>
+      <p className="text-[13px] font-medium text-foreground/90 leading-snug line-clamp-2">{cardTitle(card)}</p>
 
       {brand && (
-        <span className="inline-block max-w-full truncate text-[11px] text-white/50 px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/[0.08]">
+        <span className="inline-block max-w-full truncate text-[11px] text-foreground/50 px-1.5 py-0.5 rounded bg-foreground/[0.05] border border-foreground/[0.08]">
           {brand}
         </span>
       )}
@@ -191,11 +191,11 @@ function PipelineCard({ card, onDragStart, onClick }: { card: AdPipelineCard; on
       {card.output ? (
         card.output.kind === "image" && card.output.imageUrl ? (
           <div className="flex items-center gap-2">
-            <img src={card.output.imageUrl} alt="recreated" className="h-8 w-8 rounded object-cover border border-cyan-500/30" />
-            <span className="text-[11px] text-cyan-300">✓ Recreated</span>
+            <img src={card.output.imageUrl} alt="recreated" className="h-8 w-8 rounded object-cover border border-primary/30" />
+            <span className="text-[11px] text-primary">✓ Recreated</span>
           </div>
         ) : (
-          <span className="inline-block text-[11px] text-cyan-300">
+          <span className="inline-block text-[11px] text-primary">
             {card.output.kind === "image" ? "✓ Recreated" : "✓ Draft ready"}
           </span>
         )
@@ -225,38 +225,38 @@ function CardDetailModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-xl border border-white/10 bg-[#0D0F12] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-xl border border-foreground/10 bg-background shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/[0.06] flex items-start justify-between gap-3">
+        <div className="px-5 py-4 border-b border-foreground/[0.06] flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.05] text-white/60 border border-white/[0.08]">
+              <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-foreground/[0.05] text-foreground/60 border border-foreground/[0.08]">
                 {card.format}
               </span>
-              <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.05] text-white/60 border border-white/[0.08]">
+              <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-foreground/[0.05] text-foreground/60 border border-foreground/[0.08]">
                 {STAGE_LABEL[card.stage]}
               </span>
               {enriching ? (
-                <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                   enriching…
                 </span>
               ) : card.bgJobStatus === "failed" ? (
                 <span
-                  className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-500/10 text-red-300 border border-red-500/20"
+                  className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/20"
                   title={card.bgJobError ?? ""}
                 >
                   enrich failed
                 </span>
               ) : null}
             </div>
-            <h3 className="text-sm font-semibold text-white/90 leading-snug">{cardTitle(card)}</h3>
-            {brand && <p className="text-[12px] text-white/55 truncate">{brand}</p>}
+            <h3 className="text-sm font-medium text-foreground/90 leading-snug">{cardTitle(card)}</h3>
+            {brand && <p className="text-[12px] text-foreground/55 truncate">{brand}</p>}
             {card.bgJobStatus === "failed" && card.bgJobError && (
-              <p className="text-[11px] text-red-300/80 leading-relaxed">{card.bgJobError}</p>
+              <p className="text-[11px] text-destructive/80 leading-relaxed">{card.bgJobError}</p>
             )}
           </div>
-          <button onClick={onClose} className="text-white/30 hover:text-white/70 transition-colors text-lg leading-none -mt-0.5">
+          <button onClick={onClose} className="text-foreground/30 hover:text-foreground/70 transition-colors text-lg leading-none -mt-0.5">
             ✕
           </button>
         </div>
@@ -268,7 +268,7 @@ function CardDetailModal({
               href={card.sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-block text-xs text-cyan-400 hover:underline"
+              className="inline-block text-xs text-primary hover:underline"
             >
               Original reference ↗
             </a>
@@ -276,74 +276,74 @@ function CardDetailModal({
 
           {/* A brief written on the Creatives page (suggested iteration) */}
           {card.brief.iteration && (
-            <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/[0.03] p-3">
-              <p className="text-[10px] font-mono uppercase tracking-wider text-cyan-300/70 mb-2">Brief</p>
+            <div className="rounded-lg border border-primary/20 bg-primary/[0.03] p-3">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-primary/70 mb-2">Brief</p>
               <BriefView it={card.brief.iteration} />
             </div>
           )}
 
           {/* Original script / transcript (or reference image for static) */}
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/30 mb-1.5">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/30 mb-1.5">
               {card.brief.iteration ? "The ad it starts from" : `Original ${card.format === "static" ? "reference" : "script"}`}
             </p>
             {card.originalScript ? (
-              <p className="text-[12px] text-white/70 leading-relaxed whitespace-pre-wrap">{card.originalScript}</p>
+              <p className="text-[12px] text-foreground/70 leading-relaxed whitespace-pre-wrap">{card.originalScript}</p>
             ) : card.format === "static" && card.referenceImageUrl ? (
-              <img src={card.referenceImageUrl} alt="reference" className="w-full rounded-md border border-white/10" />
+              <img src={card.referenceImageUrl} alt="reference" className="w-full rounded-md border border-foreground/10" />
             ) : enriching ? (
-              <p className="text-[12px] text-white/40 italic">Transcribing…</p>
+              <p className="text-[12px] text-foreground/40 italic">Transcribing…</p>
             ) : (
-              <p className="text-[12px] text-white/40 italic">No script available.</p>
+              <p className="text-[12px] text-foreground/40 italic">No script available.</p>
             )}
           </div>
 
           {/* Rewritten script / recreated output */}
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/30 mb-1.5">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/30 mb-1.5">
               {card.output?.kind === "image" ? "Recreated output" : "Rewritten script"}
               {card.output && card.output.kind === "text" && (
-                <span className="ml-1 text-white/25 lowercase">
+                <span className="ml-1 text-foreground/25 lowercase">
                   {card.output.source === "asset" ? "(saved)" : "(draft)"}
                 </span>
               )}
             </p>
             {card.output ? (
               card.output.kind === "image" && card.output.imageUrl ? (
-                <img src={card.output.imageUrl} alt="recreated" className="w-full rounded-md border border-cyan-500/30" />
+                <img src={card.output.imageUrl} alt="recreated" className="w-full rounded-md border border-primary/30" />
               ) : card.output.text ? (
-                <p className="text-[12px] text-white/80 leading-relaxed whitespace-pre-wrap border-l-2 border-cyan-500/40 pl-3">
+                <p className="text-[12px] text-foreground/80 leading-relaxed whitespace-pre-wrap border-l-2 border-primary/40 pl-3">
                   {card.output.text}
                 </p>
               ) : (
-                <p className="text-[12px] text-white/40 italic">No output yet.</p>
+                <p className="text-[12px] text-foreground/40 italic">No output yet.</p>
               )
             ) : (
-              <p className="text-[12px] text-white/40 italic">No output yet.</p>
+              <p className="text-[12px] text-foreground/40 italic">No output yet.</p>
             )}
           </div>
 
           {/* Inputs the user gave */}
           {(card.productId || card.angleName || card.language) && (
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/30 mb-1.5">Inputs</p>
+              <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/30 mb-1.5">Inputs</p>
               <dl className="space-y-1 text-[12px]">
                 {card.productId && (
                   <div className="flex gap-2">
-                    <dt className="text-white/40 w-20 shrink-0">Product</dt>
-                    <dd className="text-white/70">{productName(card.productId)}</dd>
+                    <dt className="text-foreground/40 w-20 shrink-0">Product</dt>
+                    <dd className="text-foreground/70">{productName(card.productId)}</dd>
                   </div>
                 )}
                 {card.angleName && (
                   <div className="flex gap-2">
-                    <dt className="text-white/40 w-20 shrink-0">Angle</dt>
-                    <dd className="text-white/70">{card.angleName}</dd>
+                    <dt className="text-foreground/40 w-20 shrink-0">Angle</dt>
+                    <dd className="text-foreground/70">{card.angleName}</dd>
                   </div>
                 )}
                 {card.language && (
                   <div className="flex gap-2">
-                    <dt className="text-white/40 w-20 shrink-0">Language</dt>
-                    <dd className="text-white/70">{card.language}</dd>
+                    <dt className="text-foreground/40 w-20 shrink-0">Language</dt>
+                    <dd className="text-foreground/70">{card.language}</dd>
                   </div>
                 )}
               </dl>
@@ -354,7 +354,7 @@ function CardDetailModal({
           {!card.output && (
             <button
               onClick={onRecreate}
-              className="w-full rounded-md bg-cyan-500 py-2 text-xs font-semibold text-black hover:bg-cyan-400 transition-colors"
+              className="w-full rounded-md bg-primary py-2 text-xs font-medium text-primary-foreground hover:bg-primary transition-colors"
             >
               Recreate
             </button>

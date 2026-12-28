@@ -23,30 +23,30 @@ export function MatrixView({ list, tax, currency }: { list: TaggedCreative[]; ta
     <div className="space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
         {PRESETS.map(([a, b]) => <SegButton key={`${a}${b}`} active={rowDim === a && colDim === b} onClick={() => choose([a, b])}>{dimLabel(a)} × {dimLabel(b)}</SegButton>)}
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/55"><FieldSelect value={rowDim} onChange={(v) => pick(v, 0)} label="Rows" /> × <FieldSelect value={colDim} onChange={(v) => pick(v, 1)} label="Columns" /></span>
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55"><FieldSelect value={rowDim} onChange={(v) => pick(v, 0)} label="Rows" /> × <FieldSelect value={colDim} onChange={(v) => pick(v, 1)} label="Columns" /></span>
       </div>
-      {!Object.keys(m.cells).length ? <p className="text-xs font-mono text-white/45">No ad in this selection has a value for both fields yet.</p> : (
+      {!Object.keys(m.cells).length ? <p className="text-[13px] text-foreground/45">No ad in this selection has a value for both fields yet.</p> : (
         <div className={`${cardCls} overflow-x-auto`}>
           <table className="text-left">
             <thead>
-              <tr className="border-b border-white/[0.06]">
+              <tr className="border-b border-foreground/[0.06]">
                 <th className={thCls}>{dimLabel(rowDim)} \ {dimLabel(colDim)}</th>
                 {m.cols.map((c) => <th key={c} className={`${thCls} text-center`}>{labelOf(tax, colDim, c)}</th>)}
               </tr>
             </thead>
             <tbody className={bodyCls}>
               {m.rows.map((r) => (
-                <tr key={r} className="border-b border-white/[0.04]">
-                  <td className={`${tdCls} text-white/80`}>{labelOf(tax, rowDim, r)}</td>
+                <tr key={r} className="border-b border-foreground/[0.04]">
+                  <td className={`${tdCls} text-foreground/80`}>{labelOf(tax, rowDim, r)}</td>
                   {m.cols.map((c) => {
                     const cell = m.cells[`${r}|${c}`];
                     return (
                       <td key={c} className="px-1.5 py-1.5 text-center">
                         {cell ? (
-                          <button type="button" aria-expanded={open === `${r}|${c}`} onClick={() => setOpen(open === `${r}|${c}` ? null : `${r}|${c}`)} title="Show the ads" className={`w-full rounded px-2 py-1.5 text-[11px] font-mono text-white/90 ${open === `${r}|${c}` ? "ring-1 ring-cyan-300/70" : "hover:ring-1 hover:ring-white/30"}`} style={{ background: `rgba(57,135,229,${0.12 + 0.5 * (cell.spend / max)})` }}>
-                            {money(cell.spend, 0, currency)}<div className="text-[10px] text-white/65"><span className={vsTone(cell.vsCampaign)}>{vs(cell.vsCampaign)}</span> · {cell.creatives} {cell.creatives === 1 ? "ad" : "ads"}</div>
+                          <button type="button" aria-expanded={open === `${r}|${c}`} onClick={() => setOpen(open === `${r}|${c}` ? null : `${r}|${c}`)} title="Show the ads" className={`w-full rounded px-2 py-1.5 text-xs text-foreground/90 ${open === `${r}|${c}` ? "ring-1 ring-primary/70" : "hover:ring-1 hover:ring-foreground/30"}`} style={{ background: `rgba(57,135,229,${0.12 + 0.5 * (cell.spend / max)})` }}>
+                            {money(cell.spend, 0, currency)}<div className="text-[10px] text-foreground/65"><span className={vsTone(cell.vsCampaign)}>{vs(cell.vsCampaign)}</span> · {cell.creatives} {cell.creatives === 1 ? "ad" : "ads"}</div>
                           </button>
-                        ) : <div className="rounded border border-dashed border-white/[0.08] px-2 py-3 text-[10px] font-mono text-white/25">not run</div>}
+                        ) : <div className="rounded border border-dashed border-foreground/[0.08] px-2 py-3 text-xs text-foreground/25">not run</div>}
                       </td>
                     );
                   })}
@@ -58,11 +58,11 @@ export function MatrixView({ list, tax, currency }: { list: TaggedCreative[]; ta
       )}
       {open && (() => { const [r, c] = open.split("|"); return (
         <div className={`${cardCls} p-3 space-y-2`}>
-          <div className="text-[11px] font-mono text-white/70">{labelOf(tax, rowDim, r)} × {labelOf(tax, colDim, c)}</div>
+          <div className="text-[13px] text-foreground/70">{labelOf(tax, rowDim, r)} × {labelOf(tax, colDim, c)}</div>
           <AdList ads={inCell(r, c)} currency={currency} />
         </div>
       ); })()}
-      <p className="text-[11px] font-mono text-white/40">Cells show spend, ROAS vs. campaign (1.00 is average) and number of creatives; more spend is a stronger blue. {m.leftOut > 0 && `${money(m.leftOut, 0, currency)} of spend is not shown: those ads have no value for one of the two fields.`}</p>
+      <p className="text-[13px] text-foreground/40">Cells show spend, ROAS vs. campaign (1.00 is average) and number of creatives; more spend is a stronger blue. {m.leftOut > 0 && `${money(m.leftOut, 0, currency)} of spend is not shown: those ads have no value for one of the two fields.`}</p>
     </div>
   );
 }

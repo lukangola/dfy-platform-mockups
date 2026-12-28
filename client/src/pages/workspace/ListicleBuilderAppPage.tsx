@@ -627,21 +627,21 @@ export default function ListicleBuilderAppPage() {
   const imagesGenerating = images.filter((i) => i.imageStatus === "generating").length;
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ color: "#E2E8F0" }}>
+    <div className="min-h-screen flex flex-col" style={{ color: "var(--foreground)" }}>
       {/* Top Bar */}
-      <header className="h-12 border-b border-white/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "#0D0F12" }}>
+      <header className="h-12 border-b border-foreground/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "var(--background)" }}>
         <Link href="/workspace/apps">
-          <button className="flex items-center gap-2 text-white/40 hover:text-orange-400 transition-colors text-sm">
+          <button className="flex items-center gap-2 text-foreground/40 hover:text-primary transition-colors text-sm">
             <ArrowLeft size={14} />
-            <span className="font-mono text-xs">APPS</span>
+            <span className=" text-[13px]">APPS</span>
           </button>
         </Link>
-        <div className="w-px h-5 bg-white/10" />
+        <div className="w-px h-5 bg-foreground/10" />
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded bg-orange-500/20 flex items-center justify-center">
-            <FileText size={12} className="text-orange-400" />
+          <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center">
+            <FileText size={12} className="text-primary" />
           </div>
-          <span className="font-mono text-xs text-white/60 tracking-wider">LISTICLE BUILDER</span>
+          <span className=" text-[13px] text-foreground/60">LISTICLE BUILDER</span>
         </div>
 
         {mode && (
@@ -654,8 +654,8 @@ export default function ListicleBuilderAppPage() {
                   if (i < currentStep) setCurrentStep(i);
                 }}
                 disabled={i > currentStep}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider transition-colors ${
-                  currentStep === i ? "text-orange-400 bg-orange-500/10" : i < currentStep ? "text-white/40 hover:text-white/70" : "text-white/20"
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-colors ${
+                  currentStep === i ? "text-primary bg-primary/10" : i < currentStep ? "text-foreground/40 hover:text-foreground/70" : "text-foreground/20"
                 }`}
               >
                 <span className="opacity-50">{i + 1}</span>
@@ -664,7 +664,7 @@ export default function ListicleBuilderAppPage() {
             ))}
             <button
               onClick={resetMode}
-              className="ml-2 px-2 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider text-white/30 hover:text-rose-400 transition-colors"
+              className="ml-2 px-2 py-1.5 rounded-full text-xs text-foreground/30 hover:text-destructive transition-colors"
               title="Start over"
             >
               <X size={11} />
@@ -673,68 +673,68 @@ export default function ListicleBuilderAppPage() {
         )}
       </header>
 
-      <div className="flex-1 overflow-hidden" style={{ background: "#0A0B0E" }}>
+      <div className="flex-1 overflow-hidden" style={{ background: "var(--background)" }}>
         <main className="h-full overflow-auto">
           <AnimatePresence mode="wait">
             {/* Mode picker */}
             {!mode && (
               <motion.div key="mode" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-3xl mx-auto p-6 md:p-10">
-                <h1 className="text-xl font-medium text-white/90 mb-2">Listicle Builder</h1>
-                <p className="text-[12px] text-white/40 font-mono leading-relaxed mb-6">
+                <h1 className="text-xl font-medium text-foreground/90 mb-2">Listicle Builder</h1>
+                <p className="text-[12px] text-foreground/40 leading-relaxed mb-6">
                   Build a long-form advertorial-style listicle landing page. Generate the copy here or paste an existing one, then images and a full LanderLab page get rendered + deployed.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <button
                     onClick={() => setMode("generate")}
-                    className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5 text-left hover:border-orange-500/40 hover:bg-white/[0.04] transition-all group"
+                    className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5 text-left hover:border-primary/40 hover:bg-foreground/[0.04] transition-all group"
                   >
                     <div className="flex items-start gap-3 mb-2">
-                      <div className="w-9 h-9 rounded bg-orange-500/15 border border-orange-500/30 flex items-center justify-center shrink-0">
-                        <Wand2 size={16} className="text-orange-400" />
+                      <div className="w-9 h-9 rounded bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                        <Wand2 size={16} className="text-primary" />
                       </div>
                       <div>
-                        <div className="text-sm text-white/90 font-medium">Generate a listicle</div>
-                        <div className="text-[11px] font-mono text-white/40 mt-0.5">From product + angle</div>
+                        <div className="text-sm text-foreground/90 font-medium">Generate a listicle</div>
+                        <div className="text-[13px] text-foreground/40 mt-0.5">From product + angle</div>
                       </div>
                     </div>
-                    <p className="text-[12px] text-white/55 leading-relaxed">
+                    <p className="text-[12px] text-foreground/55 leading-relaxed">
                       Pick a product, angle, and language. Claude writes the listicle. Then images and a full landing page get built.
                     </p>
                   </button>
 
                   <button
                     onClick={() => setMode("paste")}
-                    className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5 text-left hover:border-orange-500/40 hover:bg-white/[0.04] transition-all group"
+                    className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5 text-left hover:border-primary/40 hover:bg-foreground/[0.04] transition-all group"
                   >
                     <div className="flex items-start gap-3 mb-2">
-                      <div className="w-9 h-9 rounded bg-orange-500/15 border border-orange-500/30 flex items-center justify-center shrink-0">
-                        <Edit3 size={16} className="text-orange-400" />
+                      <div className="w-9 h-9 rounded bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                        <Edit3 size={16} className="text-primary" />
                       </div>
                       <div>
-                        <div className="text-sm text-white/90 font-medium">I have a listicle copy</div>
-                        <div className="text-[11px] font-mono text-white/40 mt-0.5">Paste your own markdown</div>
+                        <div className="text-sm text-foreground/90 font-medium">I have a listicle copy</div>
+                        <div className="text-[13px] text-foreground/40 mt-0.5">Paste your own markdown</div>
                       </div>
                     </div>
-                    <p className="text-[12px] text-white/55 leading-relaxed">
+                    <p className="text-[12px] text-foreground/55 leading-relaxed">
                       You already wrote the listicle. Paste it in. Images and the lander get built around it.
                     </p>
                   </button>
 
                   <button
                     onClick={() => setMode("winning_ad")}
-                    className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5 text-left hover:border-orange-500/40 hover:bg-white/[0.04] transition-all group"
+                    className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5 text-left hover:border-primary/40 hover:bg-foreground/[0.04] transition-all group"
                   >
                     <div className="flex items-start gap-3 mb-2">
-                      <div className="w-9 h-9 rounded bg-orange-500/15 border border-orange-500/30 flex items-center justify-center shrink-0">
-                        <TrendingUp size={16} className="text-orange-400" />
+                      <div className="w-9 h-9 rounded bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                        <TrendingUp size={16} className="text-primary" />
                       </div>
                       <div>
-                        <div className="text-sm text-white/90 font-medium">Build for a winning ad</div>
-                        <div className="text-[11px] font-mono text-white/40 mt-0.5">Upload an ad → tied post-click</div>
+                        <div className="text-sm text-foreground/90 font-medium">Build for a winning ad</div>
+                        <div className="text-[13px] text-foreground/40 mt-0.5">Upload an ad → tied post-click</div>
                       </div>
                     </div>
-                    <p className="text-[12px] text-white/55 leading-relaxed">
+                    <p className="text-[12px] text-foreground/55 leading-relaxed">
                       Upload your scaling video or static ad. Inana transcribes, extracts the angle, and writes a listicle whose first sections continue the ad's exact message.
                     </p>
                   </button>
@@ -746,8 +746,8 @@ export default function ListicleBuilderAppPage() {
             {mode && currentStep === 0 && (
               <motion.div key="setup" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-3xl mx-auto p-6 md:p-10 space-y-5">
                 <div>
-                  <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-1">Step 1</div>
-                  <h1 className="text-xl font-medium text-white/90">{mode === "generate" ? "Configure & generate" : mode === "paste" ? "Configure & paste" : "Configure & analyze ad"}</h1>
+                  <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-1">Step 1</div>
+                  <h1 className="text-xl font-medium text-foreground/90">{mode === "generate" ? "Configure & generate" : mode === "paste" ? "Configure & paste" : "Configure & analyze ad"}</h1>
                 </div>
 
                 {pipelineError && <ErrorRow message={pipelineError} />}
@@ -755,12 +755,12 @@ export default function ListicleBuilderAppPage() {
                 {/* Product */}
                 <Card label="1 — Product" required>
                   {productsError ? (
-                    <div className="text-[11px] text-rose-400 font-mono flex items-center gap-2"><AlertTriangle size={11} /> {productsError}</div>
+                    <div className="text-[13px] text-destructive flex items-center gap-2"><AlertTriangle size={11} /> {productsError}</div>
                   ) : (
                     <Dropdown
                       open={productDropdownOpen}
                       setOpen={setProductDropdownOpen}
-                      icon={<Package size={14} className="text-orange-400" />}
+                      icon={<Package size={14} className="text-primary" />}
                       label={selectedProduct?.name ?? "Pick a researched product"}
                       sublabel={selectedProduct?.category ?? (productsLoading ? "Loading..." : "Need a product with completed research")}
                       thumb={selectedProduct?.productImageUrl}
@@ -776,7 +776,7 @@ export default function ListicleBuilderAppPage() {
                         />
                       ))}
                       {researchedProducts.length === 0 && !productsLoading && (
-                        <div className="px-3 py-2 text-[11px] text-white/30 font-mono">No researched products yet. Add one in the Products tab.</div>
+                        <div className="px-3 py-2 text-[13px] text-foreground/30">No researched products yet. Add one in the Products tab.</div>
                       )}
                     </Dropdown>
                   )}
@@ -791,20 +791,20 @@ export default function ListicleBuilderAppPage() {
                           <button
                             key={i}
                             onClick={() => { setUseCustomAngle(false); setSelectedAngleName(a.name); }}
-                            className={`px-3 py-1.5 rounded-full text-[11px] font-mono border transition-all ${!useCustomAngle && selectedAngleName === a.name ? "bg-orange-500/20 text-orange-300 border-orange-500/40" : "bg-white/[0.03] text-white/50 border-white/[0.08] hover:text-white/80"}`}
+                            className={`px-3 py-1.5 rounded-full text-xs border transition-all ${!useCustomAngle && selectedAngleName === a.name ? "bg-primary/20 text-primary border-primary/40" : "bg-foreground/[0.03] text-foreground/50 border-foreground/[0.08] hover:text-foreground/80"}`}
                           >
                             {a.name}
                           </button>
                         ))}
                         <button
                           onClick={() => { setUseCustomAngle(true); setSelectedAngleName(""); }}
-                          className={`px-3 py-1.5 rounded-full text-[11px] font-mono border transition-all flex items-center gap-1 ${useCustomAngle ? "bg-orange-500/20 text-orange-300 border-orange-500/40" : "bg-white/[0.03] text-white/50 border-dashed border-white/[0.12] hover:text-white/80"}`}
+                          className={`px-3 py-1.5 rounded-full text-xs border transition-all flex items-center gap-1 ${useCustomAngle ? "bg-primary/20 text-primary border-primary/40" : "bg-foreground/[0.03] text-foreground/50 border-dashed border-foreground/[0.12] hover:text-foreground/80"}`}
                         >
                           + Custom
                         </button>
                       </div>
                     ) : (
-                      <p className="text-[11px] text-white/30 font-mono mb-3">No pre-researched angles. Write a custom one below.</p>
+                      <p className="text-[13px] text-foreground/30 mb-3">No pre-researched angles. Write a custom one below.</p>
                     )}
                     {(useCustomAngle || productAngles.length === 0) && (
                       <textarea
@@ -812,11 +812,11 @@ export default function ListicleBuilderAppPage() {
                         value={customAngle}
                         onChange={(e) => setCustomAngle(e.target.value)}
                         placeholder="e.g. The cortisol-driven belly fat angle — for dad-bod men over 40 who can't shift visceral fat..."
-                        className="w-full bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none font-mono leading-relaxed resize-y"
+                        className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none leading-relaxed resize-y"
                       />
                     )}
                     {!useCustomAngle && selectedAngle && (
-                      <div className="rounded-md border border-white/[0.06] bg-black/30 p-3 text-[11px] text-white/60 font-mono leading-relaxed whitespace-pre-wrap max-h-40 overflow-auto">
+                      <div className="rounded-md border border-foreground/[0.06] bg-black/30 p-3 text-[13px] text-foreground/60 leading-relaxed whitespace-pre-wrap max-h-40 overflow-auto">
                         {selectedAngle.block}
                       </div>
                     )}
@@ -825,14 +825,14 @@ export default function ListicleBuilderAppPage() {
 
                 {/* Destination URL */}
                 <Card label={`${mode === "generate" ? "3" : "2"} — Destination URL`} required hint='Where the listicle CTA clicks send people. We also extract the offer terms from this URL automatically.'>
-                  <div className="flex items-center gap-2 rounded border border-white/[0.08] bg-white/[0.03] px-3 focus-within:border-orange-500/40 transition-colors">
-                    <Globe size={13} className="text-white/40" />
+                  <div className="flex items-center gap-2 rounded border border-foreground/[0.08] bg-foreground/[0.03] px-3 focus-within:border-primary/40 transition-colors">
+                    <Globe size={13} className="text-foreground/40" />
                     <input
                       type="url"
                       value={destinationUrl}
                       onChange={(e) => setDestinationUrl(e.target.value)}
                       placeholder="https://wellbe.com/products/collafe?utm_source=listicle"
-                      className="flex-1 bg-transparent py-2 text-sm text-white/85 placeholder:text-white/25 outline-none"
+                      className="flex-1 bg-transparent py-2 text-sm text-foreground/85 placeholder:text-foreground/25 outline-none"
                     />
                   </div>
                 </Card>
@@ -865,7 +865,7 @@ export default function ListicleBuilderAppPage() {
                       value={guidance}
                       onChange={(e) => setGuidance(e.target.value)}
                       placeholder="Optional. e.g. 'Open with a Cambridge research hook.' or 'Lean into pharma-skeptical framing.'"
-                      className="w-full bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none font-mono leading-relaxed resize-y"
+                      className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none leading-relaxed resize-y"
                     />
                   </Card>
                 )}
@@ -876,7 +876,7 @@ export default function ListicleBuilderAppPage() {
                       value={pastedCopy}
                       onChange={(e) => setPastedCopy(e.target.value)}
                       placeholder="Paste the listicle markdown here — must include the H1 and numbered ### N. Headline sections."
-                      className="w-full bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none font-mono leading-relaxed resize-y"
+                      className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none leading-relaxed resize-y"
                     />
                   </Card>
                 )}
@@ -890,10 +890,10 @@ export default function ListicleBuilderAppPage() {
                       hint="MP4/MOV video or JPG/PNG static. Inana transcribes audio (videos) or reads the image (statics), then extracts the angle so the listicle continues your ad's exact message."
                     >
                       {!winningAdFile && !winningAdAnalysis && (
-                        <label className="flex flex-col items-center justify-center gap-2 rounded border border-dashed border-white/[0.12] bg-white/[0.02] hover:bg-white/[0.04] hover:border-orange-500/40 px-4 py-8 cursor-pointer transition-all">
-                          <Upload size={20} className="text-white/40" />
-                          <div className="text-[12px] text-white/70 font-medium">Pick a video or image</div>
-                          <div className="text-[10px] text-white/30 font-mono">.mp4 · .mov · .jpg · .png · up to ~50MB</div>
+                        <label className="flex flex-col items-center justify-center gap-2 rounded border border-dashed border-foreground/[0.12] bg-foreground/[0.02] hover:bg-foreground/[0.04] hover:border-primary/40 px-4 py-8 cursor-pointer transition-all">
+                          <Upload size={20} className="text-foreground/40" />
+                          <div className="text-[12px] text-foreground/70 font-medium">Pick a video or image</div>
+                          <div className="text-xs text-foreground/30">.mp4 · .mov · .jpg · .png · up to ~50MB</div>
                           <input
                             type="file"
                             accept={WINNING_AD_ACCEPT}
@@ -906,22 +906,22 @@ export default function ListicleBuilderAppPage() {
                         </label>
                       )}
                       {winningAdFile && !winningAdAnalysis && (
-                        <div className="rounded border border-white/[0.08] bg-white/[0.03] p-3">
+                        <div className="rounded border border-foreground/[0.08] bg-foreground/[0.03] p-3">
                           <div className="flex items-center justify-between gap-3 mb-3">
                             <div className="flex items-center gap-2 min-w-0">
                               {winningAdFile.type.startsWith("video/") ? (
-                                <Film size={14} className="text-orange-400 shrink-0" />
+                                <Film size={14} className="text-primary shrink-0" />
                               ) : (
-                                <ImageIcon size={14} className="text-orange-400 shrink-0" />
+                                <ImageIcon size={14} className="text-primary shrink-0" />
                               )}
-                              <div className="text-[12px] text-white/85 truncate">{winningAdFile.name}</div>
-                              <div className="text-[10px] text-white/30 font-mono shrink-0">
+                              <div className="text-[12px] text-foreground/85 truncate">{winningAdFile.name}</div>
+                              <div className="text-xs text-foreground/30 shrink-0">
                                 {(winningAdFile.size / (1024 * 1024)).toFixed(1)} MB
                               </div>
                             </div>
                             <button
                               onClick={() => setWinningAdFile(null)}
-                              className="text-[10px] text-white/40 hover:text-rose-400 font-mono uppercase tracking-wider"
+                              className="text-xs text-foreground/40 hover:text-destructive"
                               disabled={analyzingAd}
                             >
                               Remove
@@ -931,7 +931,7 @@ export default function ListicleBuilderAppPage() {
                           <button
                             onClick={() => void handleAnalyzeAd()}
                             disabled={analyzingAd || !selectedProductId}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border bg-orange-500/15 text-orange-300 border-orange-500/40 hover:bg-orange-500/25 transition-all text-[12px] font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border bg-primary text-primary-foreground border-primary hover:bg-primary/90 transition-all text-[12px] disabled:opacity-30 disabled:cursor-not-allowed"
                           >
                             {analyzingAd ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
                             {analyzingAd
@@ -941,15 +941,15 @@ export default function ListicleBuilderAppPage() {
                               : "Analyze ad"}
                           </button>
                           {!selectedProductId && (
-                            <p className="text-[10px] text-amber-400/80 font-mono mt-2">Pick a product first.</p>
+                            <p className="text-xs text-primary/80 mt-2">Pick a product first.</p>
                           )}
                         </div>
                       )}
                       {winningAdAnalysis && winningAdUrl && (
                         <div className="space-y-3">
-                          <div className="rounded border border-emerald-500/30 bg-emerald-500/[0.05] px-3 py-2 flex items-center gap-2">
-                            <Check size={12} className="text-emerald-400" />
-                            <span className="text-[11px] text-emerald-300 font-mono">
+                          <div className="rounded border border-ok/30 bg-ok/[0.05] px-3 py-2 flex items-center gap-2">
+                            <Check size={12} className="text-ok" />
+                            <span className="text-[13px] text-ok">
                               Ad analyzed · {winningAdType === "video" ? "transcribed + extracted" : "vision-read + extracted"}
                             </span>
                             <button
@@ -959,13 +959,13 @@ export default function ListicleBuilderAppPage() {
                                 setWinningAdType(null);
                                 setWinningAdTranscript(null);
                               }}
-                              className="ml-auto text-[10px] text-white/40 hover:text-white/80 font-mono uppercase tracking-wider"
+                              className="ml-auto text-xs text-foreground/40 hover:text-foreground/80"
                             >
                               Re-upload
                             </button>
                           </div>
                           {/* Ad preview */}
-                          <div className="rounded overflow-hidden border border-white/[0.08] bg-black">
+                          <div className="rounded overflow-hidden border border-foreground/[0.08] bg-black">
                             {winningAdType === "video" ? (
                               <video src={winningAdUrl} controls className="w-full max-h-72 object-contain bg-black" />
                             ) : (
@@ -1038,11 +1038,11 @@ export default function ListicleBuilderAppPage() {
                             rows={4}
                           />
                           {winningAdType === "video" && winningAdTranscript && (
-                            <details className="rounded border border-white/[0.06] bg-black/30">
-                              <summary className="px-3 py-2 cursor-pointer text-[11px] font-mono text-white/40 hover:text-white/70">
+                            <details className="rounded border border-foreground/[0.06] bg-black/30">
+                              <summary className="px-3 py-2 cursor-pointer text-[13px] text-foreground/40 hover:text-foreground/70">
                                 Show full transcript ({winningAdTranscript.length} chars)
                               </summary>
-                              <div className="px-3 pb-3 text-[12px] text-white/60 leading-relaxed whitespace-pre-wrap max-h-60 overflow-auto">
+                              <div className="px-3 pb-3 text-[12px] text-foreground/60 leading-relaxed whitespace-pre-wrap max-h-60 overflow-auto">
                                 {winningAdTranscript}
                               </div>
                             </details>
@@ -1057,7 +1057,7 @@ export default function ListicleBuilderAppPage() {
                   <button
                     onClick={() => void handleGenerateOrPaste()}
                     disabled={!setupReady || generating || (mode === "generate" && (!selectedAngleName && !customAngle.trim()))}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border bg-orange-500/15 text-orange-300 border-orange-500/40 hover:bg-orange-500/25 transition-all text-sm font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full border bg-primary text-primary-foreground border-primary hover:bg-primary/90 transition-all text-sm disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     {generating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                     {generating
@@ -1079,28 +1079,28 @@ export default function ListicleBuilderAppPage() {
               <motion.div key="copy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-4xl mx-auto p-6 md:p-10">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-1">Step 2</div>
-                    <h1 className="text-xl font-medium text-white/90">Confirm copy</h1>
+                    <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-1">Step 2</div>
+                    <h1 className="text-xl font-medium text-foreground/90">Confirm copy</h1>
                   </div>
                   <div className="flex items-center gap-2">
                     {!editingCopy ? (
                       <>
-                        <button onClick={() => { setCopyDraft(listicle.copyMarkdown ?? ""); setEditingCopy(true); }} className="px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/60 border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all flex items-center gap-1.5">
+                        <button onClick={() => { setCopyDraft(listicle.copyMarkdown ?? ""); setEditingCopy(true); }} className="px-3 py-2 rounded-full text-xs bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.08] hover:text-foreground/80 transition-all flex items-center gap-1.5">
                           <Pencil size={11} /> Edit
                         </button>
                         {mode === "generate" && (
                           <>
-                            <button onClick={() => void regenerateCopy()} disabled={generating} className="px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/60 border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all flex items-center gap-1.5 disabled:opacity-30">
+                            <button onClick={() => void regenerateCopy()} disabled={generating} className="px-3 py-2 rounded-full text-xs bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.08] hover:text-foreground/80 transition-all flex items-center gap-1.5 disabled:opacity-30">
                               {generating ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Regenerate
                             </button>
                             {listicle.copyMarkdown && (
                               <button
                                 onClick={() => setFeedbackOpen((v) => !v)}
                                 disabled={generating}
-                                className={`px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider border transition-all flex items-center gap-1.5 disabled:opacity-30 ${
+                                className={`px-3 py-2 rounded-full text-xs border transition-all flex items-center gap-1.5 disabled:opacity-30 ${
                                   feedbackOpen
-                                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                    : "bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80"
+                                    ? "bg-primary/20 text-primary border-primary/40"
+                                    : "bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08] hover:text-foreground/80"
                                 }`}
                               >
                                 <MessageSquare size={11} /> {feedbackOpen ? "Hide feedback" : "Regenerate w/ feedback"}
@@ -1108,16 +1108,16 @@ export default function ListicleBuilderAppPage() {
                             )}
                           </>
                         )}
-                        <button onClick={() => void advanceToImages()} disabled={generating || !listicle.copyMarkdown} className="px-4 py-2 rounded text-xs font-mono uppercase tracking-wider bg-orange-500/15 text-orange-300 border border-orange-500/40 hover:bg-orange-500/25 transition-all flex items-center gap-1.5 disabled:opacity-30">
+                        <button onClick={() => void advanceToImages()} disabled={generating || !listicle.copyMarkdown} className="px-4 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all flex items-center gap-1.5 disabled:opacity-30">
                           {generating ? <Loader2 size={11} className="animate-spin" /> : <ArrowRight size={11} />} Approve & continue
                         </button>
                       </>
                     ) : (
                       <>
-                        <button onClick={() => { setEditingCopy(false); setCopyDraft(""); }} className="px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/60 border border-white/[0.08] hover:bg-white/[0.08] transition-all">
+                        <button onClick={() => { setEditingCopy(false); setCopyDraft(""); }} className="px-3 py-2 rounded-full text-xs bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.08] transition-all">
                           Cancel
                         </button>
-                        <button onClick={() => void saveCopyEdits()} disabled={generating} className="px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition-all flex items-center gap-1.5 disabled:opacity-30">
+                        <button onClick={() => void saveCopyEdits()} disabled={generating} className="px-3 py-2 rounded-full text-xs bg-ok/15 text-ok border border-ok/40 hover:bg-ok/25 transition-all flex items-center gap-1.5 disabled:opacity-30">
                           {generating ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />} Save edits
                         </button>
                       </>
@@ -1134,14 +1134,14 @@ export default function ListicleBuilderAppPage() {
                     draft block, so the model revises rather than
                     restarts. */}
                 {feedbackOpen && !editingCopy && listicle.copyMarkdown && (
-                  <div className="max-w-3xl mx-auto mb-6 rounded-lg border border-amber-500/30 bg-amber-500/[0.05] p-4">
+                  <div className="max-w-3xl mx-auto mb-6 rounded-lg border border-primary/30 bg-primary/[0.05] p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <div className="text-[10px] font-mono text-amber-300/80 uppercase tracking-widest flex items-center gap-1.5">
+                      <div className="text-[10px] font-mono text-primary/80 uppercase tracking-widest flex items-center gap-1.5">
                         <MessageSquare size={11} /> Feedback for revision
                       </div>
                       <button
                         onClick={() => { setFeedbackOpen(false); setFeedbackDraft(""); }}
-                        className="text-[10px] font-mono text-white/40 hover:text-white/70 transition-colors uppercase tracking-wider"
+                        className="text-xs text-foreground/40 hover:text-foreground/70 transition-colors"
                       >
                         Cancel
                       </button>
@@ -1151,16 +1151,16 @@ export default function ListicleBuilderAppPage() {
                       onChange={(e) => setFeedbackDraft(e.target.value)}
                       placeholder="What should change? e.g. 'Section 3 feels generic — tie it back to the jawline-cyst angle harder. Cut the medical jargon in section 7. Punchier H1.'"
                       rows={4}
-                      className="w-full bg-black/30 border border-amber-500/20 rounded-md px-3 py-2 text-[13px] text-white/85 outline-none font-mono leading-relaxed resize-y placeholder:text-white/30"
+                      className="w-full bg-black/30 border border-primary/20 rounded-lg px-3 py-2 text-[13px] text-foreground/85 outline-none leading-relaxed resize-y placeholder:text-foreground/30"
                     />
                     <div className="flex items-center justify-between mt-2">
-                      <span className="text-[10px] font-mono text-white/30">
+                      <span className="text-xs text-foreground/30">
                         Sends your notes + the current draft back to Claude. Keeps everything you don't call out.
                       </span>
                       <button
                         onClick={() => void regenerateCopy(feedbackDraft.trim())}
                         disabled={generating || feedbackDraft.trim().length === 0}
-                        className="px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 transition-all flex items-center gap-1.5 disabled:opacity-30"
+                        className="px-3 py-1.5 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all flex items-center gap-1.5 disabled:opacity-30"
                       >
                         {generating ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />} Regenerate
                       </button>
@@ -1172,24 +1172,24 @@ export default function ListicleBuilderAppPage() {
                   <textarea
                     value={copyDraft}
                     onChange={(e) => setCopyDraft(e.target.value)}
-                    className="w-full min-h-[60vh] bg-white/[0.03] border border-white/[0.08] rounded-md px-4 py-3 text-[13px] text-white/85 outline-none font-mono leading-relaxed resize-y"
+                    className="w-full min-h-[60vh] bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-4 py-3 text-[13px] text-foreground/85 outline-none leading-relaxed resize-y"
                   />
                 ) : !listicle.copyMarkdown ? (
                   // Progress UI — the user just hit Generate, we jumped here
                   // immediately, and the copy is being written in the background.
                   // Matches the "jump-to-next + progress" UX rule.
-                  <article className="prose-copy max-w-3xl mx-auto bg-white/[0.02] border border-white/[0.06] rounded-lg p-12 md:p-16 text-center">
-                    <Loader2 size={28} className="animate-spin text-orange-400 mx-auto mb-4" />
-                    <h2 className="text-base font-medium text-white/85 mb-2">Writing your listicle…</h2>
-                    <p className="text-[12px] text-white/40 font-mono leading-relaxed max-w-md mx-auto">
+                  <article className="prose-copy max-w-3xl mx-auto bg-foreground/[0.02] border border-foreground/[0.06] rounded-lg p-12 md:p-16 text-center">
+                    <Loader2 size={28} className="animate-spin text-primary mx-auto mb-4" />
+                    <h2 className="text-base font-medium text-foreground/85 mb-2">Writing your listicle…</h2>
+                    <p className="text-[12px] text-foreground/40 leading-relaxed max-w-md mx-auto">
                       Claude is reading the angle, the product research, and the offer details from your destination URL. This usually takes 30–60 seconds.
                     </p>
-                    <div className="mt-6 max-w-md mx-auto h-1 rounded-full bg-white/[0.06] overflow-hidden">
-                      <div className="h-full w-1/3 bg-orange-400/60 animate-pulse" />
+                    <div className="mt-6 max-w-md mx-auto h-1 rounded-full bg-foreground/[0.06] overflow-hidden">
+                      <div className="h-full w-1/3 bg-primary/60 animate-pulse" />
                     </div>
                   </article>
                 ) : (
-                  <article className="prose-copy max-w-3xl mx-auto bg-white/[0.02] border border-white/[0.06] rounded-lg p-6 md:p-8">
+                  <article className="prose-copy max-w-3xl mx-auto bg-foreground/[0.02] border border-foreground/[0.06] rounded-lg p-6 md:p-8">
                     <div dangerouslySetInnerHTML={{ __html: renderMarkdown(listicle.copyMarkdown) }} />
                   </article>
                 )}
@@ -1201,9 +1201,9 @@ export default function ListicleBuilderAppPage() {
               <motion.div key="images" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-7xl mx-auto p-6 md:p-10">
                 <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                   <div>
-                    <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-1">Step 3</div>
-                    <h1 className="text-xl font-medium text-white/90">Images</h1>
-                    <p className="text-[11px] text-white/40 font-mono mt-1">
+                    <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-1">Step 3</div>
+                    <h1 className="text-xl font-medium text-foreground/90">Images</h1>
+                    <p className="text-[13px] text-foreground/40 mt-1">
                       {imagesReady} ready · {imagesApproved} approved · {images.length} total
                     </p>
                   </div>
@@ -1211,7 +1211,7 @@ export default function ListicleBuilderAppPage() {
                     <button
                       onClick={() => void generateAllPending()}
                       disabled={imagesPending === 0 || imagesGenerating > 0}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-orange-500/10 text-orange-300 border border-orange-500/20 hover:bg-orange-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {imagesGenerating > 0
                         ? <Loader2 size={10} className="animate-spin" />
@@ -1221,14 +1221,14 @@ export default function ListicleBuilderAppPage() {
                     <button
                       onClick={approveAllReady}
                       disabled={imagesReady === 0 || imagesReady === imagesApproved}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs bg-ok/10 text-ok border border-ok/20 hover:bg-ok/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Check size={10} /> Approve All
                     </button>
                     <button
                       onClick={() => void advanceToDeploy()}
                       disabled={rendering || imagesApproved === 0}
-                      className="px-4 py-2 rounded text-xs font-mono uppercase tracking-wider bg-orange-500/15 text-orange-300 border border-orange-500/40 hover:bg-orange-500/25 transition-all flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="px-4 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       {rendering ? <Loader2 size={11} className="animate-spin" /> : <ArrowRight size={11} />}
                       Render lander ({imagesApproved})
@@ -1243,69 +1243,69 @@ export default function ListicleBuilderAppPage() {
                     image cards don't exist yet. Once the prompts come back,
                     the cards render in their per-card "generating" state. */}
                 {images.length === 0 && generating ? (
-                  <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-12 md:p-16 text-center">
-                    <Loader2 size={28} className="animate-spin text-orange-400 mx-auto mb-4" />
-                    <h2 className="text-base font-medium text-white/85 mb-2">Preparing image prompts…</h2>
-                    <p className="text-[12px] text-white/40 font-mono leading-relaxed max-w-md mx-auto">
+                  <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-12 md:p-16 text-center">
+                    <Loader2 size={28} className="animate-spin text-primary mx-auto mb-4" />
+                    <h2 className="text-base font-medium text-foreground/85 mb-2">Preparing image prompts…</h2>
+                    <p className="text-[12px] text-foreground/40 leading-relaxed max-w-md mx-auto">
                       Reading the listicle to figure out one image prompt per numbered section. Image generation kicks off automatically right after.
                     </p>
-                    <div className="mt-6 max-w-md mx-auto h-1 rounded-full bg-white/[0.06] overflow-hidden">
-                      <div className="h-full w-1/3 bg-orange-400/60 animate-pulse" />
+                    <div className="mt-6 max-w-md mx-auto h-1 rounded-full bg-foreground/[0.06] overflow-hidden">
+                      <div className="h-full w-1/3 bg-primary/60 animate-pulse" />
                     </div>
                   </div>
                 ) : null}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                   {images.map((img) => (
-                    <div key={img.id} className="rounded-lg overflow-hidden border border-white/[0.08] bg-white/[0.02]">
+                    <div key={img.id} className="rounded-lg overflow-hidden border border-foreground/[0.08] bg-foreground/[0.02]">
                       <div className="relative aspect-square bg-black/40 flex items-center justify-center">
                         {img.imageStatus === "ready" && img.imageUrl ? (
                           <img src={img.imageUrl} alt={img.sectionHeadline ?? ""} className="w-full h-full object-cover" />
                         ) : img.imageStatus === "generating" ? (
-                          <div className="flex flex-col items-center gap-2 text-orange-400">
+                          <div className="flex flex-col items-center gap-2 text-primary">
                             <Loader2 size={26} className="animate-spin" />
                             <span className="text-[10px] font-mono uppercase tracking-wider">Generating...</span>
                           </div>
                         ) : img.imageStatus === "failed" ? (
-                          <div className="flex flex-col items-center gap-1 text-rose-400 px-3 text-center">
+                          <div className="flex flex-col items-center gap-1 text-destructive px-3 text-center">
                             <AlertTriangle size={22} />
-                            <span className="text-[9px] font-mono break-words">{img.imageError}</span>
+                            <span className="text-[11px] break-words">{img.imageError}</span>
                             <button
                               onClick={(e) => { e.stopPropagation(); void generateOneImage(img.id); }}
-                              className="mt-1 text-[9px] font-mono text-orange-400 hover:underline"
+                              className="mt-1 text-xs text-primary hover:underline"
                             >Retry</button>
                           </div>
                         ) : (
-                          <ImageIcon size={32} className="text-white/20" />
+                          <ImageIcon size={32} className="text-foreground/20" />
                         )}
-                        <div className="absolute top-2 left-2 text-[9px] font-mono text-white/60 bg-black/60 border border-white/10 px-1.5 py-0.5 rounded">
+                        <div className="absolute top-2 left-2 text-[11px] text-foreground/60 bg-black/60 border border-foreground/10 px-1.5 py-0.5 rounded">
                           #{img.sectionIdx}
                         </div>
                         {img.imageApproval === "approved" && (
-                          <div className="absolute top-2 right-2 px-2 py-0.5 rounded border bg-emerald-500/15 text-emerald-300 border-emerald-500/30 text-[10px] font-mono uppercase tracking-wider">Approved</div>
+                          <div className="absolute top-2 right-2 px-2 py-0.5 rounded border bg-ok/15 text-ok border-ok/30 text-[10px] font-mono uppercase tracking-wider">Approved</div>
                         )}
                       </div>
                       <div className="p-3">
-                        <div className="text-[11px] text-white/70 line-clamp-2 leading-snug">{img.sectionHeadline}</div>
+                        <div className="text-[11px] text-foreground/70 line-clamp-2 leading-snug">{img.sectionHeadline}</div>
                         {img.imageStatus === "ready" && (
                           <div onClick={(e) => e.stopPropagation()}>
                             <div className="flex gap-1 mt-3">
                               <button
                                 onClick={() => void setImageApproval(img.id, img.imageApproval === "approved" ? "pending" : "approved")}
-                                className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${img.imageApproval === "approved" ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40" : "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20 hover:bg-emerald-500/20"}`}
+                                className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${img.imageApproval === "approved" ? "bg-ok/25 text-ok border-ok/40" : "bg-ok/10 text-ok/70 border-ok/20 hover:bg-ok/20"}`}
                               >
                                 <Check size={9} /> {img.imageApproval === "approved" ? "Approved" : "Approve"}
                               </button>
                               <button
                                 onClick={() => void generateOneImage(img.id)}
-                                className="flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-orange-500/10 text-orange-400/70 border border-orange-500/20 hover:bg-orange-500/20 transition-all flex items-center justify-center gap-1"
+                                className="flex-1 py-1.5 rounded-full text-xs bg-primary/10 text-primary/70 border border-primary/20 hover:bg-primary/20 transition-all flex items-center justify-center gap-1"
                                 title="Regenerate — fresh take"
                               >
                                 <RefreshCw size={9} /> Regen
                               </button>
                               <button
                                 onClick={() => toggleImageFeedback(img.id)}
-                                className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${imageFeedbackOpen.has(img.id) ? "bg-amber-500/20 text-amber-300 border-amber-500/40" : "bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08]"}`}
+                                className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${imageFeedbackOpen.has(img.id) ? "bg-primary/20 text-primary border-primary/40" : "bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08]"}`}
                               >
                                 <MessageSquare size={9} /> Feedback
                               </button>
@@ -1317,18 +1317,18 @@ export default function ListicleBuilderAppPage() {
                                   value={feedbackInputs[img.id] ?? ""}
                                   onChange={(e) => setFeedbackInputs((p) => ({ ...p, [img.id]: e.target.value }))}
                                   placeholder="What should change? 'tighter crop', 'no text', 'warmer lighting'..."
-                                  className="w-full bg-white/[0.03] border border-white/[0.08] rounded px-2 py-1.5 text-[10px] text-white/80 placeholder:text-white/25 outline-none resize-none font-mono leading-relaxed focus:border-amber-500/30"
+                                  className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-2 py-1.5 text-xs text-foreground/80 placeholder:text-foreground/25 outline-none resize-none leading-relaxed focus:border-primary/30"
                                   autoFocus
                                 />
                                 <div className="flex gap-1">
                                   <button
                                     onClick={() => { const t = (feedbackInputs[img.id] ?? "").trim(); if (t) { closeImageFeedback(img.id); void generateOneImage(img.id, t); } }}
                                     disabled={!(feedbackInputs[img.id] ?? "").trim()}
-                                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                    className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                   >
                                     <RefreshCw size={9} /> Regen w/ Feedback
                                   </button>
-                                  <button onClick={() => closeImageFeedback(img.id)} className="px-2 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/50 border border-white/[0.08] hover:bg-white/[0.06] transition-all">
+                                  <button onClick={() => closeImageFeedback(img.id)} className="px-2 py-1.5 rounded-full text-xs bg-foreground/[0.03] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.06] transition-all">
                                     Cancel
                                   </button>
                                 </div>
@@ -1348,26 +1348,26 @@ export default function ListicleBuilderAppPage() {
               <motion.div key="deploy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="max-w-7xl mx-auto p-6 md:p-10">
                 <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                   <div>
-                    <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-1">Step 4</div>
-                    <h1 className="text-xl font-medium text-white/90">Preview & deploy</h1>
-                    <p className="text-[11px] text-white/40 font-mono mt-1">{listicle.status === "deployed" ? "Lander deployed." : "Preview the lander, regenerate with feedback if needed, then deploy."}</p>
+                    <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-1">Step 4</div>
+                    <h1 className="text-xl font-medium text-foreground/90">Preview & deploy</h1>
+                    <p className="text-[13px] text-foreground/40 mt-1">{listicle.status === "deployed" ? "Lander deployed." : "Preview the lander, regenerate with feedback if needed, then deploy."}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => void regenerateHtmlFresh()}
                       disabled={rendering || deploying}
                       title="Re-render the full HTML from scratch with the latest prompt + offer data"
-                      className="px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider border transition-all flex items-center gap-1.5 bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08] disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="px-3 py-2 rounded-full text-xs border transition-all flex items-center gap-1.5 bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {rendering ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Regenerate
                     </button>
-                    <button onClick={() => setShowHtmlFeedback((p) => !p)} disabled={rendering || deploying} className={`px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider border transition-all flex items-center gap-1.5 ${showHtmlFeedback ? "bg-amber-500/20 text-amber-300 border-amber-500/40" : "bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08]"}`}>
+                    <button onClick={() => setShowHtmlFeedback((p) => !p)} disabled={rendering || deploying} className={`px-3 py-2 rounded-full text-xs border transition-all flex items-center gap-1.5 ${showHtmlFeedback ? "bg-primary/20 text-primary border-primary/40" : "bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08]"}`}>
                       <MessageSquare size={11} /> Regenerate w/ Feedback
                     </button>
                     <button
                       onClick={() => void handleDeploy()}
                       disabled={deploying || !listicle.renderedHtml || listicle.status === "deployed"}
-                      className="px-4 py-2 rounded text-xs font-mono uppercase tracking-wider bg-orange-500/15 text-orange-300 border border-orange-500/40 hover:bg-orange-500/25 transition-all flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="px-4 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       {deploying ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />}
                       {listicle.status === "deployed" ? "Deployed" : (deploying ? "Deploying..." : "Deploy & save to Assets")}
@@ -1378,20 +1378,20 @@ export default function ListicleBuilderAppPage() {
                 {pipelineError && <ErrorRow message={pipelineError} />}
 
                 {showHtmlFeedback && (
-                  <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/[0.05] p-4 space-y-2">
-                    <label className="text-[10px] font-mono text-amber-300 uppercase tracking-widest">Tell Claude what to change</label>
+                  <div className="mb-4 rounded-lg border border-primary/30 bg-primary/[0.05] p-4 space-y-2">
+                    <label className="text-[10px] font-mono text-primary uppercase tracking-widest">Tell Claude what to change</label>
                     <textarea
                       rows={3}
                       value={htmlFeedback}
                       onChange={(e) => setHtmlFeedback(e.target.value)}
                       placeholder="e.g. 'Move the announcement bar to the very top.' or 'Make the hook callout more punchy.' or 'Drop the secondary CTA.'"
-                      className="w-full bg-white/[0.03] border border-amber-500/30 rounded px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none resize-y font-mono leading-relaxed"
+                      className="w-full bg-foreground/[0.03] border border-primary/30 rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none resize-y leading-relaxed"
                     />
                     <div className="flex gap-2">
-                      <button onClick={() => void regenerateHtmlWithFeedback()} disabled={rendering || !htmlFeedback.trim()} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40">
+                      <button onClick={() => void regenerateHtmlWithFeedback()} disabled={rendering || !htmlFeedback.trim()} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-40">
                         {rendering ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Re-render with feedback
                       </button>
-                      <button onClick={() => { setShowHtmlFeedback(false); setHtmlFeedback(""); }} className="px-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/50 border border-white/[0.08] hover:bg-white/[0.06] transition-all">
+                      <button onClick={() => { setShowHtmlFeedback(false); setHtmlFeedback(""); }} className="px-3 py-2 rounded-full text-xs bg-foreground/[0.03] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.06] transition-all">
                         Cancel
                       </button>
                     </div>
@@ -1400,8 +1400,8 @@ export default function ListicleBuilderAppPage() {
 
                 {/* Deploy result */}
                 {deployResult && (
-                  <div className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/[0.07] p-4 space-y-2">
-                    <div className="text-[10px] font-mono text-emerald-300 uppercase tracking-widest flex items-center gap-1.5">
+                  <div className="mb-4 rounded-lg border border-ok/30 bg-ok/[0.07] p-4 space-y-2">
+                    <div className="text-[10px] font-mono text-ok uppercase tracking-widest flex items-center gap-1.5">
                       <Check size={11} /> Deployed
                     </div>
                     <UrlRow label="Published" url={deployResult.publishedUrl} onCopy={() => void copyToClipboard(deployResult.publishedUrl)} copied={copiedUrl === deployResult.publishedUrl} />
@@ -1418,12 +1418,12 @@ export default function ListicleBuilderAppPage() {
                   <div className="grid grid-cols-1 xl:grid-cols-[1fr_440px] gap-4">
                     {/* Desktop preview — full-width responsive iframe */}
                     <div className="flex flex-col gap-2 min-w-0">
-                      <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest flex items-center gap-2">
+                      <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest flex items-center gap-2">
                         <span>Desktop preview</span>
-                        <span className="text-white/20">·</span>
-                        <span className="text-white/30 normal-case">full-width responsive</span>
+                        <span className="text-foreground/20">·</span>
+                        <span className="text-foreground/30 normal-case">full-width responsive</span>
                       </div>
-                      <div className="rounded-lg overflow-hidden border border-white/[0.08] bg-white">
+                      <div className="rounded-lg overflow-hidden border border-foreground/[0.08] bg-foreground">
                         <iframe
                           srcDoc={listicle.renderedHtml}
                           title="Listicle preview (desktop)"
@@ -1440,12 +1440,12 @@ export default function ListicleBuilderAppPage() {
                         view; on smaller screens it stacks below. Centered
                         in its grid cell so it looks like a phone frame. */}
                     <div className="flex flex-col gap-2 min-w-0">
-                      <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest flex items-center gap-2">
+                      <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest flex items-center gap-2">
                         <span>Mobile preview</span>
-                        <span className="text-white/20">·</span>
-                        <span className="text-white/30 normal-case">414 px wide</span>
+                        <span className="text-foreground/20">·</span>
+                        <span className="text-foreground/30 normal-case">414 px wide</span>
                       </div>
-                      <div className="rounded-lg overflow-hidden border border-white/[0.08] bg-white mx-auto" style={{ width: "100%", maxWidth: "414px" }}>
+                      <div className="rounded-lg overflow-hidden border border-foreground/[0.08] bg-foreground mx-auto" style={{ width: "100%", maxWidth: "414px" }}>
                         <iframe
                           srcDoc={listicle.renderedHtml}
                           title="Listicle preview (mobile)"
@@ -1460,18 +1460,18 @@ export default function ListicleBuilderAppPage() {
                   // Step 2 → 3 transition jumps here immediately, before the
                   // HTML is rendered. Big, friendly loader so the user
                   // doesn't think the deploy button was a no-op.
-                  <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-12 md:p-16 text-center">
-                    <Loader2 size={28} className="animate-spin text-orange-400 mx-auto mb-4" />
-                    <h2 className="text-base font-medium text-white/85 mb-2">Rendering full HTML page…</h2>
-                    <p className="text-[12px] text-white/40 font-mono leading-relaxed max-w-md mx-auto">
+                  <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-12 md:p-16 text-center">
+                    <Loader2 size={28} className="animate-spin text-primary mx-auto mb-4" />
+                    <h2 className="text-base font-medium text-foreground/85 mb-2">Rendering full HTML page…</h2>
+                    <p className="text-[12px] text-foreground/40 leading-relaxed max-w-md mx-auto">
                       Claude is composing the entire LanderLab page from your listicle copy, the approved images, brand colors, and the offer details. ~30–60 seconds.
                     </p>
-                    <div className="mt-6 max-w-md mx-auto h-1 rounded-full bg-white/[0.06] overflow-hidden">
-                      <div className="h-full w-1/3 bg-orange-400/60 animate-pulse" />
+                    <div className="mt-6 max-w-md mx-auto h-1 rounded-full bg-foreground/[0.06] overflow-hidden">
+                      <div className="h-full w-1/3 bg-primary/60 animate-pulse" />
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-12 text-center text-white/40 font-mono text-sm">
+                  <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-12 text-center text-foreground/40 text-sm">
                     No HTML rendered yet.
                   </div>
                 )}
@@ -1489,11 +1489,11 @@ export default function ListicleBuilderAppPage() {
 function UrlRow({ label, url, onCopy, copied }: { label: string; url: string; onCopy: () => void; copied: boolean }) {
   return (
     <div className="flex items-center gap-2 text-[11px]">
-      <span className="text-white/40 font-mono uppercase tracking-wider w-32 shrink-0">{label}</span>
-      <a href={url} target="_blank" rel="noreferrer" className="flex-1 text-white/80 font-mono truncate hover:text-orange-400 flex items-center gap-1">
+      <span className="text-foreground/40 font-mono uppercase tracking-wider w-32 shrink-0">{label}</span>
+      <a href={url} target="_blank" rel="noreferrer" className="flex-1 text-foreground/80 truncate hover:text-primary flex items-center gap-1">
         {url} <ExternalLink size={10} className="shrink-0" />
       </a>
-      <button onClick={onCopy} className="p-1.5 rounded text-white/40 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all" title="Copy">
+      <button onClick={onCopy} className="p-1.5 rounded-full text-foreground/40 hover:text-ok hover:bg-ok/10 transition-all" title="Copy">
         {copied ? <Check size={11} /> : <Copy size={11} />}
       </button>
     </div>
@@ -1522,14 +1522,14 @@ function AnalysisField({
 }) {
   return (
     <div>
-      <label className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1.5">{label}</label>
+      <label className="block text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1.5">{label}</label>
       {multiline ? (
         <textarea
           rows={rows ?? 2}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none font-mono leading-relaxed resize-y focus:border-orange-500/40 transition-colors"
+          className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none leading-relaxed resize-y focus:border-primary/40 transition-colors"
         />
       ) : (
         <input
@@ -1537,7 +1537,7 @@ function AnalysisField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none font-mono leading-relaxed focus:border-orange-500/40 transition-colors"
+          className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none leading-relaxed focus:border-primary/40 transition-colors"
         />
       )}
     </div>
@@ -1562,13 +1562,13 @@ function AnalysisListField({
 }) {
   return (
     <div>
-      <label className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1.5">{label}</label>
+      <label className="block text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1.5">{label}</label>
       <textarea
         rows={Math.max(3, values.length + 1)}
         value={values.join("\n")}
         onChange={(e) => onChange(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean))}
         placeholder={placeholder}
-        className="w-full bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none font-mono leading-relaxed resize-y focus:border-orange-500/40 transition-colors"
+        className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none leading-relaxed resize-y focus:border-primary/40 transition-colors"
       />
     </div>
   );

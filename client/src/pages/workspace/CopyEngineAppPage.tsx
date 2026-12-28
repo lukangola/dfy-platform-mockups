@@ -840,29 +840,29 @@ export default function CopyEngineAppPage() {
 
   // ── Render ──
   return (
-    <div className="min-h-screen flex flex-col" style={{ color: "#E2E8F0" }}>
+    <div className="min-h-screen flex flex-col" style={{ color: "var(--foreground)" }}>
       {/* Top Bar */}
       <header
-        className="h-12 border-b border-white/[0.06] flex items-center px-4 gap-4 shrink-0"
-        style={{ background: "#0D0F12" }}
+        className="h-12 border-b border-foreground/[0.06] flex items-center px-4 gap-4 shrink-0"
+        style={{ background: "var(--background)" }}
       >
         <Link href="/workspace/apps">
-          <button className="flex items-center gap-2 text-white/40 hover:text-rose-400 transition-colors text-sm">
+          <button className="flex items-center gap-2 text-foreground/40 hover:text-primary transition-colors text-sm">
             <ArrowLeft size={14} />
-            <span className="font-mono text-xs">APPS</span>
+            <span className=" text-[13px]">APPS</span>
           </button>
         </Link>
-        <div className="w-px h-5 bg-white/10" />
+        <div className="w-px h-5 bg-foreground/10" />
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded bg-rose-500/20 flex items-center justify-center">
-            <Type size={12} className="text-rose-400" />
+          <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center">
+            <Type size={12} className="text-primary" />
           </div>
-          <span className="font-mono text-xs text-white/60 tracking-wider">COPY ENGINE</span>
+          <span className=" text-[13px] text-foreground/60">COPY ENGINE</span>
         </div>
         {mode && (
           <button
             onClick={handleChangeMode}
-            className="ml-4 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-white/40 hover:text-rose-300 transition-colors px-2 py-1 rounded border border-white/[0.06] hover:border-rose-500/30"
+            className="ml-4 flex items-center gap-1.5 text-xs text-foreground/40 hover:text-primary transition-colors px-2 py-1 rounded-full border border-foreground/[0.06] hover:border-primary/30"
             title="Go back to mode picker"
           >
             <ArrowLeft size={10} />
@@ -871,12 +871,12 @@ export default function CopyEngineAppPage() {
         )}
         <div className="ml-auto flex items-center gap-3">
           {mode && (
-            <span className="text-[10px] font-mono uppercase tracking-wider text-rose-300/80 bg-rose-500/10 border border-rose-500/20 px-2 py-1 rounded">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-primary/80 bg-primary/10 border border-primary/20 px-2 py-1 rounded">
               {MODES.find((m) => m.id === mode)?.name}
             </span>
           )}
-          <div className="flex items-center gap-2 text-[10px] font-mono text-white/30">
-            <Sparkles size={11} className="text-rose-400/70" />
+          <div className="flex items-center gap-2 text-xs text-foreground/30">
+            <Sparkles size={11} className="text-primary/70" />
             <span>claude-opus-4-7</span>
           </div>
         </div>
@@ -889,7 +889,7 @@ export default function CopyEngineAppPage() {
           buttons are invalid HTML). */}
       {resumableJob && !activeJobId && (
         <div className="px-6 pt-4">
-          <div className="w-full max-w-3xl mx-auto rounded-md border border-cyan-400/30 bg-cyan-400/10 flex items-stretch">
+          <div className="w-full max-w-3xl mx-auto rounded-md border border-primary/30 bg-primary/10 flex items-stretch">
             <button
               type="button"
               onClick={() => {
@@ -901,11 +901,11 @@ export default function CopyEngineAppPage() {
                   );
                 }
               }}
-              className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-cyan-400/15 transition-colors rounded-l-md"
+              className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-primary/15 transition-colors rounded-l-md"
             >
-              <RotateCcw size={14} className="text-cyan-400 shrink-0 mt-0.5" />
-              <p className="text-[11px] font-mono text-cyan-200/80 break-words">
-                <span className="font-medium text-cyan-200">A generation is still running: {resumableJob.title}</span>
+              <RotateCcw size={14} className="text-primary shrink-0 mt-0.5" />
+              <p className="text-[13px] text-primary/80 break-words">
+                <span className="font-medium text-primary">A generation is still running: {resumableJob.title}</span>
                 {" "}— click to resume this session.
               </p>
             </button>
@@ -914,7 +914,7 @@ export default function CopyEngineAppPage() {
               aria-label="Dismiss"
               title="Dismiss"
               onClick={() => setResumableJob(null)}
-              className="px-3 flex items-center justify-center text-cyan-400/60 hover:text-cyan-200 hover:bg-cyan-400/15 transition-colors rounded-r-md shrink-0"
+              className="px-3 flex items-center justify-center text-primary/60 hover:text-primary hover:bg-primary/15 transition-colors rounded-r-md shrink-0"
             >
               <X size={14} />
             </button>
@@ -930,16 +930,16 @@ export default function CopyEngineAppPage() {
               <div
                 className="inline-flex w-12 h-12 rounded-2xl items-center justify-center mb-4"
                 style={{
-                  background: "linear-gradient(135deg, rgba(244,63,94,0.18), rgba(244,63,94,0.04))",
-                  border: "1px solid rgba(244,63,94,0.3)",
+                  background: "linear-gradient(135deg,rgba(200,242,90,0.18),rgba(200,242,90,0.04))",
+                  border: "1px solid rgba(200,242,90,0.3)",
                 }}
               >
-                <Type size={20} className="text-rose-400" />
+                <Type size={20} className="text-primary" />
               </div>
-              <h1 className="text-2xl font-bold font-mono text-white/90 mb-2">
+              <h1 className="text-2xl font-medium text-foreground/90 mb-2">
                 How do you want to start?
               </h1>
-              <p className="text-[12px] text-white/40 font-mono leading-relaxed max-w-xl mx-auto">
+              <p className="text-[12px] text-foreground/40 leading-relaxed max-w-xl mx-auto">
                 Either generate fresh copy from scratch, or paste copy you
                 already have and rewrite it for your product and angle.
               </p>
@@ -963,27 +963,27 @@ export default function CopyEngineAppPage() {
                     animate={{ opacity: 1, y: 0 }}
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.2 }}
-                    className="text-left rounded-2xl border border-white/[0.08] p-6 hover:border-rose-500/40 transition-all group relative overflow-hidden"
+                    className="text-left rounded-2xl border border-foreground/[0.08] p-6 hover:border-primary/40 transition-all group relative overflow-hidden"
                     style={{
-                      background: "linear-gradient(180deg, rgba(244,63,94,0.04) 0%, rgba(13,15,18,1) 60%)",
+                      background: "linear-gradient(180deg,rgba(200,242,90,0.04) 0%,rgba(13,15,18,1) 60%)",
                     }}
                   >
                     <div
                       className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
                       style={{
                         background:
-                          "linear-gradient(135deg, rgba(244,63,94,0.18), rgba(244,63,94,0.04))",
-                        border: "1px solid rgba(244,63,94,0.25)",
+                          "linear-gradient(135deg,rgba(200,242,90,0.18),rgba(200,242,90,0.04))",
+                        border: "1px solid rgba(200,242,90,0.25)",
                       }}
                     >
-                      <ModeIcon size={18} className="text-rose-400" />
+                      <ModeIcon size={18} className="text-primary" />
                     </div>
-                    <h3 className="text-base font-bold text-white/90 mb-1">{m.name}</h3>
-                    <div className="text-[11px] font-mono text-rose-300/70 mb-3">
+                    <h3 className="text-base font-medium text-foreground/90 mb-1">{m.name}</h3>
+                    <div className="text-[13px] text-primary/70 mb-3">
                       {m.tagline}
                     </div>
-                    <p className="text-[12px] text-white/50 leading-relaxed">{m.description}</p>
-                    <div className="mt-5 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-rose-300/80 group-hover:text-rose-300 transition-colors">
+                    <p className="text-[12px] text-foreground/50 leading-relaxed">{m.description}</p>
+                    <div className="mt-5 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-primary/80 group-hover:text-primary transition-colors">
                       Start
                       <ArrowRight
                         size={11}
@@ -1003,15 +1003,15 @@ export default function CopyEngineAppPage() {
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[420px_1fr] overflow-hidden">
         {/* ─── Left: configuration ─── */}
         <aside
-          className="border-r border-white/[0.06] overflow-auto p-5 space-y-4"
-          style={{ background: "#0D0F12" }}
+          className="border-r border-foreground/[0.06] overflow-auto p-5 space-y-4"
+          style={{ background: "var(--background)" }}
         >
           <div>
-            <h2 className="text-sm font-bold font-mono text-rose-400 flex items-center gap-2">
+            <h2 className="text-sm font-medium text-primary flex items-center gap-2">
               <Sparkles size={14} />
               CONFIGURE
             </h2>
-            <p className="text-[11px] text-white/30 mt-1.5 font-mono leading-relaxed">
+            <p className="text-[13px] text-foreground/30 mt-1.5 leading-relaxed">
               {mode === "rewrite"
                 ? "Pick a product, an angle, and a language — then paste the source copy you want rewritten. Claude detects the format (listicle, Mini VSL, UGC script, email, ad copy, …) and rebuilds it in the same shape for this product."
                 : "Pick a copy type, a product, and an angle. Drop in optional steering notes if you want to nudge the draft. Every generation is persisted."}
@@ -1020,21 +1020,21 @@ export default function CopyEngineAppPage() {
 
           {/* Step 1 in rewrite mode — paste the copy to be rewritten */}
           {mode === "rewrite" && (
-            <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
-              <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
+            <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
+              <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
                 <Edit3 size={10} />
                 1. Source Copy
-                <span className="ml-auto text-rose-300/60 normal-case tracking-normal">required</span>
+                <span className="ml-auto text-primary/60 normal-case tracking-normal">required</span>
               </label>
               <textarea
                 value={sourceCopy}
                 onChange={(e) => setSourceCopy(e.target.value)}
                 placeholder="Paste the copy you want rewritten — listicle, Mini VSL script, UGC video script, email, ad, brain-dump, anything. Claude detects the format and rebuilds it in the same shape for your product + angle."
                 rows={8}
-                className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 text-[12px] text-white/85 placeholder:text-white/25 outline-none resize-y leading-relaxed focus:border-rose-500/30 transition-colors font-mono"
+                className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none resize-y leading-relaxed focus:border-primary/30 transition-colors"
                 style={{ minHeight: "140px", maxHeight: "320px" }}
               />
-              <div className="text-[10px] font-mono text-white/25 mt-2 leading-relaxed">
+              <div className="text-xs text-foreground/25 mt-2 leading-relaxed">
                 Source language doesn't have to match output language — Claude
                 translates as it rewrites.
               </div>
@@ -1043,29 +1043,29 @@ export default function CopyEngineAppPage() {
 
           {/* Copy type dropdown — hidden in rewrite mode (format is dictated by the source) */}
           {mode !== "rewrite" && (
-          <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
-            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2.5">
+          <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
+            <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2.5">
               1. Copy Type
             </label>
             <div className="relative">
               <button
                 onClick={() => setCopyTypeDropdownOpen((s) => !s)}
-                className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 hover:border-white/[0.15] transition-all text-left"
+                className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 hover:border-foreground/[0.15] transition-all text-left"
               >
-                <FileText size={14} className="text-white/30 shrink-0" />
+                <FileText size={14} className="text-foreground/30 shrink-0" />
                 <div className="flex-1">
-                  <div className={`text-sm ${selectedCopyType ? "text-white/80" : "text-white/30"}`}>
+                  <div className={`text-sm ${selectedCopyType ? "text-foreground/80" : "text-foreground/30"}`}>
                     {selectedCopyType?.name ?? "Pick a copy type..."}
                   </div>
                   {selectedCopyType ? (
-                    <div className="text-[10px] font-mono text-white/30 truncate mt-0.5">
+                    <div className="text-xs text-foreground/30 truncate mt-0.5">
                       {selectedCopyType.description}
                     </div>
                   ) : null}
                 </div>
                 <ChevronDown
                   size={14}
-                  className={`text-white/30 transition-transform ${copyTypeDropdownOpen ? "rotate-180" : ""}`}
+                  className={`text-foreground/30 transition-transform ${copyTypeDropdownOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -1075,8 +1075,8 @@ export default function CopyEngineAppPage() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-30"
-                    style={{ background: "#1A1D28" }}
+                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-30"
+                    style={{ background: "var(--card)" }}
                   >
                     <div className="p-1.5 max-h-72 overflow-auto">
                       {COPY_TYPES.map((ct) => (
@@ -1093,25 +1093,25 @@ export default function CopyEngineAppPage() {
                             !ct.available
                               ? "opacity-40 cursor-not-allowed"
                               : copyTypeId === ct.id
-                                ? "bg-rose-500/10 border border-rose-500/20"
-                                : "hover:bg-white/[0.04] border border-transparent"
+                                ? "bg-primary/10 border border-primary/20"
+                                : "hover:bg-foreground/[0.04] border border-transparent"
                           }`}
                         >
-                          <FileText size={12} className="text-white/40 mt-0.5 shrink-0" />
+                          <FileText size={12} className="text-foreground/40 mt-0.5 shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs text-white/80 flex items-center gap-2">
+                            <div className="text-xs text-foreground/80 flex items-center gap-2">
                               {ct.name}
                               {!ct.available && (
-                                <span className="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/[0.05] text-white/30">
+                                <span className="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-foreground/[0.05] text-foreground/30">
                                   soon
                                 </span>
                               )}
                             </div>
-                            <div className="text-[10px] font-mono text-white/30 mt-0.5 leading-relaxed">
+                            <div className="text-xs text-foreground/30 mt-0.5 leading-relaxed">
                               {ct.description}
                             </div>
                           </div>
-                          {copyTypeId === ct.id && <Check size={12} className="text-rose-400 shrink-0 mt-1" />}
+                          {copyTypeId === ct.id && <Check size={12} className="text-primary shrink-0 mt-1" />}
                         </button>
                       ))}
                     </div>
@@ -1123,18 +1123,18 @@ export default function CopyEngineAppPage() {
           )}
 
           {/* Product dropdown */}
-          <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
-            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2.5">
+          <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
+            <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2.5">
               2. Product
             </label>
             <div className="relative">
               <button
                 onClick={() => setProductDropdownOpen((s) => !s)}
-                className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 hover:border-white/[0.15] transition-all text-left"
+                className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 hover:border-foreground/[0.15] transition-all text-left"
               >
                 {selectedProduct ? (
                   <>
-                    <div className="w-8 h-8 rounded-md overflow-hidden border border-white/[0.08] shrink-0 bg-white/[0.02]">
+                    <div className="w-8 h-8 rounded-md overflow-hidden border border-foreground/[0.08] shrink-0 bg-foreground/[0.02]">
                       {selectedProduct.productImageUrl ? (
                         <img
                           src={selectedProduct.productImageUrl}
@@ -1143,26 +1143,26 @@ export default function CopyEngineAppPage() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Package size={12} className="text-white/20" />
+                          <Package size={12} className="text-foreground/20" />
                         </div>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm text-white/80 truncate">{selectedProduct.name}</div>
-                      <div className="text-[10px] font-mono text-white/30 truncate">{selectedProduct.category}</div>
+                      <div className="text-sm text-foreground/80 truncate">{selectedProduct.name}</div>
+                      <div className="text-xs text-foreground/30 truncate">{selectedProduct.category}</div>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="w-8 h-8 rounded-md border border-dashed border-white/[0.12] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-md border border-dashed border-foreground/[0.12] flex items-center justify-center shrink-0">
                       {productsLoading ? (
-                        <Loader2 size={12} className="text-white/30 animate-spin" />
+                        <Loader2 size={12} className="text-foreground/30 animate-spin" />
                       ) : (
-                        <Package size={14} className="text-white/20" />
+                        <Package size={14} className="text-foreground/20" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm text-white/30">
+                      <div className="text-sm text-foreground/30">
                         {productsLoading
                           ? "Loading products..."
                           : productsError
@@ -1171,7 +1171,7 @@ export default function CopyEngineAppPage() {
                               ? "No researched products yet"
                               : "Choose a product..."}
                       </div>
-                      <div className="text-[10px] font-mono text-white/15 truncate">
+                      <div className="text-xs text-foreground/15 truncate">
                         {productsError ?? "Only researched products available"}
                       </div>
                     </div>
@@ -1179,7 +1179,7 @@ export default function CopyEngineAppPage() {
                 )}
                 <ChevronDown
                   size={14}
-                  className={`text-white/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`}
+                  className={`text-foreground/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -1189,12 +1189,12 @@ export default function CopyEngineAppPage() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-30"
-                    style={{ background: "#1A1D28" }}
+                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-30"
+                    style={{ background: "var(--card)" }}
                   >
                     <div className="p-1.5 max-h-64 overflow-auto">
                       {researchedProducts.length === 0 && (
-                        <div className="px-3 py-6 text-center text-[11px] font-mono text-white/30">
+                        <div className="px-3 py-6 text-center text-[13px] text-foreground/30">
                           No researched products. Add one from the Products page first.
                         </div>
                       )}
@@ -1208,25 +1208,25 @@ export default function CopyEngineAppPage() {
                           }}
                           className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-all ${
                             selectedProductId === product.id
-                              ? "bg-rose-500/10 border border-rose-500/20"
-                              : "hover:bg-white/[0.04] border border-transparent"
+                              ? "bg-primary/10 border border-primary/20"
+                              : "hover:bg-foreground/[0.04] border border-transparent"
                           }`}
                         >
-                          <div className="w-8 h-8 rounded-md overflow-hidden border border-white/[0.06] shrink-0 bg-white/[0.02]">
+                          <div className="w-8 h-8 rounded-md overflow-hidden border border-foreground/[0.06] shrink-0 bg-foreground/[0.02]">
                             {product.productImageUrl ? (
                               <img src={product.productImageUrl} alt={product.name} className="w-full h-full object-contain" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
-                                <Package size={11} className="text-white/20" />
+                                <Package size={11} className="text-foreground/20" />
                               </div>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs text-white/80 truncate">{product.name}</div>
-                            <div className="text-[10px] font-mono text-white/30 truncate">{product.category}</div>
+                            <div className="text-xs text-foreground/80 truncate">{product.name}</div>
+                            <div className="text-xs text-foreground/30 truncate">{product.category}</div>
                           </div>
                           {selectedProductId === product.id && (
-                            <Check size={12} className="text-rose-400 shrink-0" />
+                            <Check size={12} className="text-primary shrink-0" />
                           )}
                         </button>
                       ))}
@@ -1239,26 +1239,26 @@ export default function CopyEngineAppPage() {
 
           {/* Angle dropdown */}
           <div
-            className={`rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 transition-opacity ${
+            className={`rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4 transition-opacity ${
               selectedProduct ? "" : "opacity-50 pointer-events-none"
             }`}
           >
-            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2.5">
+            <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2.5">
               3. Angle
             </label>
             <div className="relative">
               <button
                 onClick={() => setAngleDropdownOpen((s) => !s)}
                 disabled={!selectedProduct}
-                className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 hover:border-white/[0.15] transition-all text-left disabled:cursor-not-allowed"
+                className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 hover:border-foreground/[0.15] transition-all text-left disabled:cursor-not-allowed"
               >
-                <Layers size={14} className="text-white/30 shrink-0" />
-                <span className={`text-sm flex-1 truncate ${selectedAngleName ? "text-white/80" : "text-white/30"}`}>
+                <Layers size={14} className="text-foreground/30 shrink-0" />
+                <span className={`text-sm flex-1 truncate ${selectedAngleName ? "text-foreground/80" : "text-foreground/30"}`}>
                   {selectedAngleName || (selectedProduct ? "Pick an angle..." : "Pick a product first")}
                 </span>
                 <ChevronDown
                   size={14}
-                  className={`text-white/30 transition-transform ${angleDropdownOpen ? "rotate-180" : ""}`}
+                  className={`text-foreground/30 transition-transform ${angleDropdownOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -1268,12 +1268,12 @@ export default function CopyEngineAppPage() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-30"
-                    style={{ background: "#1A1D28" }}
+                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-30"
+                    style={{ background: "var(--card)" }}
                   >
                     <div className="p-1.5 max-h-64 overflow-auto">
                       {productAngles.length === 0 && (
-                        <div className="px-3 py-6 text-center text-[11px] font-mono text-white/30">
+                        <div className="px-3 py-6 text-center text-[13px] text-foreground/30">
                           No angles extracted for this product yet.
                         </div>
                       )}
@@ -1287,16 +1287,16 @@ export default function CopyEngineAppPage() {
                           }}
                           className={`w-full flex items-start gap-3 px-3 py-2 rounded-md text-left transition-all ${
                             selectedAngleName === angle.name
-                              ? "bg-rose-500/10 border border-rose-500/20"
-                              : "hover:bg-white/[0.04] border border-transparent"
+                              ? "bg-primary/10 border border-primary/20"
+                              : "hover:bg-foreground/[0.04] border border-transparent"
                           }`}
                         >
-                          <div className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-mono font-bold bg-white/[0.05] text-white/30 shrink-0 mt-0.5">
+                          <div className="w-5 h-5 rounded flex items-center justify-center text-xs font-semibold bg-foreground/[0.05] text-foreground/30 shrink-0 mt-0.5">
                             {i + 1}
                           </div>
-                          <span className="text-xs text-white/70 flex-1 leading-relaxed">{angle.name}</span>
+                          <span className="text-xs text-foreground/70 flex-1 leading-relaxed">{angle.name}</span>
                           {selectedAngleName === angle.name && (
-                            <Check size={12} className="text-rose-400 shrink-0 mt-1" />
+                            <Check size={12} className="text-primary shrink-0 mt-1" />
                           )}
                         </button>
                       ))}
@@ -1308,47 +1308,47 @@ export default function CopyEngineAppPage() {
           </div>
 
           {/* Front-End Offer textarea — required. Drives the closing CTA block. */}
-          <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
-            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
+          <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
+            <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
               <BadgePercent size={10} />
               4. Front-End Offer
-              <span className="ml-auto text-rose-300/60 normal-case tracking-normal">required</span>
+              <span className="ml-auto text-primary/60 normal-case tracking-normal">required</span>
             </label>
             <textarea
               value={offer}
               onChange={(e) => setOffer(e.target.value)}
               placeholder={`e.g. "Up to 58% off + free shaker bottle + free shipping over $50 + 30-day money-back guarantee"`}
               rows={3}
-              className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 text-[12px] text-white/85 placeholder:text-white/25 outline-none resize-y leading-relaxed focus:border-rose-500/30 transition-colors font-mono"
+              className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none resize-y leading-relaxed focus:border-primary/30 transition-colors"
               style={{ minHeight: "70px", maxHeight: "200px" }}
             />
-            <div className="text-[10px] font-mono text-white/25 mt-2 leading-relaxed">
+            <div className="text-xs text-foreground/25 mt-2 leading-relaxed">
               Discount %, free gifts, bonuses, guarantee — Claude weaves this
               into the closing CTA block instead of inventing numbers.
             </div>
           </div>
 
           {/* Language dropdown */}
-          <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
-            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
+          <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
+            <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
               <Globe size={10} />
               5. Output Language
             </label>
             <div className="relative">
               <button
                 onClick={() => setLangDropdownOpen((s) => !s)}
-                className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 hover:border-white/[0.15] transition-all text-left"
+                className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 hover:border-foreground/[0.15] transition-all text-left"
               >
                 <span className="text-base shrink-0">{selectedLang.flag}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-white/80">{selectedLang.label}</div>
-                  <div className="text-[10px] font-mono text-white/30">
+                  <div className="text-sm text-foreground/80">{selectedLang.label}</div>
+                  <div className="text-xs text-foreground/30">
                     The entire output is written in this language
                   </div>
                 </div>
                 <ChevronDown
                   size={14}
-                  className={`text-white/30 transition-transform ${langDropdownOpen ? "rotate-180" : ""}`}
+                  className={`text-foreground/30 transition-transform ${langDropdownOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -1358,8 +1358,8 @@ export default function CopyEngineAppPage() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-30"
-                    style={{ background: "#1A1D28" }}
+                    className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-30"
+                    style={{ background: "var(--card)" }}
                   >
                     <div className="p-1.5 max-h-64 overflow-auto">
                       {LANGUAGES.map((lang) => (
@@ -1372,14 +1372,14 @@ export default function CopyEngineAppPage() {
                           }}
                           className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-all ${
                             selectedLanguage === lang.code
-                              ? "bg-rose-500/10 border border-rose-500/20"
-                              : "hover:bg-white/[0.04] border border-transparent"
+                              ? "bg-primary/10 border border-primary/20"
+                              : "hover:bg-foreground/[0.04] border border-transparent"
                           }`}
                         >
                           <span className="text-base shrink-0">{lang.flag}</span>
-                          <span className="text-xs text-white/70 flex-1">{lang.label}</span>
+                          <span className="text-xs text-foreground/70 flex-1">{lang.label}</span>
                           {selectedLanguage === lang.code && (
-                            <Check size={12} className="text-rose-400 shrink-0" />
+                            <Check size={12} className="text-primary shrink-0" />
                           )}
                         </button>
                       ))}
@@ -1391,11 +1391,11 @@ export default function CopyEngineAppPage() {
           </div>
 
           {/* Guidance textarea — always optional, shown in both modes */}
-          <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
-            <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
+          <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
+            <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2.5 flex items-center gap-1.5">
               <Lightbulb size={10} />
               6. Guidance
-              <span className="ml-auto text-white/30 normal-case tracking-normal">optional</span>
+              <span className="ml-auto text-foreground/30 normal-case tracking-normal">optional</span>
             </label>
             <textarea
               value={guidance}
@@ -1406,10 +1406,10 @@ export default function CopyEngineAppPage() {
                   : "Optional: must-include phrases, claims to anchor on, tone tweaks, sections to emphasize, things to avoid..."
               }
               rows={5}
-              className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 text-[12px] text-white/85 placeholder:text-white/25 outline-none resize-y leading-relaxed focus:border-rose-500/30 transition-colors font-mono"
+              className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none resize-y leading-relaxed focus:border-primary/30 transition-colors"
               style={{ minHeight: "90px", maxHeight: "240px" }}
             />
-            <div className="text-[10px] font-mono text-white/25 mt-2 leading-relaxed">
+            <div className="text-xs text-foreground/25 mt-2 leading-relaxed">
               Skip this for a clean run, or drop in steering notes Claude must respect.
             </div>
           </div>
@@ -1418,12 +1418,12 @@ export default function CopyEngineAppPage() {
           <button
             onClick={handleGenerate}
             disabled={!canGenerate}
-            className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-mono text-xs uppercase tracking-wider transition-all ${
+            className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full text-xs transition-all ${
               canGenerate
-                ? "bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 cursor-pointer"
-                : "bg-white/[0.03] text-white/25 border border-white/[0.06] cursor-not-allowed"
+                ? "bg-primary text-primary-foreground border border-primary hover:bg-primary/90 cursor-pointer"
+                : "bg-foreground/[0.03] text-foreground/25 border border-foreground/[0.06] cursor-not-allowed"
             }`}
-            style={canGenerate ? { boxShadow: "0 0 18px rgba(244,63,94,0.18)" } : {}}
+            style={canGenerate ? { boxShadow: "none" } : {}}
           >
             {generating ? (
               <>
@@ -1445,19 +1445,19 @@ export default function CopyEngineAppPage() {
           </button>
 
           {genError && (
-            <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-3 flex items-start gap-2">
-              <AlertTriangle size={12} className="text-rose-400 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-rose-300 font-mono break-words leading-relaxed">{genError}</p>
+            <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 flex items-start gap-2">
+              <AlertTriangle size={12} className="text-destructive shrink-0 mt-0.5" />
+              <p className="text-[13px] text-destructive break-words leading-relaxed">{genError}</p>
             </div>
           )}
         </aside>
 
         {/* ─── Right: output + chat ─── */}
-        <main className="flex flex-col overflow-hidden" style={{ background: "#0A0C10" }}>
+        <main className="flex flex-col overflow-hidden" style={{ background: "var(--background)" }}>
           {/* Output toolbar */}
-          <div className="h-12 border-b border-white/[0.06] flex items-center px-5 gap-3 shrink-0">
-            <div className="text-[11px] font-mono text-white/40 uppercase tracking-wider flex items-center gap-2">
-              <FileText size={12} className="text-white/30" />
+          <div className="h-12 border-b border-foreground/[0.06] flex items-center px-5 gap-3 shrink-0">
+            <div className="text-[11px] font-mono text-foreground/40 uppercase tracking-wider flex items-center gap-2">
+              <FileText size={12} className="text-foreground/30" />
               {draft
                 ? mode === "rewrite"
                   ? "Rewritten Copy"
@@ -1465,7 +1465,7 @@ export default function CopyEngineAppPage() {
                 : "Output"}
             </div>
             {draft && selectedAngle && (
-              <div className="text-[10px] font-mono text-white/25 truncate">
+              <div className="text-xs text-foreground/25 truncate">
                 · {selectedAngle.name}
               </div>
             )}
@@ -1473,7 +1473,7 @@ export default function CopyEngineAppPage() {
               <button
                 onClick={handleCopyAll}
                 disabled={!draft || generating}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08] hover:text-white/80 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-foreground/[0.04] text-foreground/50 border border-foreground/[0.06] hover:bg-foreground/[0.08] hover:text-foreground/80 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <CopyIcon size={11} />
                 Copy
@@ -1481,10 +1481,10 @@ export default function CopyEngineAppPage() {
               <button
                 onClick={() => void handleSaveToAssets()}
                 disabled={!draft || generating || savingToAssets || savedToAssets || !activeBrandId}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-mono uppercase tracking-wider transition-all disabled:cursor-not-allowed ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all disabled:cursor-not-allowed ${
                   savedToAssets
-                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                    : "bg-rose-500/10 text-rose-300 border border-rose-500/20 hover:bg-rose-500/20 disabled:opacity-30"
+                    ? "bg-ok/15 text-ok border border-ok/30"
+                    : "bg-primary text-primary-foreground border border-primary hover:bg-primary/90 disabled:opacity-30"
                 }`}
               >
                 {savingToAssets ? (
@@ -1507,11 +1507,11 @@ export default function CopyEngineAppPage() {
             {autorun && !autorunStalled && !draft && !generating && (
               <div className="h-full flex items-center justify-center">
                 <div className="max-w-md text-center">
-                  <Loader2 size={24} className="text-rose-400 animate-spin mx-auto mb-3" />
-                  <div className="text-[12px] font-mono text-white/50">
+                  <Loader2 size={24} className="text-primary animate-spin mx-auto mb-3" />
+                  <div className="text-[12px] text-foreground/50">
                     Preparing rewrite — fetching transcript &amp; offer…
                   </div>
-                  <div className="text-[10px] font-mono text-white/25 mt-1.5">
+                  <div className="text-xs text-foreground/25 mt-1.5">
                     The rewrite starts automatically once both are ready.
                   </div>
                 </div>
@@ -1524,16 +1524,16 @@ export default function CopyEngineAppPage() {
                   <div
                     className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center"
                     style={{
-                      background: "linear-gradient(135deg, rgba(244,63,94,0.15), rgba(244,63,94,0.02))",
-                      border: "1px solid rgba(244,63,94,0.25)",
+                      background: "linear-gradient(135deg,rgba(200,242,90,0.15),rgba(200,242,90,0.02))",
+                      border: "1px solid rgba(200,242,90,0.25)",
                     }}
                   >
-                    <Type size={20} className="text-rose-400" />
+                    <Type size={20} className="text-primary" />
                   </div>
-                  <h3 className="text-base font-bold text-white/80 mb-2">Generate your first draft</h3>
-                  <p className="text-[12px] text-white/40 leading-relaxed font-mono">
+                  <h3 className="text-base font-medium text-foreground/80 mb-2">Generate your first draft</h3>
+                  <p className="text-[12px] text-foreground/40 leading-relaxed">
                     Pick a copy type, product, and angle on the left — then click
-                    <span className="text-rose-300"> Generate</span>. The draft
+                    <span className="text-primary"> Generate</span>. The draft
                     appears here. Use the chat box at the bottom to iterate.
                   </p>
                 </div>
@@ -1543,13 +1543,13 @@ export default function CopyEngineAppPage() {
             {generating && !draft && (
               <div className="h-full flex items-center justify-center">
                 <div className="text-center">
-                  <Loader2 size={28} className="text-rose-400 animate-spin mx-auto mb-3" />
-                  <div className="text-[12px] font-mono text-white/40">
+                  <Loader2 size={28} className="text-primary animate-spin mx-auto mb-3" />
+                  <div className="text-[12px] text-foreground/40">
                     {mode === "rewrite"
                       ? "Rewriting your copy..."
                       : `Drafting ${selectedCopyType?.name?.toLowerCase() ?? "copy"}...`}
                   </div>
-                  <div className="text-[10px] font-mono text-white/25 mt-1.5">
+                  <div className="text-xs text-foreground/25 mt-1.5">
                     claude-opus-4-7 · this can take 60–120 seconds
                   </div>
                 </div>
@@ -1572,7 +1572,7 @@ export default function CopyEngineAppPage() {
 
           {/* Chat / feedback bar */}
           {draft && (
-            <div className="border-t border-white/[0.06] shrink-0" style={{ background: "#0D0F12" }}>
+            <div className="border-t border-foreground/[0.06] shrink-0" style={{ background: "var(--background)" }}>
               {chatHistory.length > 0 && (
                 <div className="px-5 pt-4 pb-2 max-h-[180px] overflow-auto space-y-2">
                   {chatHistory.map((m, i) => (
@@ -1583,8 +1583,8 @@ export default function CopyEngineAppPage() {
                       <div
                         className={`max-w-[80%] rounded-xl px-3 py-2 text-[11px] leading-relaxed ${
                           m.role === "user"
-                            ? "bg-rose-500/15 text-rose-100 border border-rose-500/20"
-                            : "bg-white/[0.04] text-white/60 border border-white/[0.06]"
+                            ? "bg-primary/15 text-primary border border-primary/20"
+                            : "bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.06]"
                         }`}
                       >
                         {m.content}
@@ -1594,8 +1594,8 @@ export default function CopyEngineAppPage() {
                 </div>
               )}
               <div className="p-4 flex items-end gap-2">
-                <div className="flex-1 flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 focus-within:border-rose-500/30">
-                  <MessageSquare size={13} className="text-white/30 shrink-0" />
+                <div className="flex-1 flex items-center gap-2 bg-foreground/[0.04] border border-foreground/[0.08] rounded-lg px-3 py-2 focus-within:border-primary/30">
+                  <MessageSquare size={13} className="text-foreground/30 shrink-0" />
                   <textarea
                     value={feedbackInput}
                     onChange={(e) => setFeedbackInput(e.target.value)}
@@ -1607,14 +1607,14 @@ export default function CopyEngineAppPage() {
                     }}
                     placeholder="Suggest a change — e.g. 'make headline #3 punchier' or 'add a section about quick wins'"
                     rows={1}
-                    className="flex-1 bg-transparent text-[12px] text-white/85 placeholder:text-white/25 outline-none resize-none leading-relaxed"
+                    className="flex-1 bg-transparent text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none resize-none leading-relaxed"
                     style={{ minHeight: "20px", maxHeight: "120px" }}
                   />
                 </div>
                 <button
                   onClick={() => void handleSendFeedback()}
                   disabled={!feedbackInput.trim() || generating}
-                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition-all text-[11px] font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-full bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all text-xs disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Send feedback (⌘/Ctrl + Enter)"
                 >
                   {generating ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
@@ -1623,7 +1623,7 @@ export default function CopyEngineAppPage() {
                 <button
                   onClick={handleGenerate}
                   disabled={generating || !canGenerate}
-                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-lg bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08] hover:text-white/80 transition-all text-[11px] font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-full bg-foreground/[0.04] text-foreground/50 border border-foreground/[0.06] hover:bg-foreground/[0.08] hover:text-foreground/80 transition-all text-xs disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Regenerate from scratch (ignores chat history)"
                 >
                   <RefreshCw size={12} />

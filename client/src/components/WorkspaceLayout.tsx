@@ -4,6 +4,7 @@
  * Dark background (#0D0F12), Cyan accent (#00D4FF)
  * JetBrains Mono for labels, Inter for body
  */
+import { InanaLogo } from "./InanaLogo";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -137,25 +138,25 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
     <div
       className="min-h-screen flex"
       style={{
-        background: "linear-gradient(180deg, #0D0F12 0%, #131620 100%)",
-        fontFamily: "'Inter', sans-serif",
-        color: "#E2E8F0",
+        background: "linear-gradient(180deg, var(--background) 0%, var(--card) 100%)",
+        color: "var(--foreground)",
       }}
     >
       {/* Sidebar */}
       <motion.aside
         animate={{ width: collapsed ? 64 : 220 }}
         transition={{ duration: 0.2, ease: "easeInOut" }}
-        className="h-screen sticky top-0 border-r border-white/[0.06] flex flex-col shrink-0 overflow-hidden"
-        style={{ background: "#0A0C0F" }}
+        className="h-screen sticky top-0 border-r border-foreground/[0.06] flex flex-col shrink-0 overflow-hidden"
+        style={{ background: "var(--background)" }}
       >
-        {/* Brand Header — click to switch brand or add new. */}
-        <BrandSwitcher collapsed={collapsed} />
+        <div className={`flex items-center h-14 shrink-0 ${collapsed ? "justify-center" : "px-4"}`}>
+          <InanaLogo compact={collapsed} />
+        </div>
 
         {/* Navigation */}
         <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
           {!collapsed && (
-            <div className="text-[9px] font-mono text-white/20 uppercase tracking-widest px-3 py-2 mb-1">
+            <div className="text-[10px] font-mono text-foreground/20 uppercase tracking-widest px-3 py-2 mb-1">
               Navigation
             </div>
           )}
@@ -167,45 +168,45 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                 <button
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs transition-all group relative ${
                     active
-                      ? "bg-cyan-500/10 text-cyan-400"
-                      : "text-white/40 hover:text-white/70 hover:bg-white/[0.03]"
+                      ? "bg-primary/10 text-primary"
+                      : "text-foreground/40 hover:text-foreground/70 hover:bg-foreground/[0.03]"
                   }`}
                 >
-                  <Icon size={16} className={`shrink-0 ${active ? "text-cyan-400" : "text-white/40 group-hover:text-white/60"}`} />
+                  <Icon size={16} className={`shrink-0 ${active ? "text-primary" : "text-foreground/40 group-hover:text-foreground/60"}`} />
                   <AnimatePresence>
                     {!collapsed && (
                       <motion.span
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: "auto" }}
                         exit={{ opacity: 0, width: 0 }}
-                        className="font-mono tracking-wide overflow-hidden whitespace-nowrap"
+                        className=" overflow-hidden whitespace-nowrap"
                       >
                         {item.label}
                       </motion.span>
                     )}
                   </AnimatePresence>
                   {(item.id === "performance" || item.id === "retention" || item.id === "creatives") && performanceLocked && !collapsed && (
-                    <Lock size={11} className="ml-auto shrink-0 text-white/25" aria-label="Locked for this brand" />
+                    <Lock size={11} className="ml-auto shrink-0 text-foreground/25" aria-label="Locked for this brand" />
                   )}
                   {item.id === "dashboard" && runningJobs > 0 && !collapsed && (
-                    <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-cyan-400/20 text-cyan-300 text-[10px] font-mono px-1">
+                    <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-primary/20 text-primary text-xs px-1">
                       {runningJobs}
                     </span>
                   )}
                   {/* Collapsed sidebar has no room for a count — show a passive running dot. */}
                   {item.id === "dashboard" && runningJobs > 0 && collapsed && (
-                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary" />
                   )}
                   {active && (
                     <motion.div
                       layoutId="sidebar-active"
-                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-cyan-400"
-                      style={{ boxShadow: "0 0 8px rgba(0,212,255,0.5)" }}
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-primary"
+                      style={{ boxShadow: "none" }}
                     />
                   )}
                   {/* Tooltip for collapsed state */}
                   {collapsed && (
-                    <div className="absolute left-full ml-2 px-2 py-1 rounded bg-[#1A1D23] border border-white/[0.08] text-[10px] font-mono text-white/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                    <div className="absolute left-full ml-2 px-2 py-1 rounded bg-card border border-foreground/[0.08] text-xs text-foreground/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                       {item.label}
                     </div>
                   )}
@@ -215,26 +216,29 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
           })}
         </nav>
 
+        {/* Workspace picker — sits right above the user row; its menu opens upward. */}
+        <BrandSwitcher collapsed={collapsed} />
+
         {/* User Profile Row — sits above System block. Single source of
             truth for the signed-in user's identity in the workspace shell.
             Click to navigate to Settings; the LogOut icon signs out. */}
         {user && (
-          <div className="border-t border-white/[0.06] p-2">
+          <div className="border-t border-foreground/[0.06] p-2">
             {!collapsed ? (
-              <div className="flex items-center gap-2 px-2 py-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                <div className="w-7 h-7 rounded-full bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 text-[11px] font-medium shrink-0">
+              <div className="flex items-center gap-2 px-2 py-2 rounded-lg bg-foreground/[0.02] border border-foreground/[0.04]">
+                <div className="w-7 h-7 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-primary text-[11px] font-medium shrink-0">
                   {user.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] text-white/85 truncate leading-tight">{user.name}</div>
-                  <div className="text-[9px] font-mono text-white/40 flex items-center gap-1 mt-0.5">
-                    {role === "admin" ? <Crown size={9} className="text-amber-400" /> : <Shield size={9} />}
+                  <div className="text-[11px] text-foreground/85 truncate leading-tight">{user.name}</div>
+                  <div className="text-[11px] text-foreground/40 flex items-center gap-1 mt-0.5">
+                    {role === "admin" ? <Crown size={9} className="text-warning" /> : <Shield size={9} />}
                     <span className="uppercase tracking-wider">{role ?? "—"}</span>
                   </div>
                 </div>
                 <button
                   onClick={() => void logout()}
-                  className="p-1.5 rounded text-white/30 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                  className="p-1.5 rounded-full text-foreground/30 hover:text-destructive hover:bg-destructive/10 transition-all"
                   title="Sign out"
                 >
                   <LogOut size={12} />
@@ -243,11 +247,11 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             ) : (
               <button
                 onClick={() => void logout()}
-                className="w-full flex items-center justify-center py-2 rounded-lg text-white/30 hover:text-rose-400 hover:bg-rose-500/10 transition-all group relative"
+                className="w-full flex items-center justify-center py-2 rounded-full text-foreground/30 hover:text-destructive hover:bg-destructive/10 transition-all group relative"
                 title="Sign out"
               >
                 <LogOut size={13} />
-                <div className="absolute left-full ml-2 px-2 py-1 rounded bg-[#1A1D23] border border-white/[0.08] text-[10px] font-mono text-white/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <div className="absolute left-full ml-2 px-2 py-1 rounded bg-card border border-foreground/[0.08] text-xs text-foreground/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Sign out — {user.name}
                 </div>
               </button>
@@ -256,9 +260,9 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
         )}
 
         {/* Bottom Section */}
-        <div className="border-t border-white/[0.06] p-2 space-y-1">
+        <div className="border-t border-foreground/[0.06] p-2 space-y-1">
           {!collapsed && (
-            <div className="text-[9px] font-mono text-white/20 uppercase tracking-widest px-3 py-1 mb-1">
+            <div className="text-[10px] font-mono text-foreground/20 uppercase tracking-widest px-3 py-1 mb-1">
               System
             </div>
           )}
@@ -266,24 +270,24 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             <button
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-all group relative ${
                 settingsActive
-                  ? "bg-cyan-500/10 text-cyan-400"
-                  : "text-white/30 hover:text-white/50 hover:bg-white/[0.03]"
+                  ? "bg-primary/10 text-primary"
+                  : "text-foreground/30 hover:text-foreground/50 hover:bg-foreground/[0.03]"
               }`}
             >
-              <Settings size={14} className={`shrink-0 ${settingsActive ? "text-cyan-400" : ""}`} />
-              {!collapsed && <span className="font-mono tracking-wide">Settings</span>}
+              <Settings size={14} className={`shrink-0 ${settingsActive ? "text-primary" : ""}`} />
+              {!collapsed && <span className="">Settings</span>}
               {collapsed && (
-                <div className="absolute left-full ml-2 px-2 py-1 rounded bg-[#1A1D23] border border-white/[0.08] text-[10px] font-mono text-white/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <div className="absolute left-full ml-2 px-2 py-1 rounded bg-card border border-foreground/[0.08] text-xs text-foreground/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Settings
                 </div>
               )}
             </button>
           </Link>
-          <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs text-white/30 hover:text-white/50 hover:bg-white/[0.03] transition-all group relative">
+          <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs text-foreground/30 hover:text-foreground/50 hover:bg-foreground/[0.03] transition-all group relative">
             <HelpCircle size={14} className="shrink-0" />
-            {!collapsed && <span className="font-mono tracking-wide">Help</span>}
+            {!collapsed && <span className="">Help</span>}
             {collapsed && (
-              <div className="absolute left-full ml-2 px-2 py-1 rounded bg-[#1A1D23] border border-white/[0.08] text-[10px] font-mono text-white/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+              <div className="absolute left-full ml-2 px-2 py-1 rounded bg-card border border-foreground/[0.08] text-xs text-foreground/60 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                 Help
               </div>
             )}
@@ -292,7 +296,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
           {/* Collapse Toggle */}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="w-full flex items-center justify-center py-2 rounded-lg text-white/20 hover:text-white/40 hover:bg-white/[0.03] transition-all mt-1"
+            className="w-full flex items-center justify-center py-2 rounded-full text-foreground/20 hover:text-foreground/40 hover:bg-foreground/[0.03] transition-all mt-1"
           >
             {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
           </button>

@@ -49,11 +49,11 @@ function JumpNav() {
     <div ref={slot} className="h-[41px]">
       <nav
         aria-label="Sections"
-        className="z-20 h-[41px] flex items-center gap-1 overflow-x-auto scrollbar-thin bg-[#0D0F12]/95 backdrop-blur border-b border-white/[0.06]"
+        className="z-20 h-[41px] flex items-center gap-1 overflow-x-auto scrollbar-thin bg-background/95 backdrop-blur border-b border-foreground/[0.06]"
         style={pin ? { position: "fixed", top: 0, left: pin.left, width: pin.width } : undefined}
       >
         {LINKS.map((l) => (
-          <button key={l.id} type="button" onClick={() => jump(l.id)} className="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-mono text-white/50 hover:text-cyan-300 hover:bg-white/[0.04] transition-colors">
+          <button key={l.id} type="button" onClick={() => jump(l.id)} className="shrink-0 px-2.5 py-1 rounded-full text-xs text-foreground/50 hover:text-primary hover:bg-foreground/[0.04] transition-colors">
             {l.label}
           </button>
         ))}
@@ -101,14 +101,14 @@ export default function RetentionPage() {
     <div className="p-8 space-y-8">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Retention / Repeat purchases and subscriptions</div>
-          <h1 className="text-lg font-semibold text-white/90 mt-1">{activeBrand?.name ?? "Brand"}</h1>
-          <p className="text-xs text-white/40 font-mono mt-1">
+          <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Retention / Repeat purchases and subscriptions</div>
+          <h1 className="text-lg font-medium text-foreground/90 mt-1">{activeBrand?.name ?? "Brand"}</h1>
+          <p className="text-[13px] text-foreground/40 mt-1">
             {regLabel ? `Market: ${regLabel}` : "All markets"} · Shopify orders{running ? " · syncing…" : ""} ·{" "}
-            <Link href="/workspace/performance" className="text-cyan-300/70 hover:text-cyan-300">data sources and refresh are on Performance</Link>
+            <Link href="/workspace/performance" className="text-primary/70 hover:text-primary">data sources and refresh are on Performance</Link>
           </p>
         </div>
-        <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-white/35">
+        <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">
           Country
           <select className={selectCls} value={country} onChange={(e) => setCountry(e.target.value as RegionKey | "")}>
             <option value="">Total</option>
@@ -120,22 +120,22 @@ export default function RetentionPage() {
       <JumpNav />
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-mono text-rose-300">
+        <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] text-destructive">
           <AlertTriangle size={13} /> {error}
         </div>
       )}
 
       {source === null ? (
-        !error && <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
+        !error && <div className="flex items-center gap-2 text-foreground/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
       ) : source !== "live" ? (
-        <p className="text-xs font-mono text-white/45">Retention needs live data: connect Shopify under Performance → Data sources.</p>
+        <p className="text-[13px] text-foreground/45">Retention needs live data: connect Shopify under Performance → Data sources.</p>
       ) : (
         <>
           <RetentionView brandId={activeBrandId} region={country || null} currency={currency} tz={tz} syncing={running} reloadKey={data?.now ?? 0} />
-          <section id={OFFERS_ID} className="scroll-mt-16 space-y-4 pt-4 border-t border-white/[0.06]">
+          <section id={OFFERS_ID} className="scroll-mt-16 space-y-4 pt-4 border-t border-foreground/[0.06]">
             <div>
-              <h2 className="text-sm font-semibold text-white/85">Offer economics</h2>
-              <p className="text-[11px] font-mono text-white/40 mt-0.5">Which front-end offer is worth buying customers for: gross profit per customer against what a new customer cost.</p>
+              <h2 className="text-sm font-medium text-foreground/85">Offer economics</h2>
+              <p className="text-[13px] text-foreground/40 mt-0.5">Which front-end offer is worth buying customers for: gross profit per customer against what a new customer cost.</p>
             </div>
             <OfferEconomicsView
               brandId={activeBrandId}

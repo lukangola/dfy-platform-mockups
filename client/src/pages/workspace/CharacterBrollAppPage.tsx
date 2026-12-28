@@ -50,17 +50,17 @@ const CATEGORY_ORDER: CharacterBrollCategory[] = [
 ];
 
 const CATEGORY_META: Record<CharacterBrollCategory, { label: string; color: string }> = {
-  "Hook / Scroll-Stopper": { label: "Hook", color: "#F472B6" },
-  "Problem": { label: "Problem", color: "#F87171" },
-  "Failed Solution": { label: "Failed Solution", color: "#FB923C" },
-  "Product": { label: "Product", color: "#00D4FF" },
-  "Authority / Credibility": { label: "Authority", color: "#A78BFA" },
-  "Emotional Payoff / Transformation": { label: "Payoff", color: "#34D399" },
-  "Lifestyle / Context": { label: "Lifestyle", color: "#FBBF24" },
+  "Hook / Scroll-Stopper": { label: "Hook", color: "var(--muted-foreground)" },
+  "Problem": { label: "Problem", color: "var(--muted-foreground)" },
+  "Failed Solution": { label: "Failed Solution", color: "var(--muted-foreground)" },
+  "Product": { label: "Product", color: "var(--muted-foreground)" },
+  "Authority / Credibility": { label: "Authority", color: "var(--muted-foreground)" },
+  "Emotional Payoff / Transformation": { label: "Payoff", color: "var(--muted-foreground)" },
+  "Lifestyle / Context": { label: "Lifestyle", color: "var(--muted-foreground)" },
 };
 
 function metaFor(category: string): { label: string; color: string } {
-  return CATEGORY_META[category as CharacterBrollCategory] ?? { label: category, color: "#64748B" };
+  return CATEGORY_META[category as CharacterBrollCategory] ?? { label: category, color: "var(--muted-foreground)" };
 }
 
 type MediaStatus = "idle" | "generating" | "ready" | "failed";
@@ -153,19 +153,19 @@ function ShotListProgressBar() {
   }, []);
   return (
     <div className="mb-2">
-      <div className="flex items-center justify-between text-[10px] font-mono text-white/40 mb-1">
+      <div className="flex items-center justify-between text-xs text-foreground/40 mb-1">
         <span className="uppercase tracking-widest flex items-center gap-2">
-          <Loader2 size={11} className="animate-spin text-cyan-400" />
+          <Loader2 size={11} className="animate-spin text-primary" />
           Writing the shot list…
         </span>
         <span>{pct}%</span>
       </div>
-      <div className="h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
+      <div className="h-1.5 rounded-full bg-foreground/[0.04] overflow-hidden">
         <motion.div
           className="h-full rounded-full"
           style={{
-            background: "linear-gradient(90deg, #00D4FF, #0099CC)",
-            boxShadow: "0 0 8px rgba(0,212,255,0.3)",
+            background: "linear-gradient(90deg, var(--primary), var(--primary))",
+            boxShadow: "none",
           }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.4 }}
@@ -178,20 +178,20 @@ function ShotListProgressBar() {
 function ApprovalBadge({ approval, kind }: { approval: Approval; kind: "image" | "video" }) {
   if (approval === "approved") {
     return (
-      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
+      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-ok/15 text-ok border-ok/30">
         {kind === "image" ? "Approved" : "Approved"}
       </span>
     );
   }
   if (approval === "rejected") {
     return (
-      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-rose-500/15 text-rose-400 border-rose-500/30">
+      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-destructive/15 text-destructive border-destructive/30">
         Rejected
       </span>
     );
   }
   return (
-    <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border-amber-500/30">
+    <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-warning/15 text-warning border-warning/30">
       Pending
     </span>
   );
@@ -1800,21 +1800,21 @@ export default function CharacterBrollAppPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ color: "#E2E8F0" }}>
+    <div className="min-h-screen flex flex-col" style={{ color: "var(--foreground)" }}>
       {/* Top Bar */}
-      <header className="h-12 border-b border-white/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "#0D0F12" }}>
+      <header className="h-12 border-b border-foreground/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "var(--background)" }}>
         <Link href="/workspace/apps">
-          <button className="flex items-center gap-2 text-white/40 hover:text-cyan-400 transition-colors text-sm">
+          <button className="flex items-center gap-2 text-foreground/40 hover:text-primary transition-colors text-sm">
             <ArrowLeft size={14} />
-            <span className="font-mono text-xs">APPS</span>
+            <span className=" text-[13px]">APPS</span>
           </button>
         </Link>
-        <div className="w-px h-5 bg-white/10" />
+        <div className="w-px h-5 bg-foreground/10" />
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded bg-pink-500/20 flex items-center justify-center">
-            <User size={12} className="text-pink-400" />
+          <div className="w-6 h-6 rounded bg-muted flex items-center justify-center">
+            <User size={12} className="text-muted-foreground" />
           </div>
-          <span className="font-mono text-xs text-white/60 tracking-wider">CHARACTER B-ROLL</span>
+          <span className=" text-[13px] text-foreground/60">CHARACTER B-ROLL</span>
         </div>
 
         {/* Step Indicator */}
@@ -1829,25 +1829,25 @@ export default function CharacterBrollAppPage() {
               className="flex items-center gap-1.5 group disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <div
-                className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-mono font-bold transition-all ${
+                className={`w-6 h-6 rounded flex items-center justify-center text-xs font-semibold transition-all ${
                   i === currentStep
-                    ? "bg-cyan-500/20 text-cyan-400 shadow-[0_0_12px_rgba(0,212,255,0.3)]"
+                    ? "bg-primary/20 text-primary shadow-[0_0_12px_rgba(200,242,90,0.3)]"
                     : i < currentStep
-                    ? "bg-emerald-500/15 text-emerald-400"
-                    : "bg-white/5 text-white/30"
+                    ? "bg-ok/15 text-ok"
+                    : "bg-foreground/5 text-foreground/30"
                 }`}
               >
                 {i < currentStep ? <Check size={10} /> : i + 1}
               </div>
               <span
-                className={`text-[10px] font-mono tracking-wider hidden md:block ${
-                  i === currentStep ? "text-cyan-400" : "text-white/30"
+                className={`text-xs hidden md:block ${
+                  i === currentStep ? "text-primary" : "text-foreground/30"
                 }`}
               >
                 {step}
               </span>
               {i < STEPS.length - 1 && (
-                <ChevronRight size={10} className="text-white/10 mx-1" />
+                <ChevronRight size={10} className="text-foreground/10 mx-1" />
               )}
             </button>
           ))}
@@ -1858,18 +1858,18 @@ export default function CharacterBrollAppPage() {
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar — Category Filter (hidden on input and shot-list steps) */}
         {currentStep > 1 && uiShots.length > 0 && (
-          <aside className="w-52 border-r border-white/[0.06] p-3 flex flex-col gap-1 shrink-0" style={{ background: "#0D0F12" }}>
-            <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest px-2 py-2 mb-1">
+          <aside className="w-52 border-r border-foreground/[0.06] p-3 flex flex-col gap-1 shrink-0" style={{ background: "var(--background)" }}>
+            <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest px-2 py-2 mb-1">
               Categories
             </div>
             <button
               onClick={() => setSelectedCategory("all")}
-              className={`flex items-center gap-2 px-3 py-2 rounded text-xs transition-all ${
-                selectedCategory === "all" ? "bg-cyan-500/10 text-cyan-400" : "text-white/40 hover:text-white/60 hover:bg-white/[0.03]"
+              className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs transition-all ${
+                selectedCategory === "all" ? "bg-primary/10 text-primary" : "text-foreground/40 hover:text-foreground/60 hover:bg-foreground/[0.03]"
               }`}
             >
               <Eye size={13} />
-              <span className="font-mono">All Shots</span>
+              <span className="">All Shots</span>
               <span className="ml-auto text-[10px] opacity-50">{uiShots.length}</span>
             </button>
             {displayedCategories.map((cat) => {
@@ -1878,32 +1878,32 @@ export default function CharacterBrollAppPage() {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded text-xs transition-all ${
-                    selectedCategory === cat ? "bg-white/[0.06] text-white" : "text-white/40 hover:text-white/60 hover:bg-white/[0.03]"
+                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs transition-all ${
+                    selectedCategory === cat ? "bg-foreground/[0.06] text-foreground" : "text-foreground/40 hover:text-foreground/60 hover:bg-foreground/[0.03]"
                   }`}
                 >
                   <div
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{
                       backgroundColor: m.color,
-                      boxShadow: selectedCategory === cat ? `0 0 8px ${m.color}60` : "none",
+                      boxShadow: selectedCategory === cat ? "none" : "none",
                     }}
                   />
-                  <span className="font-mono truncate">{m.label}</span>
+                  <span className=" truncate">{m.label}</span>
                   <span className="ml-auto text-[10px] opacity-50">{shotsByCategory(cat).length}</span>
                 </button>
               );
             })}
 
             {shotList && (
-              <div className="mt-auto border-t border-white/[0.06] pt-3">
-                <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest px-2 py-1 mb-2">Project</div>
+              <div className="mt-auto border-t border-foreground/[0.06] pt-3">
+                <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest px-2 py-1 mb-2">Project</div>
                 <div className="px-2">
-                  <div className="text-[11px] text-white/70 truncate" title={shotList.project}>{shotList.project}</div>
-                  <div className="text-[10px] font-mono text-white/30 mt-1 truncate" title={shotList.location_default}>
+                  <div className="text-[11px] text-foreground/70 truncate" title={shotList.project}>{shotList.project}</div>
+                  <div className="text-xs text-foreground/30 mt-1 truncate" title={shotList.location_default}>
                     {shotList.location_default}
                   </div>
-                  <div className="text-[10px] font-mono text-white/30 mt-1 uppercase tracking-wider">
+                  <div className="text-[10px] font-mono text-foreground/30 mt-1 uppercase tracking-wider">
                     Mode: {shotList.input_mode}
                   </div>
                 </div>
@@ -1920,7 +1920,7 @@ export default function CharacterBrollAppPage() {
               <button> because the dismiss X needs its own button (nested
               buttons are invalid HTML). */}
           {resumableJob && !activeImageJobId && !activeVideoJobId && (
-            <div className="mb-4 w-full rounded-md border border-cyan-400/30 bg-cyan-400/10 flex items-stretch">
+            <div className="mb-4 w-full rounded-md border border-primary/30 bg-primary/10 flex items-stretch">
               <button
                 type="button"
                 onClick={() => {
@@ -1932,18 +1932,18 @@ export default function CharacterBrollAppPage() {
                     );
                   }
                 }}
-                className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-cyan-400/15 transition-colors rounded-l-md"
+                className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-primary/15 transition-colors rounded-l-md"
               >
-                <RotateCcw size={14} className="text-cyan-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] font-mono text-cyan-200/80 break-words">
+                <RotateCcw size={14} className="text-primary shrink-0 mt-0.5" />
+                <p className="text-[13px] text-primary/80 break-words">
                   {resumableJob.status === "queued" || resumableJob.status === "running" ? (
                     <>
-                      <span className="font-medium text-cyan-200">A generation is still running: {resumableJob.title}</span>
+                      <span className="font-medium text-primary">A generation is still running: {resumableJob.title}</span>
                       {" "}— click to resume this session.
                     </>
                   ) : (
                     <>
-                      <span className="font-medium text-cyan-200">Jump back into your last session: {resumableJob.title}</span>
+                      <span className="font-medium text-primary">Jump back into your last session: {resumableJob.title}</span>
                       {" "}— click to restore it.
                     </>
                   )}
@@ -1954,7 +1954,7 @@ export default function CharacterBrollAppPage() {
                 aria-label="Dismiss"
                 title="Dismiss"
                 onClick={() => setResumableJob(null)}
-                className="px-3 flex items-center justify-center text-cyan-400/60 hover:text-cyan-200 hover:bg-cyan-400/15 transition-colors rounded-r-md shrink-0"
+                className="px-3 flex items-center justify-center text-primary/60 hover:text-primary hover:bg-primary/15 transition-colors rounded-r-md shrink-0"
               >
                 <X size={14} />
               </button>
@@ -1964,62 +1964,62 @@ export default function CharacterBrollAppPage() {
             {/* STEP 0: INPUT */}
             {currentStep === 0 && (
               <motion.div key="input" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="max-w-3xl mx-auto py-8">
-                <h2 className="text-xl font-bold font-mono text-cyan-400 mb-2 flex items-center gap-2">
+                <h2 className="text-xl font-medium text-primary mb-2 flex items-center gap-2">
                   <Sparkles size={18} />
                   PROJECT INPUT
                 </h2>
-                <p className="text-xs text-white/30 mb-8 font-mono">
+                <p className="text-[13px] text-foreground/30 mb-8">
                   Pick a researched product, upload the character image, choose whether to work from an angle or a pasted script, then generate the shot list.
                 </p>
 
                 <div className="space-y-5">
                   {/* Product Selection */}
-                  <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                    <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3">
+                  <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                    <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3">
                       1 — Select Product
                     </label>
                     {productsError ? (
-                      <div className="text-[11px] text-rose-400 font-mono flex items-center gap-2">
+                      <div className="text-[13px] text-destructive flex items-center gap-2">
                         <AlertTriangle size={12} /> {productsError}
                       </div>
                     ) : productsLoading ? (
-                      <div className="text-[11px] text-white/30 font-mono flex items-center gap-2">
+                      <div className="text-[13px] text-foreground/30 flex items-center gap-2">
                         <Loader2 size={12} className="animate-spin" /> Loading products...
                       </div>
                     ) : (
                       <div className="relative">
                         <button
                           onClick={() => setProductDropdownOpen(!productDropdownOpen)}
-                          className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 hover:border-white/[0.15] transition-all text-left"
+                          className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-4 py-3 hover:border-foreground/[0.15] transition-all text-left"
                         >
                           {selectedProduct ? (
                             <>
-                              <div className="w-10 h-10 rounded-lg overflow-hidden border border-white/[0.08] shrink-0 bg-white/[0.02] flex items-center justify-center">
+                              <div className="w-10 h-10 rounded-lg overflow-hidden border border-foreground/[0.08] shrink-0 bg-foreground/[0.02] flex items-center justify-center">
                                 {selectedProduct.productImageUrl ? (
                                   <img src={selectedProduct.productImageUrl} alt={selectedProduct.name} className="max-h-full max-w-full object-contain" />
                                 ) : (
-                                  <Package size={16} className="text-white/20" />
+                                  <Package size={16} className="text-foreground/20" />
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="text-sm text-white/80 truncate">{selectedProduct.name}</div>
-                                <div className="text-[10px] font-mono text-white/30">{selectedProduct.category}</div>
+                                <div className="text-sm text-foreground/80 truncate">{selectedProduct.name}</div>
+                                <div className="text-xs text-foreground/30">{selectedProduct.category}</div>
                               </div>
                             </>
                           ) : (
                             <>
-                              <div className="w-10 h-10 rounded-lg border border-dashed border-white/[0.12] flex items-center justify-center shrink-0">
-                                <Package size={16} className="text-white/20" />
+                              <div className="w-10 h-10 rounded-lg border border-dashed border-foreground/[0.12] flex items-center justify-center shrink-0">
+                                <Package size={16} className="text-foreground/20" />
                               </div>
                               <div className="flex-1">
-                                <div className="text-sm text-white/30">Choose a researched product...</div>
-                                <div className="text-[10px] font-mono text-white/15">
+                                <div className="text-sm text-foreground/30">Choose a researched product...</div>
+                                <div className="text-xs text-foreground/15">
                                   {researchedProducts.length} available
                                 </div>
                               </div>
                             </>
                           )}
-                          <ChevronDown size={16} className={`text-white/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`} />
+                          <ChevronDown size={16} className={`text-foreground/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`} />
                         </button>
 
                         <AnimatePresence>
@@ -2028,12 +2028,12 @@ export default function CharacterBrollAppPage() {
                               initial={{ opacity: 0, y: -4 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -4 }}
-                              className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-20"
-                              style={{ background: "#1A1D28" }}
+                              className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-20"
+                              style={{ background: "var(--card)" }}
                             >
                               <div className="p-1.5 max-h-64 overflow-auto">
                                 {researchedProducts.length === 0 ? (
-                                  <div className="px-3 py-4 text-center text-xs text-white/30 font-mono">
+                                  <div className="px-3 py-4 text-center text-[13px] text-foreground/30">
                                     No researched products available. Add and research a product first.
                                   </div>
                                 ) : (
@@ -2043,23 +2043,23 @@ export default function CharacterBrollAppPage() {
                                       onClick={() => handleProductSelect(product.id)}
                                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-all ${
                                         selectedProductId === product.id
-                                          ? "bg-cyan-500/10 border border-cyan-500/20"
-                                          : "hover:bg-white/[0.04] border border-transparent"
+                                          ? "bg-primary/10 border border-primary/20"
+                                          : "hover:bg-foreground/[0.04] border border-transparent"
                                       }`}
                                     >
-                                      <div className="w-9 h-9 rounded-lg overflow-hidden border border-white/[0.06] shrink-0 bg-white/[0.02] flex items-center justify-center">
+                                      <div className="w-9 h-9 rounded-lg overflow-hidden border border-foreground/[0.06] shrink-0 bg-foreground/[0.02] flex items-center justify-center">
                                         {product.productImageUrl ? (
                                           <img src={product.productImageUrl} alt={product.name} className="max-h-full max-w-full object-contain" />
                                         ) : (
-                                          <Package size={14} className="text-white/20" />
+                                          <Package size={14} className="text-foreground/20" />
                                         )}
                                       </div>
                                       <div className="flex-1 min-w-0">
-                                        <div className="text-xs text-white/80 truncate">{product.name}</div>
-                                        <div className="text-[10px] font-mono text-white/30">{product.category}</div>
+                                        <div className="text-xs text-foreground/80 truncate">{product.name}</div>
+                                        <div className="text-xs text-foreground/30">{product.category}</div>
                                       </div>
                                       {selectedProductId === product.id && (
-                                        <Check size={14} className="text-cyan-400 shrink-0" />
+                                        <Check size={14} className="text-primary shrink-0" />
                                       )}
                                     </button>
                                   ))
@@ -2074,12 +2074,12 @@ export default function CharacterBrollAppPage() {
 
                   {/* Character library — default (shared) + brand-private */}
                   {selectedProduct && (
-                    <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
+                    <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
                       <div className="flex items-center justify-between mb-3">
-                        <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
+                        <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest">
                           2 — Choose Character
                         </label>
-                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-white/[0.12] bg-white/[0.03] hover:border-cyan-500/30 hover:text-cyan-400 transition-all cursor-pointer text-[10px] font-mono uppercase tracking-wider text-white/70">
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-foreground/[0.12] bg-foreground/[0.03] hover:border-primary/30 hover:text-primary transition-all cursor-pointer text-[10px] font-mono uppercase tracking-wider text-foreground/70">
                           {characterImageUploading ? (
                             <Loader2 size={11} className="animate-spin" />
                           ) : (
@@ -2100,26 +2100,26 @@ export default function CharacterBrollAppPage() {
                       </div>
 
                       {charactersError && (
-                        <p className="text-[10px] text-rose-400 font-mono mb-3 flex items-center gap-2">
+                        <p className="text-xs text-destructive mb-3 flex items-center gap-2">
                           <AlertTriangle size={11} /> {charactersError}
                         </p>
                       )}
                       {characterImageError && (
-                        <p className="text-[10px] text-rose-400 font-mono mb-3">{characterImageError}</p>
+                        <p className="text-xs text-destructive mb-3">{characterImageError}</p>
                       )}
 
                       {/* Default Library — shared across every brand */}
                       <div className="mb-4">
-                        <div className="text-[9px] font-mono text-white/30 uppercase tracking-widest mb-2">
+                        <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-2">
                           Default Library
                         </div>
                         {charactersLoading && defaultCharacters.length === 0 ? (
-                          <div className="text-[11px] text-white/30 font-mono flex items-center gap-2 py-3">
+                          <div className="text-[13px] text-foreground/30 flex items-center gap-2 py-3">
                             <Loader2 size={11} className="animate-spin" /> Loading characters...
                           </div>
                         ) : defaultCharacters.length === 0 ? (
-                          <div className="text-[11px] text-white/30 font-mono py-3">
-                            No default characters yet. Drop images into <span className="text-white/50">client/public/characters/library/</span> and restart the server.
+                          <div className="text-[13px] text-foreground/30 py-3">
+                            No default characters yet. Drop images into <span className="text-foreground/50">client/public/characters/library/</span> and restart the server.
                           </div>
                         ) : (
                           <div className="grid grid-cols-3 gap-2">
@@ -2129,14 +2129,14 @@ export default function CharacterBrollAppPage() {
                                 onClick={() => pickCharacter(c)}
                                 className={`relative aspect-square rounded-lg overflow-hidden border transition-all group ${
                                   selectedCharacterId === c.id
-                                    ? "border-cyan-500/60 ring-2 ring-cyan-500/20"
-                                    : "border-white/[0.08] hover:border-cyan-500/30"
+                                    ? "border-primary/60 ring-2 ring-primary/20"
+                                    : "border-foreground/[0.08] hover:border-primary/30"
                                 }`}
                                 title={c.title}
                               >
                                 <img src={c.imageUrl} alt={c.title} className="w-full h-full object-cover" />
                                 {selectedCharacterId === c.id && (
-                                  <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-cyan-500/90 flex items-center justify-center">
+                                  <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/90 flex items-center justify-center">
                                     <Check size={11} className="text-black" />
                                   </div>
                                 )}
@@ -2149,12 +2149,12 @@ export default function CharacterBrollAppPage() {
 
                       {/* Brand Library — private to the active brand */}
                       <div>
-                        <div className="text-[9px] font-mono text-white/30 uppercase tracking-widest mb-2">
+                        <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-2">
                           Your Brand Library
                         </div>
                         {brandCharacters.length === 0 ? (
-                          <div className="text-[11px] text-white/30 font-mono py-3">
-                            None yet. Click <span className="text-white/50">Upload new</span> to add a character only this brand will see.
+                          <div className="text-[13px] text-foreground/30 py-3">
+                            None yet. Click <span className="text-foreground/50">Upload new</span> to add a character only this brand will see.
                           </div>
                         ) : (
                           <div className="grid grid-cols-3 gap-2">
@@ -2164,14 +2164,14 @@ export default function CharacterBrollAppPage() {
                                   onClick={() => pickCharacter(c)}
                                   className={`relative w-full aspect-square rounded-lg overflow-hidden border transition-all ${
                                     selectedCharacterId === c.id
-                                      ? "border-cyan-500/60 ring-2 ring-cyan-500/20"
-                                      : "border-white/[0.08] hover:border-cyan-500/30"
+                                      ? "border-primary/60 ring-2 ring-primary/20"
+                                      : "border-foreground/[0.08] hover:border-primary/30"
                                   }`}
                                   title={c.title}
                                 >
                                   <img src={c.imageUrl} alt={c.title} className="w-full h-full object-cover" />
                                   {selectedCharacterId === c.id && (
-                                    <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-cyan-500/90 flex items-center justify-center">
+                                    <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/90 flex items-center justify-center">
                                       <Check size={11} className="text-black" />
                                     </div>
                                   )}
@@ -2179,10 +2179,10 @@ export default function CharacterBrollAppPage() {
                                 </button>
                                 <button
                                   onClick={() => void handleDeleteBrandCharacter(c)}
-                                  className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-rose-500/80 transition-all"
+                                  className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-destructive/80 transition-all"
                                   title="Delete from brand library"
                                 >
-                                  <Trash2 size={10} className="text-white" />
+                                  <Trash2 size={10} className="text-foreground" />
                                 </button>
                               </div>
                             ))}
@@ -2190,35 +2190,35 @@ export default function CharacterBrollAppPage() {
                         )}
                       </div>
 
-                      <p className="text-[10px] text-white/30 font-mono mt-4 leading-relaxed">
-                        The on-camera subject. Prompts reference them as the literal label <span className="text-white/60">Character</span>.
+                      <p className="text-xs text-foreground/30 mt-4 leading-relaxed">
+                        The on-camera subject. Prompts reference them as the literal label <span className="text-foreground/60">Character</span>.
                       </p>
                     </div>
                   )}
 
                   {/* Input Mode Toggle */}
                   {selectedProduct && characterImageUrl && (
-                    <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                      <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3">
+                    <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                      <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3">
                         3 — Choose Input
                       </label>
                       <div className="flex items-center gap-2 mb-4">
                         <button
                           onClick={() => setInputMode("angle")}
-                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded border text-xs font-mono uppercase tracking-wider transition-all ${
+                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full border text-xs transition-all ${
                             inputMode === "angle"
-                              ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
-                              : "bg-white/[0.03] text-white/40 border-white/[0.08] hover:text-white/70"
+                              ? "bg-primary/15 text-primary border-primary/40"
+                              : "bg-foreground/[0.03] text-foreground/40 border-foreground/[0.08] hover:text-foreground/70"
                           }`}
                         >
                           <Sparkles size={12} /> Angle
                         </button>
                         <button
                           onClick={() => setInputMode("script")}
-                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded border text-xs font-mono uppercase tracking-wider transition-all ${
+                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full border text-xs transition-all ${
                             inputMode === "script"
-                              ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
-                              : "bg-white/[0.03] text-white/40 border-white/[0.08] hover:text-white/70"
+                              ? "bg-primary/15 text-primary border-primary/40"
+                              : "bg-foreground/[0.03] text-foreground/40 border-foreground/[0.08] hover:text-foreground/70"
                           }`}
                         >
                           <FileText size={12} /> Paste Script
@@ -2228,11 +2228,11 @@ export default function CharacterBrollAppPage() {
                       {inputMode === "angle" ? (
                         <div>
                           {anglesError ? (
-                            <div className="text-[11px] text-rose-400 font-mono flex items-center gap-2 mb-3">
+                            <div className="text-[13px] text-destructive flex items-center gap-2 mb-3">
                               <AlertTriangle size={12} /> {anglesError}
                             </div>
                           ) : anglesLoading ? (
-                            <div className="text-[11px] text-white/30 font-mono flex items-center gap-2 mb-3">
+                            <div className="text-[13px] text-foreground/30 flex items-center gap-2 mb-3">
                               <Loader2 size={12} className="animate-spin" /> Loading angles...
                             </div>
                           ) : angles.length > 0 ? (
@@ -2244,10 +2244,10 @@ export default function CharacterBrollAppPage() {
                                     setUseCustomAngle(false);
                                     setSelectedAngleIdx(idx);
                                   }}
-                                  className={`px-3 py-1.5 rounded-full text-[11px] font-mono border transition-all ${
+                                  className={`px-3 py-1.5 rounded-full text-xs border transition-all ${
                                     !useCustomAngle && selectedAngleIdx === idx
-                                      ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
-                                      : "bg-white/[0.03] text-white/50 border-white/[0.08] hover:text-white/80"
+                                      ? "bg-primary/20 text-primary border-primary/40"
+                                      : "bg-foreground/[0.03] text-foreground/50 border-foreground/[0.08] hover:text-foreground/80"
                                   }`}
                                 >
                                   {angle.name}
@@ -2255,17 +2255,17 @@ export default function CharacterBrollAppPage() {
                               ))}
                               <button
                                 onClick={() => setUseCustomAngle(true)}
-                                className={`px-3 py-1.5 rounded-full text-[11px] font-mono border transition-all flex items-center gap-1 ${
+                                className={`px-3 py-1.5 rounded-full text-xs border transition-all flex items-center gap-1 ${
                                   useCustomAngle
-                                    ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
-                                    : "bg-white/[0.03] text-white/50 border-dashed border-white/[0.12] hover:text-white/80"
+                                    ? "bg-primary/20 text-primary border-primary/40"
+                                    : "bg-foreground/[0.03] text-foreground/50 border-dashed border-foreground/[0.12] hover:text-foreground/80"
                                 }`}
                               >
                                 <Plus size={10} /> Custom
                               </button>
                             </div>
                           ) : (
-                            <p className="text-[11px] text-white/30 font-mono mb-3">
+                            <p className="text-[13px] text-foreground/30 mb-3">
                               No angles found. Write a custom angle below.
                             </p>
                           )}
@@ -2276,12 +2276,12 @@ export default function CharacterBrollAppPage() {
                               value={customAngle}
                               onChange={(e) => setCustomAngle(e.target.value)}
                               placeholder="Describe the angle — avatar, core pain, desired outcome, unique mechanism, tone..."
-                              className="w-full bg-black/30 border border-white/[0.06] rounded-md px-3 py-2 text-[12px] text-white/80 placeholder:text-white/20 outline-none font-mono leading-relaxed resize-y"
+                              className="w-full bg-black/30 border border-foreground/[0.06] rounded-lg px-3 py-2 text-[12px] text-foreground/80 placeholder:text-foreground/20 outline-none leading-relaxed resize-y"
                             />
                           )}
 
                           {!useCustomAngle && selectedAngleIdx !== null && angles[selectedAngleIdx] && (
-                            <div className="rounded-md border border-white/[0.06] bg-black/30 p-3 text-[11px] text-white/60 font-mono leading-relaxed whitespace-pre-wrap max-h-40 overflow-auto">
+                            <div className="rounded-md border border-foreground/[0.06] bg-black/30 p-3 text-[13px] text-foreground/60 leading-relaxed whitespace-pre-wrap max-h-40 overflow-auto">
                               {angles[selectedAngleIdx].block}
                             </div>
                           )}
@@ -2292,7 +2292,7 @@ export default function CharacterBrollAppPage() {
                           value={scriptText}
                           onChange={(e) => setScriptText(e.target.value)}
                           placeholder="Paste the full UGC script here. Line breaks become beats. The architect will split the 20 shots to match the spoken flow."
-                          className="w-full bg-black/30 border border-white/[0.06] rounded-md px-3 py-2 text-[12px] text-white/80 placeholder:text-white/20 outline-none font-mono leading-relaxed resize-y"
+                          className="w-full bg-black/30 border border-foreground/[0.06] rounded-lg px-3 py-2 text-[12px] text-foreground/80 placeholder:text-foreground/20 outline-none leading-relaxed resize-y"
                         />
                       )}
                     </div>
@@ -2300,39 +2300,39 @@ export default function CharacterBrollAppPage() {
 
                   {/* Asset Limits (optional) */}
                   {selectedProduct && characterImageUrl && (
-                    <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                      <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3">
-                        4 — Asset Limits <span className="text-white/20 normal-case tracking-normal">(optional)</span>
+                    <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                      <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3">
+                        4 — Asset Limits <span className="text-foreground/20 normal-case tracking-normal">(optional)</span>
                       </label>
                       <textarea
                         rows={2}
                         value={assetLimits}
                         onChange={(e) => setAssetLimits(e.target.value)}
                         placeholder="e.g. Vertical 9:16 only · Indoor locations only · No children · Keep all shots selfie-framed"
-                        className="w-full bg-black/30 border border-white/[0.06] rounded-md px-3 py-2 text-[12px] text-white/80 placeholder:text-white/20 outline-none font-mono leading-relaxed resize-y"
+                        className="w-full bg-black/30 border border-foreground/[0.06] rounded-lg px-3 py-2 text-[12px] text-foreground/80 placeholder:text-foreground/20 outline-none leading-relaxed resize-y"
                       />
                     </div>
                   )}
 
                   {generationError && (
-                    <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-3 flex items-start gap-2">
-                      <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />
-                      <p className="text-[11px] text-rose-300 font-mono break-words">{generationError}</p>
+                    <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 flex items-start gap-2">
+                      <AlertTriangle size={14} className="text-destructive shrink-0 mt-0.5" />
+                      <p className="text-[13px] text-destructive break-words">{generationError}</p>
                     </div>
                   )}
 
                   <button
                     onClick={handleGenerate}
                     disabled={!canGenerate}
-                    className={`w-full py-3.5 rounded-lg font-mono text-sm font-bold tracking-wider uppercase transition-all flex items-center justify-center gap-2 ${
+                    className={`w-full py-3.5 rounded-full text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                       canGenerate ? "cursor-pointer" : "opacity-40 cursor-not-allowed"
                     }`}
                     style={{
                       background: canGenerate
-                        ? "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)"
+                        ? "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)"
                         : "rgba(255,255,255,0.05)",
-                      color: canGenerate ? "#0D0F12" : "rgba(255,255,255,0.3)",
-                      boxShadow: canGenerate ? "0 0 20px rgba(0,212,255,0.3)" : "none",
+                      color: canGenerate ? "var(--background)" : "rgba(255,255,255,0.3)",
+                      boxShadow: canGenerate ? "none" : "none",
                     }}
                   >
                     {generating ? (
@@ -2352,26 +2352,26 @@ export default function CharacterBrollAppPage() {
             {currentStep === 1 && (
               <motion.div key="shotlist" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="max-w-4xl mx-auto py-4">
                 <div className="flex items-center justify-between mb-2 flex-wrap gap-3">
-                  <h2 className="text-sm font-mono text-white/60 uppercase tracking-widest flex items-center gap-2">
-                    <ImageIcon size={14} className="text-cyan-400" />
-                    Shot List <span className="text-cyan-400">({uiShots.length})</span>
+                  <h2 className="text-sm text-foreground/60 font-mono uppercase tracking-widest flex items-center gap-2">
+                    <ImageIcon size={14} className="text-primary" />
+                    Shot List <span className="text-primary">({uiShots.length})</span>
                   </h2>
                   <button
                     onClick={handleApproveShotList}
                     disabled={uiShots.length === 0 || Boolean(activeImageJobId)}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded font-mono text-xs uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Sparkles size={12} /> Approve & Generate Images
                   </button>
                 </div>
-                <p className="text-[11px] text-white/30 font-mono mb-6">
+                <p className="text-[13px] text-foreground/30 mb-6">
                   Edit any shot, remove what you don't need, add your own. When the list looks right, approve it — images generate for every remaining shot.
                 </p>
 
                 {pipelineError && (
-                  <div className="mb-4 rounded-md border border-rose-500/30 bg-rose-500/5 p-3 flex items-start gap-2">
-                    <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />
-                    <p className="text-[11px] text-rose-300 font-mono break-words">{pipelineError}</p>
+                  <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-3 flex items-start gap-2">
+                    <AlertTriangle size={14} className="text-destructive shrink-0 mt-0.5" />
+                    <p className="text-[13px] text-destructive break-words">{pipelineError}</p>
                   </div>
                 )}
 
@@ -2383,15 +2383,15 @@ export default function CharacterBrollAppPage() {
                     {[0, 1, 2, 3, 4].map((i) => (
                       <div
                         key={i}
-                        className="rounded-lg border border-white/[0.06] p-4 animate-pulse"
-                        style={{ background: "#13161F", animationDelay: `${i * 0.1}s` }}
+                        className="rounded-lg border border-foreground/[0.06] p-4 animate-pulse"
+                        style={{ background: "var(--card)", animationDelay: `${i * 0.1}s` }}
                       >
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="h-4 w-6 rounded bg-white/[0.06]" />
-                          <div className="h-4 w-24 rounded bg-white/[0.06]" />
+                          <div className="h-4 w-6 rounded bg-foreground/[0.06]" />
+                          <div className="h-4 w-24 rounded bg-foreground/[0.06]" />
                         </div>
-                        <div className="h-3 w-3/4 rounded bg-white/[0.04] mb-2" />
-                        <div className="h-3 w-1/2 rounded bg-white/[0.04]" />
+                        <div className="h-3 w-3/4 rounded bg-foreground/[0.04] mb-2" />
+                        <div className="h-3 w-1/2 rounded bg-foreground/[0.04]" />
                       </div>
                     ))}
                   </div>
@@ -2403,27 +2403,27 @@ export default function CharacterBrollAppPage() {
                     return (
                       <div
                         key={shot.id}
-                        className="rounded-lg border border-white/[0.06] p-4"
-                        style={{ background: "#13161F" }}
+                        className="rounded-lg border border-foreground/[0.06] p-4"
+                        style={{ background: "var(--card)" }}
                       >
                         <div className="flex items-center gap-2 mb-3 flex-wrap">
-                          <span className="text-[10px] font-mono text-white/40 bg-white/[0.04] border border-white/[0.06] rounded px-2 py-0.5">
+                          <span className="text-xs text-foreground/40 bg-foreground/[0.04] border border-foreground/[0.06] rounded px-2 py-0.5">
                             #{idx + 1}
                           </span>
                           {shot.userAdded ? (
                             <select
                               value={shot.category}
                               onChange={(e) => updateShotField(shot.id, { category: e.target.value })}
-                              className="text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/70 border border-white/[0.08] rounded px-2 py-1 outline-none hover:border-white/[0.18]"
+                              className="text-xs uppercase tracking-wider bg-foreground/[0.04] text-foreground/70 border border-foreground/[0.08] rounded-lg px-2 py-1 outline-none hover:border-foreground/[0.18]"
                             >
                               {CATEGORY_ORDER.map((c) => (
-                                <option key={c} value={c} style={{ background: "#1A1D28" }}>
+                                <option key={c} value={c} style={{ background: "var(--card)" }}>
                                   {CATEGORY_META[c].label}
                                 </option>
                               ))}
                             </select>
                           ) : (
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-white/60 bg-white/[0.02] border border-white/[0.06] rounded px-2 py-1">
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/60 bg-foreground/[0.02] border border-foreground/[0.06] rounded px-2 py-1">
                               {m.label}
                             </span>
                           )}
@@ -2431,59 +2431,59 @@ export default function CharacterBrollAppPage() {
                             className="w-2 h-2 rounded-full"
                             style={{
                               backgroundColor: m.color,
-                              boxShadow: `0 0 6px ${m.color}80`,
+                              boxShadow: "none",
                             }}
                           />
                           {shot.shot_type && shot.shot_type !== shot.category && (
-                            <span className="text-[10px] font-mono text-white/40 bg-white/[0.02] border border-white/[0.06] rounded px-2 py-0.5">
+                            <span className="text-xs text-foreground/40 bg-foreground/[0.02] border border-foreground/[0.06] rounded px-2 py-0.5">
                               {shot.shot_type}
                             </span>
                           )}
                           <button
                             onClick={() => removeShot(shot.id)}
-                            className="ml-auto p-1.5 rounded text-white/30 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                            className="ml-auto p-1.5 rounded-full text-foreground/30 hover:text-destructive hover:bg-destructive/10 transition-colors"
                             title="Remove shot"
                           >
                             <Trash2 size={13} />
                           </button>
                         </div>
 
-                        <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Action</label>
+                        <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Action</label>
                         <input
                           type="text"
                           value={shot.title}
                           onChange={(e) => updateShotField(shot.id, { title: e.target.value })}
                           placeholder="Short action description — what happens on screen"
-                          className="w-full mt-1 mb-3 bg-black/30 border border-white/[0.06] rounded px-3 py-2 text-sm text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40"
+                          className="w-full mt-1 mb-3 bg-black/30 border border-foreground/[0.06] rounded-lg px-3 py-2 text-sm text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40"
                         />
 
-                        <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Visual Example</label>
+                        <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Visual Example</label>
                         <textarea
                           rows={2}
                           value={shot.description}
                           onChange={(e) => updateShotField(shot.id, { description: e.target.value })}
                           placeholder="What should this shot look like? Lighting, composition, feel..."
-                          className="w-full mt-1 mb-3 bg-black/30 border border-white/[0.06] rounded px-3 py-2 text-[12px] text-white/70 placeholder:text-white/20 outline-none focus:border-cyan-500/40 font-mono leading-relaxed resize-y"
+                          className="w-full mt-1 mb-3 bg-black/30 border border-foreground/[0.06] rounded-lg px-3 py-2 text-[12px] text-foreground/70 placeholder:text-foreground/20 outline-none focus:border-primary/40 leading-relaxed resize-y"
                         />
 
-                        <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Location</label>
+                        <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Location</label>
                         <input
                           type="text"
                           value={shot.location}
                           onChange={(e) => updateShotField(shot.id, { location: e.target.value })}
                           placeholder="Location / setting"
-                          className="w-full mt-1 mb-3 bg-black/30 border border-white/[0.06] rounded px-3 py-2 text-[12px] text-white/70 placeholder:text-white/20 outline-none focus:border-cyan-500/40 font-mono"
+                          className="w-full mt-1 mb-3 bg-black/30 border border-foreground/[0.06] rounded-lg px-3 py-2 text-[12px] text-foreground/70 placeholder:text-foreground/20 outline-none focus:border-primary/40"
                         />
 
                         {(shot.scriptBeat !== undefined || inputMode === "script") && (
                           <>
-                            <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Script Beat <span className="normal-case tracking-normal text-white/20">(VO line)</span></label>
+                            <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Script Beat <span className="normal-case tracking-normal text-foreground/20">(VO line)</span></label>
                             <input
                               type="text"
                               value={shot.scriptBeat ?? ""}
                               onChange={(e) => updateShotField(shot.id, { scriptBeat: e.target.value })}
                               placeholder="Quoted line from the script"
-                              className="w-full mt-1 bg-black/30 border border-white/[0.06] rounded px-3 py-2 text-[12px] text-white/70 placeholder:text-white/20 outline-none focus:border-cyan-500/40 font-mono"
+                              className="w-full mt-1 bg-black/30 border border-foreground/[0.06] rounded-lg px-3 py-2 text-[12px] text-foreground/70 placeholder:text-foreground/20 outline-none focus:border-primary/40"
                             />
                           </>
                         )}
@@ -2493,7 +2493,7 @@ export default function CharacterBrollAppPage() {
 
                   <button
                     onClick={() => addShot()}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-white/[0.12] bg-white/[0.01] py-4 text-white/40 hover:border-cyan-500/30 hover:text-cyan-400 transition-all text-xs font-mono uppercase tracking-wider"
+                    className="flex items-center justify-center gap-2 rounded-full border border-dashed border-foreground/[0.12] bg-foreground/[0.01] py-4 text-foreground/40 hover:border-primary/30 hover:text-primary transition-all text-xs"
                   >
                     <Plus size={14} /> Add Shot
                   </button>
@@ -2505,15 +2505,15 @@ export default function CharacterBrollAppPage() {
             {currentStep === 2 && (
               <motion.div key="images" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
                 <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
-                  <h2 className="text-sm font-mono text-white/60 uppercase tracking-widest flex items-center gap-2">
-                    <ImageIcon size={14} className="text-cyan-400" />
-                    Images <span className="text-cyan-400">({imagesReadyCount} / {uiShots.length})</span>
-                    <span className="text-white/20 mx-2">·</span>
-                    <span className="text-emerald-400/60">{imagesApprovedCount} approved</span>
+                  <h2 className="text-sm text-foreground/60 font-mono uppercase tracking-widest flex items-center gap-2">
+                    <ImageIcon size={14} className="text-primary" />
+                    Images <span className="text-primary">({imagesReadyCount} / {uiShots.length})</span>
+                    <span className="text-foreground/20 mx-2">·</span>
+                    <span className="text-ok/60">{imagesApprovedCount} approved</span>
                   </h2>
                   <div className="flex items-center gap-2">
                     {(imagePromptsLoading || mechanismLoading) && (
-                      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/50 border border-white/[0.08]">
+                      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-foreground/[0.04] text-foreground/50 border border-foreground/[0.08]">
                         <Loader2 size={10} className="animate-spin" />
                         {mechanismLoading ? "Extracting mechanism..." : "Writing prompts..."}
                       </span>
@@ -2521,14 +2521,14 @@ export default function CharacterBrollAppPage() {
                     <button
                       onClick={approveAllReadyImages}
                       disabled={imagesReadyCount === 0 || imagesReadyCount === imagesApprovedCount}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-ok/10 text-ok border border-ok/20 hover:bg-ok/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Check size={10} /> Approve All
                     </button>
                     <button
                       onClick={handleAdvanceToVideos}
                       disabled={imagesApprovedCount === 0 || Boolean(activeVideoJobId)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-ok/15 text-ok border border-ok/30 hover:bg-ok/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Video size={10} /> Generate Videos ({imagesApprovedCount})
                     </button>
@@ -2538,7 +2538,7 @@ export default function CharacterBrollAppPage() {
                 {/* Progress bar */}
                 {/* Two-phase determinate progress bar (prompts → images). */}
                 <div className="mb-4">
-                  <div className="flex items-center justify-between text-[10px] font-mono text-white/40 mb-1">
+                  <div className="flex items-center justify-between text-xs text-foreground/40 mb-1">
                     <span className="uppercase tracking-widest">
                       {imagesReadyCount + imagesFailedCount >= uiShots.length && uiShots.length > 0
                         ? "All images ready"
@@ -2549,22 +2549,22 @@ export default function CharacterBrollAppPage() {
                     <span>
                       {Math.round(twoPhaseImagesPct)}%
                       {imagesFailedCount > 0 && (
-                        <span className="text-rose-400/80 ml-2">({imagesFailedCount} failed)</span>
+                        <span className="text-destructive/80 ml-2">({imagesFailedCount} failed)</span>
                       )}
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-foreground/[0.04] overflow-hidden">
                     <motion.div
                       className="h-full rounded-full"
                       style={{
                         background:
                           twoPhaseImagesPct >= 100
-                            ? "linear-gradient(90deg, #10B981, #34D399)"
-                            : "linear-gradient(90deg, #00D4FF, #0099CC)",
+                            ? "linear-gradient(90deg, var(--ok), var(--ok))"
+                            : "linear-gradient(90deg, var(--primary), var(--primary))",
                         boxShadow:
                           twoPhaseImagesPct >= 100
-                            ? "0 0 8px rgba(16,185,129,0.3)"
-                            : "0 0 8px rgba(0,212,255,0.3)",
+                            ? "none"
+                            : "none",
                       }}
                       animate={{ width: `${twoPhaseImagesPct}%` }}
                       transition={{ duration: 0.4 }}
@@ -2573,9 +2573,9 @@ export default function CharacterBrollAppPage() {
                 </div>
 
                 {pipelineError && (
-                  <div className="mb-4 rounded-md border border-rose-500/30 bg-rose-500/5 p-3 flex items-start gap-2">
-                    <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />
-                    <p className="text-[11px] text-rose-300 font-mono break-words">{pipelineError}</p>
+                  <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-3 flex items-start gap-2">
+                    <AlertTriangle size={14} className="text-destructive shrink-0 mt-0.5" />
+                    <p className="text-[13px] text-destructive break-words">{pipelineError}</p>
                   </div>
                 )}
 
@@ -2586,56 +2586,56 @@ export default function CharacterBrollAppPage() {
                   return (
                     <div key={cat} className="mb-6">
                       <div className="flex items-center gap-2 mb-3">
-                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: m.color, boxShadow: `0 0 8px ${m.color}60` }} />
-                        <span className="text-xs font-mono text-white/50 uppercase tracking-widest">{m.label}</span>
-                        <span className="text-[10px] font-mono text-white/20">({shots.length})</span>
-                        <div className="flex-1 h-px bg-white/[0.06]" />
+                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: m.color, boxShadow: "none" }} />
+                        <span className="text-xs font-mono text-foreground/50 uppercase tracking-widest">{m.label}</span>
+                        <span className="text-xs text-foreground/20">({shots.length})</span>
+                        <div className="flex-1 h-px bg-foreground/[0.06]" />
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                         {shots.map((shot) => (
                           <motion.div
                             key={shot.id}
                             whileHover={{ scale: 1.005 }}
-                            className={`rounded-lg border overflow-hidden cursor-pointer group transition-all ${selectedShot?.id === shot.id ? "border-cyan-500/50 shadow-[0_0_15px_rgba(0,212,255,0.15)]" : "border-white/[0.06] hover:border-white/[0.12]"}`}
-                            style={{ background: "#13161F" }}
+                            className={`rounded-lg border overflow-hidden cursor-pointer group transition-all ${selectedShot?.id === shot.id ? "border-primary/50 shadow-[0_0_15px_rgba(200,242,90,0.15)]" : "border-foreground/[0.06] hover:border-foreground/[0.12]"}`}
+                            style={{ background: "var(--card)" }}
                             onClick={() => setSelectedShot(shot)}
                           >
-                            <div className="relative aspect-[9/16] overflow-hidden bg-white/[0.02] flex items-center justify-center">
+                            <div className="relative aspect-[9/16] overflow-hidden bg-foreground/[0.02] flex items-center justify-center">
                               {shot.imageStatus === "ready" && shot.imageUrl ? (
                                 <img src={shot.imageUrl} alt={shot.title} className="w-full h-full object-cover" />
                               ) : shot.imageStatus === "generating" ? (
-                                <div className="flex flex-col items-center gap-2 text-cyan-400">
+                                <div className="flex flex-col items-center gap-2 text-primary">
                                   <Loader2 size={22} className="animate-spin" />
-                                  <span className="text-[9px] font-mono uppercase tracking-wider">Generating...</span>
+                                  <span className="text-[10px] font-mono uppercase tracking-wider">Generating...</span>
                                 </div>
                               ) : shot.imageStatus === "failed" ? (
-                                <div className="flex flex-col items-center gap-1 text-rose-400 px-3 text-center">
+                                <div className="flex flex-col items-center gap-1 text-destructive px-3 text-center">
                                   <AlertTriangle size={22} />
-                                  <span className="text-[9px] font-mono break-words">{shot.imageError}</span>
+                                  <span className="text-[11px] break-words">{shot.imageError}</span>
                                   <button
                                     onClick={(e) => { e.stopPropagation(); void regenerateImage(shot.id); }}
-                                    className="mt-1 text-[9px] font-mono text-cyan-400 hover:underline"
+                                    className="mt-1 text-xs text-primary hover:underline"
                                   >
                                     Retry
                                   </button>
                                 </div>
                               ) : (
-                                <div className="flex flex-col items-center gap-2 text-white/30">
+                                <div className="flex flex-col items-center gap-2 text-foreground/30">
                                   <Loader2 size={22} className="animate-spin" />
-                                  <span className="text-[9px] font-mono uppercase tracking-wider">Queued...</span>
+                                  <span className="text-[10px] font-mono uppercase tracking-wider">Queued...</span>
                                 </div>
                               )}
                               <div className="absolute top-2 right-2"><ApprovalBadge approval={shot.imageApproval} kind="image" /></div>
-                              <div className="absolute top-2 left-2 text-[9px] font-mono text-white/60 bg-black/60 border border-white/10 px-1.5 py-0.5 rounded">
+                              <div className="absolute top-2 left-2 text-[11px] text-foreground/60 bg-black/60 border border-foreground/10 px-1.5 py-0.5 rounded">
                                 #{shot.shot_id}
                               </div>
                             </div>
                             <div className="p-3">
-                              <div className="text-xs font-medium text-white/80 line-clamp-2">{shot.title}</div>
-                              <div className="text-[10px] text-white/40 mt-1 line-clamp-2 leading-relaxed">{shot.description}</div>
-                              <div className="text-[10px] text-white/30 mt-2 font-mono truncate">📍 {shot.location}</div>
+                              <div className="text-xs font-medium text-foreground/80 line-clamp-2">{shot.title}</div>
+                              <div className="text-[10px] text-foreground/40 mt-1 line-clamp-2 leading-relaxed">{shot.description}</div>
+                              <div className="text-xs text-foreground/30 mt-2 truncate">📍 {shot.location}</div>
                               {shot.scriptBeat && (
-                                <div className="text-[10px] text-cyan-400/70 mt-1 italic line-clamp-2">"{shot.scriptBeat}"</div>
+                                <div className="text-[10px] text-primary/70 mt-1 italic line-clamp-2">"{shot.scriptBeat}"</div>
                               )}
                               {shot.imageStatus === "ready" && (
                                 <div onClick={(e) => e.stopPropagation()}>
@@ -2647,27 +2647,27 @@ export default function CharacterBrollAppPage() {
                                           shot.imageApproval === "approved" ? "pending" : "approved",
                                         )
                                       }
-                                      className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                      className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                         shot.imageApproval === "approved"
-                                          ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40"
-                                          : "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20 hover:bg-emerald-500/20"
+                                          ? "bg-ok/25 text-ok border-ok/40"
+                                          : "bg-ok/10 text-ok/70 border-ok/20 hover:bg-ok/20"
                                       }`}
                                     >
                                       <Check size={9} /> {shot.imageApproval === "approved" ? "Approved" : "Approve"}
                                     </button>
                                     <button
                                       onClick={() => void regenerateImage(shot.id)}
-                                      className="flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-cyan-500/10 text-cyan-400/70 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all flex items-center justify-center gap-1"
+                                      className="flex-1 py-1.5 rounded-full text-xs bg-primary/10 text-primary/70 border border-primary/20 hover:bg-primary/20 transition-all flex items-center justify-center gap-1"
                                       title="Regenerate from scratch — no prior image used as reference"
                                     >
                                       <RefreshCw size={9} /> Regen
                                     </button>
                                     <button
                                       onClick={() => toggleImageFeedback(shot.id)}
-                                      className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                      className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                         imageFeedbackOpen.has(shot.id)
-                                          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                          : "bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08]"
+                                          ? "bg-warning/20 text-warning border-warning/40"
+                                          : "bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08]"
                                       }`}
                                       title="Refine this image with written direction — passes the current image to nano-banana-pro/edit as the edit source"
                                     >
@@ -2675,7 +2675,7 @@ export default function CharacterBrollAppPage() {
                                     </button>
                                     <button
                                       onClick={() => setImageApproval(shot.id, "rejected")}
-                                      className="py-1.5 px-2 rounded text-[9px] font-mono uppercase tracking-wider bg-rose-500/10 text-rose-400/70 border border-rose-500/20 hover:bg-rose-500/20 transition-all"
+                                      className="py-1.5 px-2 rounded-full text-xs bg-destructive/10 text-destructive/70 border border-destructive/20 hover:bg-destructive/20 transition-all"
                                       title="Reject"
                                     >
                                       <X size={9} />
@@ -2691,7 +2691,7 @@ export default function CharacterBrollAppPage() {
                                         }
                                         rows={3}
                                         placeholder="What should change? e.g. 'warmer light on her face', 'tighter crop on the shoulders', 'no mirror reflection'..."
-                                        className="w-full bg-white/[0.03] border border-white/[0.08] rounded px-2 py-1.5 text-[10px] text-white/80 placeholder:text-white/25 outline-none resize-none font-mono leading-relaxed focus:border-amber-500/30"
+                                        className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-2 py-1.5 text-xs text-foreground/80 placeholder:text-foreground/25 outline-none resize-none leading-relaxed focus:border-warning/30"
                                         autoFocus
                                       />
                                       <div className="flex gap-1">
@@ -2701,13 +2701,13 @@ export default function CharacterBrollAppPage() {
                                             if (text) void regenerateImage(shot.id, text);
                                           }}
                                           disabled={!shot.imageFeedback.trim()}
-                                          className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                          className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-full text-xs bg-warning/15 text-warning border border-warning/30 hover:bg-warning/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                         >
                                           <RefreshCw size={9} /> Regen w/ Feedback
                                         </button>
                                         <button
                                           onClick={() => closeImageFeedback(shot.id)}
-                                          className="px-2 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/50 border border-white/[0.08] hover:bg-white/[0.06] transition-all"
+                                          className="px-2 py-1.5 rounded-full text-xs bg-foreground/[0.03] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.06] transition-all"
                                         >
                                           Cancel
                                         </button>
@@ -2734,14 +2734,14 @@ export default function CharacterBrollAppPage() {
                   if (approved.length === 0) {
                     return (
                       <div className="max-w-2xl mx-auto py-16 text-center">
-                        <Video size={40} className="text-white/20 mx-auto mb-4" />
-                        <h3 className="text-sm font-semibold text-white/60 mb-2">No approved images yet</h3>
-                        <p className="text-xs text-white/30 font-mono max-w-md mx-auto">
+                        <Video size={40} className="text-foreground/20 mx-auto mb-4" />
+                        <h3 className="text-sm font-medium text-foreground/60 mb-2">No approved images yet</h3>
+                        <p className="text-[13px] text-foreground/30 max-w-md mx-auto">
                           Go back to Images, approve at least one shot, then come here.
                         </p>
                         <button
                           onClick={() => setCurrentStep(2)}
-                          className="mt-4 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors"
+                          className="mt-4 text-xs text-primary hover:text-primary transition-colors"
                         >
                           ← Back to Images
                         </button>
@@ -2751,15 +2751,15 @@ export default function CharacterBrollAppPage() {
                   return (
                     <>
                       <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
-                        <h2 className="text-sm font-mono text-white/60 uppercase tracking-widest flex items-center gap-2">
-                          <Video size={14} className="text-cyan-400" />
-                          Videos <span className="text-cyan-400">({videosReadyCount} / {approved.length})</span>
-                          <span className="text-white/20 mx-2">·</span>
-                          <span className="text-emerald-400/60">{videosApprovedCount} approved</span>
+                        <h2 className="text-sm text-foreground/60 font-mono uppercase tracking-widest flex items-center gap-2">
+                          <Video size={14} className="text-primary" />
+                          Videos <span className="text-primary">({videosReadyCount} / {approved.length})</span>
+                          <span className="text-foreground/20 mx-2">·</span>
+                          <span className="text-ok/60">{videosApprovedCount} approved</span>
                         </h2>
                         <div className="flex items-center gap-2">
                           {(videoPromptsLoading || mechanismLoading) && (
-                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/50 border border-white/[0.08]">
+                            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-foreground/[0.04] text-foreground/50 border border-foreground/[0.08]">
                               <Loader2 size={10} className="animate-spin" />
                               {mechanismLoading ? "Extracting mechanism..." : "Writing prompts..."}
                             </span>
@@ -2767,20 +2767,20 @@ export default function CharacterBrollAppPage() {
                           <button
                             onClick={approveAllReadyVideos}
                             disabled={videosReadyCount === 0 || videosReadyCount === videosApprovedCount}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-ok/10 text-ok border border-ok/20 hover:bg-ok/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <Check size={10} /> Approve All
                           </button>
                           <button
                             onClick={() => void downloadAllAndSaveToBrandAssets()}
                             disabled={videosApprovedCount === 0 || savingToBrandAssets}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             {savingToBrandAssets ? <Loader2 size={10} className="animate-spin" /> : <Download size={10} />}
                             Download All &amp; Save to Brand Assets ({videosApprovedCount})
                           </button>
                           {brandAssetsSavedCount > 0 && (
-                            <span className="text-[10px] font-mono text-emerald-400/80">
+                            <span className="text-xs text-ok/80">
                               ✓ {brandAssetsSavedCount} saved to Brand Assets
                             </span>
                           )}
@@ -2789,7 +2789,7 @@ export default function CharacterBrollAppPage() {
 
                       {/* Two-phase determinate progress bar (prompts → videos). */}
                       <div className="mb-4">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-white/40 mb-1">
+                        <div className="flex items-center justify-between text-xs text-foreground/40 mb-1">
                           <span className="uppercase tracking-widest">
                             {videosReadyCount + videosFailedCount >= approved.length && approved.length > 0
                               ? "All videos ready"
@@ -2800,22 +2800,22 @@ export default function CharacterBrollAppPage() {
                           <span>
                             {Math.round(twoPhaseVideosPct)}%
                             {videosFailedCount > 0 && (
-                              <span className="text-rose-400/80 ml-2">({videosFailedCount} failed)</span>
+                              <span className="text-destructive/80 ml-2">({videosFailedCount} failed)</span>
                             )}
                           </span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
+                        <div className="h-1.5 rounded-full bg-foreground/[0.04] overflow-hidden">
                           <motion.div
                             className="h-full rounded-full"
                             style={{
                               background:
                                 twoPhaseVideosPct >= 100
-                                  ? "linear-gradient(90deg, #10B981, #34D399)"
-                                  : "linear-gradient(90deg, #00D4FF, #0099CC)",
+                                  ? "linear-gradient(90deg, var(--ok), var(--ok))"
+                                  : "linear-gradient(90deg, var(--primary), var(--primary))",
                               boxShadow:
                                 twoPhaseVideosPct >= 100
-                                  ? "0 0 8px rgba(16,185,129,0.3)"
-                                  : "0 0 8px rgba(0,212,255,0.3)",
+                                  ? "none"
+                                  : "none",
                             }}
                             animate={{ width: `${twoPhaseVideosPct}%` }}
                             transition={{ duration: 0.4 }}
@@ -2824,9 +2824,9 @@ export default function CharacterBrollAppPage() {
                       </div>
 
                       {pipelineError && (
-                        <div className="mb-4 rounded-md border border-rose-500/30 bg-rose-500/5 p-3 flex items-start gap-2">
-                          <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />
-                          <p className="text-[11px] text-rose-300 font-mono break-words">{pipelineError}</p>
+                        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-3 flex items-start gap-2">
+                          <AlertTriangle size={14} className="text-destructive shrink-0 mt-0.5" />
+                          <p className="text-[13px] text-destructive break-words">{pipelineError}</p>
                         </div>
                       )}
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -2835,13 +2835,13 @@ export default function CharacterBrollAppPage() {
                             key={shot.id}
                             className={`rounded-lg border overflow-hidden cursor-pointer transition-all ${
                               selectedShot?.id === shot.id
-                                ? "border-cyan-500/50 shadow-[0_0_15px_rgba(0,212,255,0.15)]"
-                                : "border-white/[0.06] hover:border-white/[0.12]"
+                                ? "border-primary/50 shadow-[0_0_15px_rgba(200,242,90,0.15)]"
+                                : "border-foreground/[0.06] hover:border-foreground/[0.12]"
                             }`}
-                            style={{ background: "#13161F" }}
+                            style={{ background: "var(--card)" }}
                             onClick={() => setSelectedShot(shot)}
                           >
-                            <div className="relative aspect-[9/16] overflow-hidden bg-white/[0.02] flex items-center justify-center">
+                            <div className="relative aspect-[9/16] overflow-hidden bg-foreground/[0.02] flex items-center justify-center">
                               {shot.videoStatus === "ready" && shot.videoUrl ? (
                                 <video src={shot.videoUrl} controls loop className="w-full h-full object-cover" />
                               ) : shot.videoStatus === "generating" ? (
@@ -2849,18 +2849,18 @@ export default function CharacterBrollAppPage() {
                                   {shot.imageUrl && (
                                     <img src={shot.imageUrl} alt={shot.title} className="w-full h-full object-cover opacity-40" />
                                   )}
-                                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-cyan-400 bg-black/40">
+                                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-primary bg-black/40">
                                     <Loader2 size={26} className="animate-spin" />
                                     <span className="text-[10px] font-mono uppercase tracking-wider">Generating video...</span>
                                   </div>
                                 </>
                               ) : shot.videoStatus === "failed" ? (
-                                <div className="flex flex-col items-center gap-1 text-rose-400 px-3 text-center">
+                                <div className="flex flex-col items-center gap-1 text-destructive px-3 text-center">
                                   <AlertTriangle size={22} />
-                                  <span className="text-[9px] font-mono break-words">{shot.videoError}</span>
+                                  <span className="text-[11px] break-words">{shot.videoError}</span>
                                   <button
                                     onClick={(e) => { e.stopPropagation(); void regenerateVideo(shot.id); }}
-                                    className="mt-1 text-[9px] font-mono text-cyan-400 hover:underline"
+                                    className="mt-1 text-xs text-primary hover:underline"
                                   >
                                     Retry
                                   </button>
@@ -2870,20 +2870,20 @@ export default function CharacterBrollAppPage() {
                                   {shot.imageUrl && (
                                     <img src={shot.imageUrl} alt={shot.title} className="w-full h-full object-cover opacity-60" />
                                   )}
-                                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/60 bg-black/30">
+                                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-foreground/60 bg-black/30">
                                     <Loader2 size={22} className="animate-spin" />
-                                    <span className="text-[9px] font-mono uppercase tracking-wider">Queued...</span>
+                                    <span className="text-[10px] font-mono uppercase tracking-wider">Queued...</span>
                                   </div>
                                 </>
                               )}
                               <div className="absolute top-2 right-2"><ApprovalBadge approval={shot.videoApproval} kind="video" /></div>
-                              <div className="absolute top-2 left-2 text-[9px] font-mono text-white/60 bg-black/60 border border-white/10 px-1.5 py-0.5 rounded">
+                              <div className="absolute top-2 left-2 text-[11px] text-foreground/60 bg-black/60 border border-foreground/10 px-1.5 py-0.5 rounded">
                                 #{shot.shot_id}
                               </div>
                             </div>
                             <div className="p-3">
-                              <div className="text-xs font-medium text-white/80 truncate">{shot.title}</div>
-                              <div className="text-[10px] text-white/30 font-mono truncate">{metaFor(shot.category).label}</div>
+                              <div className="text-xs font-medium text-foreground/80 truncate">{shot.title}</div>
+                              <div className="text-xs text-foreground/30 truncate">{metaFor(shot.category).label}</div>
                               {shot.videoStatus === "ready" && (
                                 <div onClick={(e) => e.stopPropagation()}>
                                   <div className="flex gap-1 mt-3">
@@ -2894,27 +2894,27 @@ export default function CharacterBrollAppPage() {
                                           shot.videoApproval === "approved" ? "pending" : "approved",
                                         )
                                       }
-                                      className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                      className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                         shot.videoApproval === "approved"
-                                          ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40"
-                                          : "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20 hover:bg-emerald-500/20"
+                                          ? "bg-ok/25 text-ok border-ok/40"
+                                          : "bg-ok/10 text-ok/70 border-ok/20 hover:bg-ok/20"
                                       }`}
                                     >
                                       <Check size={9} /> {shot.videoApproval === "approved" ? "Approved" : "Approve"}
                                     </button>
                                     <button
                                       onClick={() => void regenerateVideo(shot.id)}
-                                      className="flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-cyan-500/10 text-cyan-400/70 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all flex items-center justify-center gap-1"
+                                      className="flex-1 py-1.5 rounded-full text-xs bg-primary/10 text-primary/70 border border-primary/20 hover:bg-primary/20 transition-all flex items-center justify-center gap-1"
                                       title="Regenerate from scratch — same prompt, fresh roll"
                                     >
                                       <RefreshCw size={9} /> Regen
                                     </button>
                                     <button
                                       onClick={() => toggleVideoFeedback(shot.id)}
-                                      className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                      className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                         videoFeedbackOpen.has(shot.id)
-                                          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                          : "bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08]"
+                                          ? "bg-warning/20 text-warning border-warning/40"
+                                          : "bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08]"
                                       }`}
                                       title="Refine this clip with written direction — reworks the prompt and re-runs Kling"
                                     >
@@ -2923,7 +2923,7 @@ export default function CharacterBrollAppPage() {
                                     <button
                                       onClick={() => downloadVideo(shot)}
                                       disabled={shot.videoApproval !== "approved"}
-                                      className="py-1.5 px-2 rounded text-[9px] font-mono uppercase tracking-wider bg-cyan-500/10 text-cyan-400/70 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                                      className="py-1.5 px-2 rounded-full text-xs bg-primary/10 text-primary/70 border border-primary/20 hover:bg-primary/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                                       title={shot.videoApproval === "approved" ? "Download MP4" : "Approve first to enable download"}
                                     >
                                       <Download size={9} />
@@ -2939,7 +2939,7 @@ export default function CharacterBrollAppPage() {
                                         }
                                         rows={3}
                                         placeholder="What should change? e.g. 'slower head turn', 'no wince', 'camera should pan instead of being still', 'remove the breath sound'..."
-                                        className="w-full bg-white/[0.03] border border-white/[0.08] rounded px-2 py-1.5 text-[10px] text-white/80 placeholder:text-white/25 outline-none resize-none font-mono leading-relaxed focus:border-amber-500/30"
+                                        className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-2 py-1.5 text-xs text-foreground/80 placeholder:text-foreground/25 outline-none resize-none leading-relaxed focus:border-warning/30"
                                         autoFocus
                                       />
                                       <div className="flex gap-1">
@@ -2949,13 +2949,13 @@ export default function CharacterBrollAppPage() {
                                             if (text) void regenerateVideo(shot.id, text);
                                           }}
                                           disabled={!shot.videoFeedback.trim()}
-                                          className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                          className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-full text-xs bg-warning/15 text-warning border border-warning/30 hover:bg-warning/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                         >
                                           <RefreshCw size={9} /> Regen w/ Feedback
                                         </button>
                                         <button
                                           onClick={() => closeVideoFeedback(shot.id)}
-                                          className="px-2 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/50 border border-white/[0.08] hover:bg-white/[0.06] transition-all"
+                                          className="px-2 py-1.5 rounded-full text-xs bg-foreground/[0.03] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.06] transition-all"
                                         >
                                           Cancel
                                         </button>
@@ -2984,8 +2984,8 @@ export default function CharacterBrollAppPage() {
               animate={{ width: 340, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="border-l border-white/[0.06] flex flex-col overflow-hidden shrink-0"
-              style={{ background: "#0D0F12" }}
+              className="border-l border-foreground/[0.06] flex flex-col overflow-hidden shrink-0"
+              style={{ background: "var(--background)" }}
             >
               {(() => {
                 const shot = uiShots.find((s) => s.id === selectedShot.id) ?? selectedShot;
@@ -3004,14 +3004,14 @@ export default function CharacterBrollAppPage() {
 
                 return (
                   <>
-                    <div className="p-3 border-b border-white/[0.06]">
+                    <div className="p-3 border-b border-foreground/[0.06]">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
+                        <span className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest">
                           {mode === "image" ? "Image Details" : "Video Details"}
                         </span>
-                        <button onClick={() => setSelectedShot(null)} className="text-white/30 hover:text-white/60"><X size={14} /></button>
+                        <button onClick={() => setSelectedShot(null)} className="text-foreground/30 hover:text-foreground/60"><X size={14} /></button>
                       </div>
-                      <div className="rounded-lg overflow-hidden border border-white/[0.06] aspect-[9/16] bg-white/[0.02] flex items-center justify-center relative">
+                      <div className="rounded-lg overflow-hidden border border-foreground/[0.06] aspect-[9/16] bg-foreground/[0.02] flex items-center justify-center relative">
                         {mode === "video" && shot.videoStatus === "ready" && shot.videoUrl ? (
                           <video
                             src={shot.videoUrl}
@@ -3025,36 +3025,36 @@ export default function CharacterBrollAppPage() {
                         ) : shot.imageStatus === "ready" && shot.imageUrl ? (
                           <img src={shot.imageUrl} alt={shot.title} className={`w-full h-full object-cover ${mode === "video" && shot.videoStatus === "generating" ? "opacity-40" : ""}`} />
                         ) : status === "generating" ? (
-                          <Loader2 size={24} className="text-cyan-400 animate-spin" />
+                          <Loader2 size={24} className="text-primary animate-spin" />
                         ) : (
-                          <ImageIcon size={24} className="text-white/20" />
+                          <ImageIcon size={24} className="text-foreground/20" />
                         )}
                         {mode === "video" && shot.videoStatus === "generating" && (
                           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                            <Loader2 size={24} className="text-cyan-400 animate-spin" />
+                            <Loader2 size={24} className="text-primary animate-spin" />
                           </div>
                         )}
                       </div>
                       <div className="mt-3">
-                        <div className="text-sm font-medium text-white/80 leading-snug">{shot.title}</div>
-                        <div className="text-[11px] text-white/40 mt-2 leading-relaxed">{shot.description}</div>
+                        <div className="text-sm font-medium text-foreground/80 leading-snug">{shot.title}</div>
+                        <div className="text-[11px] text-foreground/40 mt-2 leading-relaxed">{shot.description}</div>
                         <div className="flex items-center gap-2 mt-3 flex-wrap">
                           <ApprovalBadge approval={approval} kind={mode} />
-                          <span className="text-[10px] font-mono text-white/20 uppercase">{metaFor(shot.category).label}</span>
+                          <span className="text-[10px] font-mono text-foreground/20 uppercase">{metaFor(shot.category).label}</span>
                         </div>
-                        <div className="text-[10px] text-white/30 mt-2 font-mono">📍 {shot.location}</div>
+                        <div className="text-xs text-foreground/30 mt-2">📍 {shot.location}</div>
                         {shot.scriptBeat && (
-                          <div className="text-[10px] text-cyan-400/70 mt-2 italic leading-relaxed">"{shot.scriptBeat}"</div>
+                          <div className="text-[10px] text-primary/70 mt-2 italic leading-relaxed">"{shot.scriptBeat}"</div>
                         )}
                       </div>
                       <div className="flex gap-2 mt-3">
                         <button
                           onClick={approveToggle}
                           disabled={status !== "ready"}
-                          className={`flex-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed ${
+                          className={`flex-1 py-2 rounded-full text-xs border transition-all flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed ${
                             approval === "approved"
-                              ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40"
-                              : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25"
+                              ? "bg-ok/25 text-ok border-ok/40"
+                              : "bg-ok/15 text-ok border-ok/30 hover:bg-ok/25"
                           }`}
                         >
                           <Check size={10} /> {approval === "approved" ? "Approved" : "Approve"}
@@ -3062,7 +3062,7 @@ export default function CharacterBrollAppPage() {
                         <button
                           onClick={() => regen()}
                           disabled={status === "generating"}
-                          className="flex-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/25 transition-all flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="flex-1 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-1 disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           <RefreshCw size={10} /> Regenerate
                         </button>
@@ -3070,7 +3070,7 @@ export default function CharacterBrollAppPage() {
                           <button
                             onClick={() => downloadVideo(shot)}
                             disabled={approval !== "approved" || !shot.videoUrl}
-                            className="py-2 px-2 rounded text-[10px] font-mono uppercase tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="py-2 px-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                             title={approval === "approved" ? "Download MP4" : "Approve first to enable download"}
                           >
                             <Download size={10} />
@@ -3080,28 +3080,28 @@ export default function CharacterBrollAppPage() {
                     </div>
 
                     <div className="flex-1 flex flex-col overflow-hidden">
-                      <div className="p-3 border-b border-white/[0.06] flex items-center gap-2">
-                        <MessageSquare size={12} className="text-cyan-400" />
-                        <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
+                      <div className="p-3 border-b border-foreground/[0.06] flex items-center gap-2">
+                        <MessageSquare size={12} className="text-primary" />
+                        <span className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest">
                           Feedback → Regenerate
                         </span>
                       </div>
                       <div className="flex-1 overflow-auto p-3">
-                        <p className="text-[11px] text-white/40 font-mono leading-relaxed">
+                        <p className="text-[13px] text-foreground/40 leading-relaxed">
                           Tell the model what to change, then click Regenerate. Your direction is appended to the current prompt.
                         </p>
                         {(mode === "image" ? shot.imagePrompt : shot.videoPrompt) && (
                           <details className="mt-3">
-                            <summary className="text-[10px] font-mono text-white/30 uppercase tracking-widest cursor-pointer hover:text-white/50">
+                            <summary className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest cursor-pointer hover:text-foreground/50">
                               Current prompt
                             </summary>
-                            <div className="mt-2 text-[11px] text-white/50 font-mono leading-relaxed bg-white/[0.02] rounded p-2 border border-white/[0.04] whitespace-pre-wrap">
+                            <div className="mt-2 text-[13px] text-foreground/50 leading-relaxed bg-foreground/[0.02] rounded p-2 border border-foreground/[0.04] whitespace-pre-wrap">
                               {mode === "image" ? shot.imagePrompt : shot.videoPrompt}
                             </div>
                           </details>
                         )}
                       </div>
-                      <div className="p-3 border-t border-white/[0.06]">
+                      <div className="p-3 border-t border-foreground/[0.06]">
                         <textarea
                           rows={3}
                           value={feedback}
@@ -3109,12 +3109,12 @@ export default function CharacterBrollAppPage() {
                           placeholder={mode === "image"
                             ? "e.g. warmer light on the character's face, hold the product lower, no mirror reflection"
                             : "e.g. slower head turn, keep the product in frame for 2s, no slow motion"}
-                          className="w-full bg-white/[0.03] border border-white/[0.08] rounded px-3 py-2 text-[11px] text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/30 font-mono leading-relaxed resize-y"
+                          className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/30 leading-relaxed resize-y"
                         />
                         <button
                           onClick={() => regen(feedback)}
                           disabled={!feedback.trim() || status === "generating"}
-                          className="mt-2 w-full flex items-center justify-center gap-2 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/25 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="mt-2 w-full flex items-center justify-center gap-2 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           <Send size={11} /> Regenerate with Feedback
                         </button>

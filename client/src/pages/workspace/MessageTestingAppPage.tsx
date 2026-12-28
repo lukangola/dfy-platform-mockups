@@ -138,11 +138,11 @@ function AdCard({
   isSelected: boolean;
 }) {
   const statusColors: Record<AdStatus, string> = {
-    approved: "#10B981",
-    pending: "#F59E0B",
-    rejected: "#EF4444",
-    generating: "#A855F7",
-    failed: "#EF4444",
+    approved: "var(--ok)",
+    pending: "var(--warning)",
+    rejected: "var(--destructive)",
+    generating: "var(--muted-foreground)",
+    failed: "var(--destructive)",
   };
 
   return (
@@ -150,10 +150,10 @@ function AdCard({
       layout
       className={`rounded-xl border overflow-hidden transition-all ${
         isSelected
-          ? "border-purple-500/50 ring-1 ring-purple-500/20"
-          : "border-white/[0.06] hover:border-white/[0.12]"
+          ? "border-border ring-1 ring-border"
+          : "border-foreground/[0.06] hover:border-foreground/[0.12]"
       }`}
-      style={{ background: "#13161F" }}
+      style={{ background: "var(--card)" }}
     >
       <div
         className="relative overflow-hidden"
@@ -167,8 +167,8 @@ function AdCard({
           </div>
         ) : ad.status === "failed" ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-2">
-            <AlertTriangle size={18} className="text-rose-400" />
-            <p className="text-[9px] text-rose-400/80 text-center line-clamp-3">{ad.error ?? "Failed"}</p>
+            <AlertTriangle size={18} className="text-destructive" />
+            <p className="text-[10px] text-destructive/80 text-center line-clamp-3">{ad.error ?? "Failed"}</p>
           </div>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center p-3">
@@ -181,25 +181,25 @@ function AdCard({
         <div
           className="absolute top-2 right-2 text-[8px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded"
           style={{
-            background: `${statusColors[ad.status]}20`,
+            background: `color-mix(in srgb, ${statusColors[ad.status]} 13%, transparent)`,
             color: statusColors[ad.status],
-            border: `1px solid ${statusColors[ad.status]}30`,
+            border: `1px solid color-mix(in srgb, ${statusColors[ad.status]} 19%, transparent)`,
           }}
         >
           {ad.status}
         </div>
       </div>
 
-      <div className="p-3 border-t border-white/[0.06]">
-        <p className="text-[10px] text-white/50 mb-2 line-clamp-2 leading-relaxed">{ad.message}</p>
+      <div className="p-3 border-t border-foreground/[0.06]">
+        <p className="text-[10px] text-foreground/50 mb-2 line-clamp-2 leading-relaxed">{ad.message}</p>
         <div className="flex items-center gap-1">
           <button
             onClick={onApprove}
             disabled={ad.status === "generating" || !ad.imageUrl}
-            className={`flex-1 flex items-center justify-center gap-1 text-[9px] font-mono py-1.5 rounded-md transition-all disabled:opacity-30 ${
+            className={`flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-full transition-all disabled:opacity-30 ${
               ad.status === "approved"
-                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                : "bg-white/[0.04] text-white/40 hover:bg-emerald-500/10 hover:text-emerald-400 border border-white/[0.06]"
+                ? "bg-ok/20 text-ok border border-ok/30"
+                : "bg-foreground/[0.04] text-foreground/40 hover:bg-ok/10 hover:text-ok border border-foreground/[0.06]"
             }`}
           >
             <Check size={10} />
@@ -207,13 +207,13 @@ function AdCard({
           <button
             onClick={onRegenerate}
             disabled={ad.status === "generating"}
-            className="flex-1 flex items-center justify-center gap-1 text-[9px] font-mono py-1.5 rounded-md bg-white/[0.04] text-white/40 hover:bg-amber-500/10 hover:text-amber-400 border border-white/[0.06] transition-all disabled:opacity-30"
+            className="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-full bg-foreground/[0.04] text-foreground/40 hover:bg-warning/10 hover:text-warning border border-foreground/[0.06] transition-all disabled:opacity-30"
           >
             <RefreshCw size={10} />
           </button>
           <button
             onClick={onChat}
-            className="flex-1 flex items-center justify-center gap-1 text-[9px] font-mono py-1.5 rounded-md bg-white/[0.04] text-white/40 hover:bg-purple-500/10 hover:text-purple-400 border border-white/[0.06] transition-all"
+            className="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-full bg-foreground/[0.04] text-foreground/40 hover:bg-muted hover:text-muted-foreground border border-foreground/[0.06] transition-all"
           >
             <MessageSquare size={10} />
           </button>
@@ -232,22 +232,22 @@ function ChatPanel({ ad, onClose }: { ad: LiveAd; onClose: () => void }) {
       initial={{ x: 400, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: 400, opacity: 0 }}
-      className="fixed top-0 right-0 w-[380px] h-full z-50 border-l border-white/[0.08] flex flex-col"
-      style={{ background: "#0D0F12" }}
+      className="fixed top-0 right-0 w-[380px] h-full z-50 border-l border-foreground/[0.08] flex flex-col"
+      style={{ background: "var(--background)" }}
     >
-      <div className="p-4 border-b border-white/[0.06] flex items-center justify-between">
+      <div className="p-4 border-b border-foreground/[0.06] flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-white/90">Refine Ad</h3>
-          <p className="text-[10px] text-white/30 font-mono mt-0.5">{ad.angleName}</p>
+          <h3 className="text-sm font-medium text-foreground/90">Refine Ad</h3>
+          <p className="text-xs text-foreground/30 mt-0.5">{ad.angleName}</p>
         </div>
-        <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/[0.06] text-white/40">
+        <button onClick={onClose} className="p-1.5 rounded-full hover:bg-foreground/[0.06] text-foreground/40">
           <X size={16} />
         </button>
       </div>
 
-      <div className="p-4 border-b border-white/[0.06]">
-        <div className="rounded-lg border border-white/[0.06] p-3" style={{ background: "#13161F" }}>
-          <p className="text-[11px] text-white/60 leading-relaxed">"{ad.message}"</p>
+      <div className="p-4 border-b border-foreground/[0.06]">
+        <div className="rounded-lg border border-foreground/[0.06] p-3" style={{ background: "var(--card)" }}>
+          <p className="text-[11px] text-foreground/60 leading-relaxed">"{ad.message}"</p>
         </div>
       </div>
 
@@ -257,8 +257,8 @@ function ChatPanel({ ad, onClose }: { ad: LiveAd; onClose: () => void }) {
             <div
               className={`max-w-[85%] rounded-xl px-3 py-2 text-[11px] leading-relaxed ${
                 msg.role === "user"
-                  ? "bg-purple-500/15 text-purple-200 border border-purple-500/20"
-                  : "bg-white/[0.04] text-white/60 border border-white/[0.06]"
+                  ? "bg-muted text-muted-foreground border border-border"
+                  : "bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.06]"
               }`}
             >
               {msg.content}
@@ -267,21 +267,21 @@ function ChatPanel({ ad, onClose }: { ad: LiveAd; onClose: () => void }) {
         ))}
       </div>
 
-      <div className="p-4 border-t border-white/[0.06]">
+      <div className="p-4 border-t border-foreground/[0.06]">
         <div className="flex gap-2">
           <input
             type="text"
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             placeholder="Describe changes..."
-            className="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white/80 placeholder:text-white/20 focus:outline-none focus:border-purple-500/40"
+            className="flex-1 bg-foreground/[0.04] border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 focus:outline-none focus:border-border"
           />
           <button
             onClick={() => {
               toast("Chat refinement not yet wired — regenerating uses the current prompt.");
               setChatInput("");
             }}
-            className="px-3 py-2 rounded-lg bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 transition-colors"
+            className="px-3 py-2 rounded-full bg-muted text-muted-foreground hover:bg-muted transition-colors"
           >
             <Send size={14} />
           </button>
@@ -1064,56 +1064,56 @@ export default function MessageTestingAppPage() {
   const renderStep1 = () => (
     <div className="max-w-3xl mx-auto">
       <div className="mb-8">
-        <h2 className="text-base font-semibold text-white/90 flex items-center gap-2 mb-1">
-          <Sparkles size={16} className="text-purple-400" />
+        <h2 className="text-base font-medium text-foreground/90 flex items-center gap-2 mb-1">
+          <Sparkles size={16} className="text-muted-foreground" />
           SELECT PRODUCT & ANGLES
         </h2>
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-foreground/40">
           Choose a product and select which strategic research angles to generate message testing ads for.
         </p>
       </div>
 
       {productsError && (
-        <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/[0.04] p-4 flex items-start gap-3">
-          <AlertTriangle size={16} className="text-rose-400 flex-shrink-0 mt-0.5" />
+        <div className="mb-6 rounded-xl border border-destructive/30 bg-destructive/[0.04] p-4 flex items-start gap-3">
+          <AlertTriangle size={16} className="text-destructive flex-shrink-0 mt-0.5" />
           <div>
-            <div className="text-xs text-rose-300 font-mono mb-1">Failed to load products</div>
-            <div className="text-[11px] text-rose-200/70">{productsError}</div>
+            <div className="text-[13px] text-destructive mb-1">Failed to load products</div>
+            <div className="text-[11px] text-destructive/70">{productsError}</div>
           </div>
         </div>
       )}
 
       {/* Product Selector */}
-      <div className="rounded-xl border border-white/[0.08] p-5 mb-6" style={{ background: "#13161F" }}>
-        <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-3 block">
+      <div className="rounded-xl border border-foreground/[0.08] p-5 mb-6" style={{ background: "var(--card)" }}>
+        <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-3 block">
           Select Product
         </label>
         <div className="relative">
           <button
             onClick={() => setProductDropdownOpen(!productDropdownOpen)}
             disabled={productsLoading}
-            className="w-full flex items-center gap-3 p-3 rounded-lg border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] transition-colors text-left disabled:opacity-50"
+            className="w-full flex items-center gap-3 p-3 rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] hover:bg-foreground/[0.04] transition-colors text-left disabled:opacity-50"
           >
             {productsLoading ? (
-              <span className="text-sm text-white/40 flex items-center gap-2">
+              <span className="text-sm text-foreground/40 flex items-center gap-2">
                 <Loader2 size={14} className="animate-spin" /> Loading products...
               </span>
             ) : selectedProduct ? (
               <>
                 {selectedProduct.productImageUrl && (
-                  <img src={selectedProduct.productImageUrl} alt="" className="w-10 h-10 rounded-lg object-contain bg-white/5" />
+                  <img src={selectedProduct.productImageUrl} alt="" className="w-10 h-10 rounded-lg object-contain bg-foreground/5" />
                 )}
                 <div className="flex-1">
-                  <div className="text-sm text-white/90">{selectedProduct.name}</div>
-                  <div className="text-[10px] text-white/30 font-mono">{selectedProduct.category}</div>
+                  <div className="text-sm text-foreground/90">{selectedProduct.name}</div>
+                  <div className="text-xs text-foreground/30">{selectedProduct.category}</div>
                 </div>
               </>
             ) : (
-              <span className="text-sm text-white/30">
+              <span className="text-sm text-foreground/30">
                 {researchedProducts.length === 0 ? "No researched products yet" : "Choose a product..."}
               </span>
             )}
-            <ChevronDown size={14} className="text-white/30" />
+            <ChevronDown size={14} className="text-foreground/30" />
           </button>
 
           <AnimatePresence>
@@ -1122,21 +1122,21 @@ export default function MessageTestingAppPage() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-30"
-                style={{ background: "#1A1D28" }}
+                className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-30"
+                style={{ background: "var(--card)" }}
               >
                 {researchedProducts.map((product) => (
                   <button
                     key={product.id}
                     onClick={() => handleProductSelect(product.id)}
-                    className="w-full flex items-center gap-3 p-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="w-full flex items-center gap-3 p-3 hover:bg-foreground/[0.04] transition-colors text-left"
                   >
                     {product.productImageUrl && (
-                      <img src={product.productImageUrl} alt="" className="w-8 h-8 rounded-lg object-contain bg-white/5" />
+                      <img src={product.productImageUrl} alt="" className="w-8 h-8 rounded-lg object-contain bg-foreground/5" />
                     )}
                     <div>
-                      <div className="text-sm text-white/80">{product.name}</div>
-                      <div className="text-[10px] text-white/30 font-mono">{product.category}</div>
+                      <div className="text-sm text-foreground/80">{product.name}</div>
+                      <div className="text-xs text-foreground/30">{product.category}</div>
                     </div>
                   </button>
                 ))}
@@ -1147,31 +1147,31 @@ export default function MessageTestingAppPage() {
       </div>
 
       {/* Language Selector */}
-      <div className="rounded-xl border border-white/[0.08] p-5 mb-6" style={{ background: "#13161F" }}>
-        <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-3 block">
+      <div className="rounded-xl border border-foreground/[0.08] p-5 mb-6" style={{ background: "var(--card)" }}>
+        <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-3 block">
           Message Language
         </label>
         <select
           value={selectedLanguage}
           onChange={(e) => handleLanguageChange(e.target.value)}
-          className="w-full p-3 rounded-lg border border-white/[0.08] bg-white/[0.02] text-sm text-white/90 focus:outline-none focus:border-white/20"
+          className="w-full p-3 rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] text-sm text-foreground/90 focus:outline-none focus:border-foreground/20"
         >
           {LANGUAGES.map((lang) => (
-            <option key={lang.code} value={lang.code} className="bg-[#1A1D28] text-white">
+            <option key={lang.code} value={lang.code} className="bg-card text-foreground">
               {lang.flag} {lang.label}
             </option>
           ))}
         </select>
-        <p className="text-[10px] text-white/25 font-mono mt-2">
+        <p className="text-xs text-foreground/25 mt-2">
           The generated messages will be written in this language.
         </p>
       </div>
 
       {/* Angles Selection */}
       {selectedProductId && (
-        <div className="rounded-xl border border-white/[0.08] p-5 mb-6" style={{ background: "#13161F" }}>
+        <div className="rounded-xl border border-foreground/[0.08] p-5 mb-6" style={{ background: "var(--card)" }}>
           <div className="flex items-center justify-between mb-4">
-            <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest">
+            <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">
               Research Angles{angles.length > 0 && ` (${selectedAngleNames.length}/${angles.length} selected)`}
             </label>
             {angles.length > 0 && (
@@ -1181,7 +1181,7 @@ export default function MessageTestingAppPage() {
                     selectedAngleNames.length === angles.length ? [] : angles.map((a) => a.name)
                   )
                 }
-                className="text-[10px] font-mono text-purple-400 hover:text-purple-300 transition-colors"
+                className="text-xs text-muted-foreground hover:text-muted-foreground transition-colors"
               >
                 {selectedAngleNames.length === angles.length ? "Deselect All" : "Select All"}
               </button>
@@ -1189,14 +1189,14 @@ export default function MessageTestingAppPage() {
           </div>
 
           {anglesLoading && (
-            <div className="flex items-center gap-2 text-xs text-white/40 py-4">
+            <div className="flex items-center gap-2 text-xs text-foreground/40 py-4">
               <Loader2 size={14} className="animate-spin" />
               Extracting angles from research...
             </div>
           )}
 
           {anglesError && (
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/[0.04] p-3 text-[11px] text-rose-300">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/[0.04] p-3 text-[11px] text-destructive">
               {anglesError}
             </div>
           )}
@@ -1211,22 +1211,22 @@ export default function MessageTestingAppPage() {
                     onClick={() => toggleAngle(angle.name)}
                     className={`w-full flex items-start gap-3 p-3 rounded-lg border transition-all text-left ${
                       isSelected
-                        ? "border-purple-500/30 bg-purple-500/[0.06]"
-                        : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04]"
+                        ? "border-border bg-muted"
+                        : "border-foreground/[0.06] bg-foreground/[0.02] hover:bg-foreground/[0.04]"
                     }`}
                   >
                     <div
                       className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 transition-all mt-0.5 ${
                         isSelected
-                          ? "bg-purple-500 border-purple-500"
-                          : "border border-white/[0.15] bg-white/[0.02]"
+                          ? "bg-secondary border-border"
+                          : "border border-foreground/[0.15] bg-foreground/[0.02]"
                       }`}
                     >
-                      {isSelected && <Check size={12} className="text-white" />}
+                      {isSelected && <Check size={12} className="text-foreground" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm text-white/80">{angle.name}</div>
-                      <div className="text-[10px] text-white/30 font-mono line-clamp-2 mt-0.5">
+                      <div className="text-sm text-foreground/80">{angle.name}</div>
+                      <div className="text-xs text-foreground/30 line-clamp-2 mt-0.5">
                         {angle.block.slice(0, 160)}{angle.block.length > 160 ? "…" : ""}
                       </div>
                     </div>
@@ -1239,24 +1239,24 @@ export default function MessageTestingAppPage() {
       )}
 
       {copyError && (
-        <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/[0.04] p-4 flex items-start gap-3">
-          <AlertTriangle size={16} className="text-rose-400 flex-shrink-0 mt-0.5" />
+        <div className="mb-6 rounded-xl border border-destructive/30 bg-destructive/[0.04] p-4 flex items-start gap-3">
+          <AlertTriangle size={16} className="text-destructive flex-shrink-0 mt-0.5" />
           <div>
-            <div className="text-xs text-rose-300 font-mono mb-1">Copy writer failed</div>
-            <div className="text-[11px] text-rose-200/70">{copyError}</div>
+            <div className="text-[13px] text-destructive mb-1">Copy writer failed</div>
+            <div className="text-[11px] text-destructive/70">{copyError}</div>
           </div>
         </div>
       )}
 
       {selectedProductId && selectedAngleNames.length > 0 && (
-        <div className="rounded-xl border border-purple-500/20 p-4 mb-6" style={{ background: "rgba(168,85,247,0.04)" }}>
-          <div className="flex items-center justify-between text-xs text-white/50">
+        <div className="rounded-xl border border-border p-4 mb-6" style={{ background: "rgba(168,85,247,0.04)" }}>
+          <div className="flex items-center justify-between text-xs text-foreground/50">
             <span>Angles selected:</span>
-            <span className="text-purple-400 font-mono font-semibold">{selectedAngleNames.length}</span>
+            <span className="text-muted-foreground font-semibold">{selectedAngleNames.length}</span>
           </div>
-          <div className="flex items-center justify-between text-xs text-white/50 mt-1">
+          <div className="flex items-center justify-between text-xs text-foreground/50 mt-1">
             <span>Expected messages:</span>
-            <span className="text-white/60 font-mono">up to {selectedAngleNames.length * 10}</span>
+            <span className="text-foreground/60">up to {selectedAngleNames.length * 10}</span>
           </div>
         </div>
       )}
@@ -1264,11 +1264,11 @@ export default function MessageTestingAppPage() {
       <button
         onClick={handleAdvanceToMessageReview}
         disabled={!selectedProductId || selectedAngleNames.length === 0 || copyLoading}
-        className="w-full py-3.5 rounded-xl font-mono text-sm uppercase tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full py-3.5 rounded-full text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         style={{
           background: selectedProductId && selectedAngleNames.length > 0 && !copyLoading
-            ? "linear-gradient(135deg, #A855F7, #7C3AED)"
-            : "#1A1D28",
+            ? "linear-gradient(135deg, var(--muted-foreground), var(--muted-foreground))"
+            : "var(--card)",
           color: selectedProductId && selectedAngleNames.length > 0 ? "white" : "#555",
         }}
       >
@@ -1295,32 +1295,32 @@ export default function MessageTestingAppPage() {
     return (
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
-          <h2 className="text-base font-semibold text-white/90 flex items-center gap-2 mb-1">
-            <MessageSquare size={16} className="text-purple-400" />
+          <h2 className="text-base font-medium text-foreground/90 flex items-center gap-2 mb-1">
+            <MessageSquare size={16} className="text-muted-foreground" />
             REVIEW MESSAGES
           </h2>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-foreground/40">
             Edit any message inline, regenerate an angle if the copy misses, then confirm each angle before picking a template.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] text-foreground/50">
             ✦ {selectedProduct?.name}
           </span>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] text-foreground/50">
             ◎ {visibleGroups.length} angles
           </span>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] text-foreground/50">
             ✉ {totalMessages} messages
           </span>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-ok/10 border border-ok/20 text-ok">
             {confirmedAngleNames.size}/{visibleGroups.length} confirmed
           </span>
         </div>
 
         {visibleGroups.length === 0 && (
-          <div className="rounded-xl border border-white/[0.08] p-6 text-center text-xs text-white/40" style={{ background: "#13161F" }}>
+          <div className="rounded-xl border border-foreground/[0.08] p-6 text-center text-xs text-foreground/40" style={{ background: "var(--card)" }}>
             No messages yet. Go back and pick at least one angle.
           </div>
         )}
@@ -1334,29 +1334,29 @@ export default function MessageTestingAppPage() {
                 key={group.name}
                 className={`rounded-xl border p-5 transition-all ${
                   isConfirmed
-                    ? "border-emerald-500/30 bg-emerald-500/[0.03]"
-                    : "border-white/[0.08]"
+                    ? "border-ok/30 bg-ok/[0.03]"
+                    : "border-foreground/[0.08]"
                 }`}
-                style={{ background: isConfirmed ? undefined : "#13161F" }}
+                style={{ background: isConfirmed ? undefined : "var(--card)" }}
               >
                 <div className="flex items-center gap-3 mb-4">
                   <div
                     className="w-2 h-2 rounded-full"
                     style={{
-                      background: isConfirmed ? "#10B981" : "#A855F7",
-                      boxShadow: `0 0 8px ${isConfirmed ? "rgba(16,185,129,0.5)" : "rgba(168,85,247,0.5)"}`,
+                      background: isConfirmed ? "var(--ok)" : "var(--muted-foreground)",
+                      boxShadow: `0 0 8px ${isConfirmed ? "rgba(226,247,207,0.5)" : "rgba(168,85,247,0.5)"}`,
                     }}
                   />
-                  <span className="text-xs font-mono text-white/80 uppercase tracking-widest flex-1">
+                  <span className="text-xs font-mono text-foreground/80 uppercase tracking-widest flex-1">
                     {group.name}
                   </span>
-                  <span className="text-[10px] font-mono text-white/30">
+                  <span className="text-xs text-foreground/30">
                     {group.messages.length} messages
                   </span>
                   <button
                     onClick={() => regenerateAngle(group.name)}
                     disabled={isRegenerating}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-white/[0.04] text-white/40 hover:bg-amber-500/10 hover:text-amber-400 border border-white/[0.06] transition-all disabled:opacity-40"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-foreground/[0.04] text-foreground/40 hover:bg-warning/10 hover:text-warning border border-foreground/[0.06] transition-all disabled:opacity-40"
                   >
                     {isRegenerating ? (
                       <Loader2 size={10} className="animate-spin" />
@@ -1367,10 +1367,10 @@ export default function MessageTestingAppPage() {
                   </button>
                   <button
                     onClick={() => toggleConfirmAngle(group.name)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono border transition-all ${
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border transition-all ${
                       isConfirmed
-                        ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                        : "bg-white/[0.04] text-white/40 hover:bg-emerald-500/10 hover:text-emerald-400 border-white/[0.06]"
+                        ? "bg-ok/20 text-ok border-ok/30"
+                        : "bg-foreground/[0.04] text-foreground/40 hover:bg-ok/10 hover:text-ok border-foreground/[0.06]"
                     }`}
                   >
                     <CheckCircle2 size={10} />
@@ -1382,21 +1382,21 @@ export default function MessageTestingAppPage() {
                   {group.messages.map((msg, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2"
+                      className="flex items-start gap-2 rounded-lg border border-foreground/[0.06] bg-foreground/[0.02] px-3 py-2"
                     >
-                      <span className="text-[10px] font-mono text-white/30 mt-1.5 w-5 flex-shrink-0">
+                      <span className="text-xs text-foreground/30 mt-1.5 w-5 flex-shrink-0">
                         {idx + 1}
                       </span>
                       <textarea
                         value={msg}
                         onChange={(e) => updateMessage(group.name, idx, e.target.value)}
                         rows={1}
-                        className="flex-1 bg-transparent border-0 text-xs text-white/80 leading-relaxed resize-none focus:outline-none focus:ring-0 placeholder:text-white/20"
+                        className="flex-1 bg-transparent border-0 text-xs text-foreground/80 leading-relaxed resize-none focus:outline-none focus:ring-0 placeholder:text-foreground/20"
                         placeholder="Message text..."
                       />
                       <button
                         onClick={() => removeMessage(group.name, idx)}
-                        className="p-1 rounded text-white/30 hover:text-rose-400 hover:bg-rose-500/10 transition-all flex-shrink-0"
+                        className="p-1 rounded-full text-foreground/30 hover:text-destructive hover:bg-destructive/10 transition-all flex-shrink-0"
                         aria-label="Remove message"
                       >
                         <X size={12} />
@@ -1407,7 +1407,7 @@ export default function MessageTestingAppPage() {
 
                 <button
                   onClick={() => addMessage(group.name)}
-                  className="mt-3 flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[10px] font-mono bg-white/[0.04] text-white/40 hover:bg-purple-500/10 hover:text-purple-400 border border-white/[0.06] transition-all"
+                  className="mt-3 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs bg-foreground/[0.04] text-foreground/40 hover:bg-muted hover:text-muted-foreground border border-foreground/[0.06] transition-all"
                 >
                   <Plus size={10} />
                   Add message
@@ -1420,16 +1420,16 @@ export default function MessageTestingAppPage() {
         <div className="flex gap-3 mt-8">
           <button
             onClick={() => setStep(1)}
-            className="px-5 py-3 rounded-xl font-mono text-xs uppercase tracking-wider bg-white/[0.04] text-white/40 hover:bg-white/[0.08] border border-white/[0.06] transition-all"
+            className="px-5 py-3 rounded-full text-xs bg-foreground/[0.04] text-foreground/40 hover:bg-foreground/[0.08] border border-foreground/[0.06] transition-all"
           >
             Back
           </button>
           <button
             onClick={() => setStep(3)}
             disabled={!allConfirmed}
-            className="flex-1 py-3 rounded-xl font-mono text-sm uppercase tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            className="flex-1 py-3 rounded-full text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
-              background: allConfirmed ? "linear-gradient(135deg, #A855F7, #7C3AED)" : "#1A1D28",
+              background: allConfirmed ? "linear-gradient(135deg, var(--muted-foreground), var(--muted-foreground))" : "var(--card)",
               color: allConfirmed ? "white" : "#555",
             }}
           >
@@ -1459,30 +1459,30 @@ export default function MessageTestingAppPage() {
     return (
       <div className="max-w-5xl mx-auto">
         <div className="mb-6">
-          <h2 className="text-base font-semibold text-white/90 flex items-center gap-2 mb-1">
-            <Layers size={16} className="text-purple-400" />
+          <h2 className="text-base font-medium text-foreground/90 flex items-center gap-2 mb-1">
+            <Layers size={16} className="text-muted-foreground" />
             REVIEW TEMPLATE
           </h2>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-foreground/40">
             One template will be applied to every message. Preview below uses the first message of the first angle. Give feedback to adjust the layout, then regenerate. Confirm to generate all ads.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] text-foreground/50">
             ✦ {selectedProduct?.name}
           </span>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] text-foreground/50">
             ◎ {selectedAngleNames.length} angles
           </span>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] text-foreground/50">
             ✉ {totalMessages} messages
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-6 items-start mb-8">
           {/* Live preview */}
-          <div className="rounded-xl border border-white/[0.08] overflow-hidden mx-auto lg:mx-0" style={{ background: "#13161F" }}>
+          <div className="rounded-xl border border-foreground/[0.08] overflow-hidden mx-auto lg:mx-0" style={{ background: "var(--card)" }}>
             <div
               className="relative flex items-center justify-center overflow-hidden"
               style={{ background: TEMPLATE_BG, width: 320, aspectRatio: "1/1" }}
@@ -1496,8 +1496,8 @@ export default function MessageTestingAppPage() {
                 <img src={templatePreviewUrl} alt="Template preview" className="w-full h-full object-cover" />
               ) : templatePreviewError ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4">
-                  <AlertTriangle size={20} className="text-rose-500" />
-                  <span className="text-[10px] text-rose-600 text-center leading-relaxed">{templatePreviewError}</span>
+                  <AlertTriangle size={20} className="text-destructive" />
+                  <span className="text-[10px] text-destructive text-center leading-relaxed">{templatePreviewError}</span>
                 </div>
               ) : (
                 <p className="text-[#2D2D2D] font-serif italic text-sm leading-relaxed text-center max-w-[230px] px-4">
@@ -1505,17 +1505,17 @@ export default function MessageTestingAppPage() {
                 </p>
               )}
             </div>
-            <div className="p-3 border-t border-white/[0.06]">
-              <p className="text-[10px] font-mono text-white/50 uppercase tracking-wider text-center">
+            <div className="p-3 border-t border-foreground/[0.06]">
+              <p className="text-[10px] font-mono text-foreground/50 uppercase tracking-wider text-center">
                 {REFERENCE_TEMPLATE.name}
               </p>
-              <p className="text-[9px] font-mono text-white/30 mt-0.5 text-center">
+              <p className="text-[11px] text-foreground/30 mt-0.5 text-center">
                 {referenceImageUrl
                   ? "1:1 · 2K · reference-locked"
                   : "1:1 · 2K · hand-authored prompt"}
               </p>
               {sampleMessage && (
-                <p className="text-[9px] text-white/30 mt-1 text-center line-clamp-2">
+                <p className="text-[10px] text-foreground/30 mt-1 text-center line-clamp-2">
                   Preview uses: "{sampleMessage}"
                 </p>
               )}
@@ -1524,8 +1524,8 @@ export default function MessageTestingAppPage() {
 
           {/* Feedback panel */}
           <div className="space-y-4">
-            <div className="rounded-xl border border-white/[0.08] p-4" style={{ background: "#13161F" }}>
-              <label className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-2 block">
+            <div className="rounded-xl border border-foreground/[0.08] p-4" style={{ background: "var(--card)" }}>
+              <label className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-2 block">
                 Feedback (optional)
               </label>
               <textarea
@@ -1533,13 +1533,13 @@ export default function MessageTestingAppPage() {
                 onChange={(e) => setTemplateFeedback(e.target.value)}
                 placeholder="e.g. make the product larger, move the quote higher, softer lighting, add a subtle shadow under the product…"
                 rows={6}
-                className="w-full bg-white/[0.02] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white/80 placeholder:text-white/25 focus:outline-none focus:border-purple-500/40 resize-none leading-relaxed"
+                className="w-full bg-foreground/[0.02] border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/25 focus:outline-none focus:border-border resize-none leading-relaxed"
               />
               <div className="mt-3">
                 <button
                   onClick={() => regenerateTemplatePreview()}
                   disabled={templatePreviewLoading || !selectedProduct || !sampleMessage}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-[11px] font-mono uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full text-xs bg-muted text-muted-foreground border border-border hover:bg-muted transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {templatePreviewLoading ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -1551,10 +1551,10 @@ export default function MessageTestingAppPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-purple-500/20 p-4" style={{ background: "rgba(168,85,247,0.04)" }}>
-              <p className="text-[11px] text-white/60 leading-relaxed">
+            <div className="rounded-xl border border-border p-4" style={{ background: "rgba(168,85,247,0.04)" }}>
+              <p className="text-[11px] text-foreground/60 leading-relaxed">
                 Once the layout feels right, hit{" "}
-                <span className="font-semibold text-purple-300">Generate All Ads</span> — every confirmed message will be rendered with this exact template and any feedback you've provided.
+                <span className="font-semibold text-muted-foreground">Generate All Ads</span> — every confirmed message will be rendered with this exact template and any feedback you've provided.
               </p>
             </div>
           </div>
@@ -1563,16 +1563,16 @@ export default function MessageTestingAppPage() {
         <div className="flex gap-3">
           <button
             onClick={() => setStep(2)}
-            className="px-5 py-3 rounded-xl font-mono text-xs uppercase tracking-wider bg-white/[0.04] text-white/40 hover:bg-white/[0.08] border border-white/[0.06] transition-all"
+            className="px-5 py-3 rounded-full text-xs bg-foreground/[0.04] text-foreground/40 hover:bg-foreground/[0.08] border border-foreground/[0.06] transition-all"
           >
             Back
           </button>
           <button
             onClick={handleGenerateAll}
             disabled={!canGenerate}
-            className="flex-1 py-3 rounded-xl font-mono text-sm uppercase tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            className="flex-1 py-3 rounded-full text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
-              background: canGenerate ? "linear-gradient(135deg, #A855F7, #7C3AED)" : "#1A1D28",
+              background: canGenerate ? "linear-gradient(135deg, var(--muted-foreground), var(--muted-foreground))" : "var(--card)",
               color: canGenerate ? "white" : "#555",
             }}
           >
@@ -1588,11 +1588,11 @@ export default function MessageTestingAppPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-base font-semibold text-white/90 flex items-center gap-2 mb-1">
-            <Eye size={16} className="text-purple-400" />
+          <h2 className="text-base font-medium text-foreground/90 flex items-center gap-2 mb-1">
+            <Eye size={16} className="text-muted-foreground" />
             REVIEW ADS ({readyCount}/{totalCount} ready)
           </h2>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-foreground/40">
             Review, approve, or regenerate each ad. Chat for more specific feedback.
           </p>
         </div>
@@ -1600,7 +1600,7 @@ export default function MessageTestingAppPage() {
           <button
             onClick={handleApproveAll}
             disabled={readyCount === 0}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-30"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs bg-ok/10 text-ok border border-ok/20 hover:bg-ok/20 transition-all disabled:opacity-30"
           >
             <CheckCircle2 size={12} />
             APPROVE ALL
@@ -1608,8 +1608,8 @@ export default function MessageTestingAppPage() {
           <button
             onClick={() => setStep(5)}
             disabled={approvedCount === 0}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-mono uppercase tracking-wider transition-all disabled:opacity-30"
-            style={{ background: "linear-gradient(135deg, #A855F7, #7C3AED)", color: "white" }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs transition-all disabled:opacity-30"
+            style={{ background: "linear-gradient(135deg, var(--muted-foreground), var(--muted-foreground))", color: "white" }}
           >
             <Download size={12} />
             EXPORT
@@ -1618,10 +1618,10 @@ export default function MessageTestingAppPage() {
       </div>
 
       <div className="flex flex-wrap gap-2 mb-6">
-        <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/50">
+        <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] text-foreground/50">
           ✦ {selectedProduct?.name}
         </span>
-        <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400">
+        <span className="text-xs px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
           {approvedCount}/{totalCount} approved
         </span>
       </div>
@@ -1637,16 +1637,16 @@ export default function MessageTestingAppPage() {
                 onClick={() => toggleCollapseAngle(angleName)}
                 className="w-full flex items-center gap-3 mb-4 group"
               >
-                <div className="w-2 h-2 rounded-full bg-purple-400" style={{ boxShadow: "0 0 8px rgba(168,85,247,0.5)" }} />
-                <span className="text-xs font-mono text-white/60 uppercase tracking-widest">{angleName}</span>
-                <span className="text-[10px] font-mono text-white/30">
+                <div className="w-2 h-2 rounded-full bg-secondary" style={{ boxShadow: "none" }} />
+                <span className="text-xs font-mono text-foreground/60 uppercase tracking-widest">{angleName}</span>
+                <span className="text-xs text-foreground/30">
                   {angleApproved}/{ads.length} approved
                 </span>
-                <div className="flex-1 h-px bg-white/[0.06]" />
+                <div className="flex-1 h-px bg-foreground/[0.06]" />
                 {isCollapsed ? (
-                  <ChevronDown size={14} className="text-white/30" />
+                  <ChevronDown size={14} className="text-foreground/30" />
                 ) : (
-                  <ChevronUp size={14} className="text-white/30" />
+                  <ChevronUp size={14} className="text-foreground/30" />
                 )}
               </button>
 
@@ -1688,39 +1688,39 @@ export default function MessageTestingAppPage() {
       return (
         <div className="max-w-3xl mx-auto">
           <div className="mb-8">
-            <h2 className="text-base font-semibold text-white/90 flex items-center gap-2 mb-1">
-              <FolderDown size={16} className="text-purple-400" />
+            <h2 className="text-base font-medium text-foreground/90 flex items-center gap-2 mb-1">
+              <FolderDown size={16} className="text-muted-foreground" />
               EXPORT ADS
             </h2>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-foreground/40">
               Download your approved ads organized by angle.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] p-5 mb-6" style={{ background: "#13161F" }}>
+          <div className="rounded-xl border border-foreground/[0.08] p-5 mb-6" style={{ background: "var(--card)" }}>
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Export Summary</span>
-              <span className="text-xs font-mono text-purple-400">{approvedCount} approved ads ready</span>
+              <span className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Export Summary</span>
+              <span className="text-[13px] text-muted-foreground">{approvedCount} approved ads ready</span>
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-white/50">
+              <div className="flex items-center justify-between text-xs text-foreground/50">
                 <span>Product</span>
-                <span className="text-white/70">{selectedProduct?.name}</span>
+                <span className="text-foreground/70">{selectedProduct?.name}</span>
               </div>
-              <div className="flex items-center justify-between text-xs text-white/50">
+              <div className="flex items-center justify-between text-xs text-foreground/50">
                 <span>Template</span>
-                <span className="text-white/70">{REFERENCE_TEMPLATE.name}</span>
+                <span className="text-foreground/70">{REFERENCE_TEMPLATE.name}</span>
               </div>
-              <div className="flex items-center justify-between text-xs text-white/50">
+              <div className="flex items-center justify-between text-xs text-foreground/50">
                 <span>Total Ads</span>
-                <span className="text-white/70">{approvedCount} files</span>
+                <span className="text-foreground/70">{approvedCount} files</span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] p-5 mb-6" style={{ background: "#13161F" }}>
-            <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-4 block">
+          <div className="rounded-xl border border-foreground/[0.08] p-5 mb-6" style={{ background: "var(--card)" }}>
+            <span className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-4 block">
               Download Structure (by Angle)
             </span>
 
@@ -1731,12 +1731,12 @@ export default function MessageTestingAppPage() {
                 return (
                   <div
                     key={angleName}
-                    className="flex items-center gap-3 p-3 rounded-lg border border-white/[0.06] bg-white/[0.02]"
+                    className="flex items-center gap-3 p-3 rounded-lg border border-foreground/[0.06] bg-foreground/[0.02]"
                   >
-                    <FolderDown size={16} className="text-purple-400 flex-shrink-0" />
+                    <FolderDown size={16} className="text-muted-foreground flex-shrink-0" />
                     <div className="flex-1">
-                      <div className="text-xs text-white/70">{angleName}</div>
-                      <div className="text-[10px] text-white/30 font-mono">
+                      <div className="text-xs text-foreground/70">{angleName}</div>
+                      <div className="text-xs text-foreground/30">
                         {approvedInAngle.length} approved ads
                       </div>
                     </div>
@@ -1744,14 +1744,14 @@ export default function MessageTestingAppPage() {
                       {approvedInAngle.slice(0, 4).map((ad, i) => (
                         <div
                           key={ad.id}
-                          className="w-8 h-8 rounded border border-white/[0.1] overflow-hidden"
+                          className="w-8 h-8 rounded border border-foreground/[0.1] overflow-hidden"
                           style={{ zIndex: 4 - i }}
                         >
                           {ad.imageUrl && <img src={ad.imageUrl} alt="" className="w-full h-full object-cover" />}
                         </div>
                       ))}
                       {approvedInAngle.length > 4 && (
-                        <div className="w-8 h-8 rounded border border-white/[0.1] bg-white/[0.04] flex items-center justify-center text-[9px] text-white/40 font-mono">
+                        <div className="w-8 h-8 rounded border border-foreground/[0.1] bg-foreground/[0.04] flex items-center justify-center text-[11px] text-foreground/40">
                           +{approvedInAngle.length - 4}
                         </div>
                       )}
@@ -1816,8 +1816,8 @@ export default function MessageTestingAppPage() {
                 );
               }
             }}
-            className="w-full py-3.5 rounded-xl font-mono text-sm uppercase tracking-wider transition-all"
-            style={{ background: "linear-gradient(135deg, #A855F7, #7C3AED)", color: "white" }}
+            className="w-full py-3.5 rounded-xl text-sm transition-all"
+            style={{ background: "linear-gradient(135deg, var(--muted-foreground), var(--muted-foreground))", color: "white" }}
           >
             <span className="flex items-center justify-center gap-2">
               <Download size={16} />
@@ -1837,20 +1837,20 @@ export default function MessageTestingAppPage() {
             className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center"
             style={{ background: "linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.2))", border: "2px solid rgba(168,85,247,0.3)" }}
           >
-            <CheckCircle2 size={28} className="text-purple-400" />
+            <CheckCircle2 size={28} className="text-muted-foreground" />
           </motion.div>
-          <h2 className="text-lg font-semibold text-white/90 mb-1 font-mono uppercase tracking-wider">
+          <h2 className="text-lg font-medium text-foreground/90 mb-1">
             Export Complete
           </h2>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-foreground/40">
             {approvedCount} ads marked for export.
           </p>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] p-5 mb-8" style={{ background: "#13161F" }}>
+        <div className="rounded-xl border border-foreground/[0.08] p-5 mb-8" style={{ background: "var(--card)" }}>
           <div className="flex items-center gap-2 mb-4">
-            <FolderDown size={14} className="text-purple-400" />
-            <span className="text-xs font-mono text-white/50 uppercase tracking-widest">Approved Ads</span>
+            <FolderDown size={14} className="text-muted-foreground" />
+            <span className="text-xs font-mono text-foreground/50 uppercase tracking-widest">Approved Ads</span>
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-2">
@@ -1858,13 +1858,13 @@ export default function MessageTestingAppPage() {
               .filter((a) => a.status === "approved" && a.imageUrl)
               .slice(0, 8)
               .map((ad) => (
-                <div key={ad.id} className="w-20 h-20 rounded-lg border border-white/[0.08] overflow-hidden flex-shrink-0">
+                <div key={ad.id} className="w-20 h-20 rounded-lg border border-foreground/[0.08] overflow-hidden flex-shrink-0">
                   <img src={ad.imageUrl} alt="" className="w-full h-full object-cover" />
                 </div>
               ))}
             {approvedCount > 8 && (
-              <div className="w-20 h-20 rounded-lg border border-white/[0.08] flex items-center justify-center flex-shrink-0 bg-white/[0.02]">
-                <span className="text-xs text-white/30 font-mono">+{approvedCount - 8}</span>
+              <div className="w-20 h-20 rounded-lg border border-foreground/[0.08] flex items-center justify-center flex-shrink-0 bg-foreground/[0.02]">
+                <span className="text-[13px] text-foreground/30">+{approvedCount - 8}</span>
               </div>
             )}
           </div>
@@ -1872,9 +1872,9 @@ export default function MessageTestingAppPage() {
 
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-2 h-2 rounded-full bg-amber-400" style={{ boxShadow: "0 0 8px rgba(245,158,11,0.5)" }} />
-            <span className="text-xs font-mono text-white/40 uppercase tracking-widest">What's Next?</span>
-            <div className="flex-1 h-px bg-white/[0.06]" />
+            <div className="w-2 h-2 rounded-full bg-warning" style={{ boxShadow: "none" }} />
+            <span className="text-xs font-mono text-foreground/40 uppercase tracking-widest">What's Next?</span>
+            <div className="flex-1 h-px bg-foreground/[0.06]" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1888,17 +1888,17 @@ export default function MessageTestingAppPage() {
                 setExported(false);
                 toast("Adjust the template and regenerate");
               }}
-              className="rounded-xl border border-white/[0.08] p-5 text-left hover:border-purple-500/30 hover:bg-purple-500/[0.02] transition-all group"
-              style={{ background: "#13161F" }}
+              className="rounded-xl border border-foreground/[0.08] p-5 text-left hover:border-border hover:bg-muted transition-all group"
+              style={{ background: "var(--card)" }}
             >
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-3">
-                <RotateCcw size={18} className="text-purple-400" />
+              <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center mb-3">
+                <RotateCcw size={18} className="text-muted-foreground" />
               </div>
-              <h4 className="text-sm font-semibold text-white/80 mb-1">Adjust Template</h4>
-              <p className="text-[11px] text-white/35 leading-relaxed">
+              <h4 className="text-sm font-medium text-foreground/80 mb-1">Adjust Template</h4>
+              <p className="text-[11px] text-foreground/35 leading-relaxed">
                 Keep the same product and messages but regenerate with a different layout or feedback.
               </p>
-              <span className="text-[10px] font-mono text-purple-400 mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all">
+              <span className="text-xs text-muted-foreground mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all">
                 CHANGE TEMPLATE <ChevronRight size={10} />
               </span>
             </button>
@@ -1915,17 +1915,17 @@ export default function MessageTestingAppPage() {
                 setExported(false);
                 toast("Select different angles for the same product");
               }}
-              className="rounded-xl border border-white/[0.08] p-5 text-left hover:border-amber-500/30 hover:bg-amber-500/[0.02] transition-all group"
-              style={{ background: "#13161F" }}
+              className="rounded-xl border border-foreground/[0.08] p-5 text-left hover:border-warning/30 hover:bg-warning/[0.02] transition-all group"
+              style={{ background: "var(--card)" }}
             >
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3">
-                <Layers size={18} className="text-amber-400" />
+              <div className="w-10 h-10 rounded-xl bg-warning/10 border border-warning/20 flex items-center justify-center mb-3">
+                <Layers size={18} className="text-warning" />
               </div>
-              <h4 className="text-sm font-semibold text-white/80 mb-1">Different Angles</h4>
-              <p className="text-[11px] text-white/35 leading-relaxed">
+              <h4 className="text-sm font-medium text-foreground/80 mb-1">Different Angles</h4>
+              <p className="text-[11px] text-foreground/35 leading-relaxed">
                 Go back and select different research angles to generate a new batch.
               </p>
-              <span className="text-[10px] font-mono text-amber-400 mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all">
+              <span className="text-xs text-warning mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all">
                 CHANGE ANGLES <ChevronRight size={10} />
               </span>
             </button>
@@ -1933,7 +1933,7 @@ export default function MessageTestingAppPage() {
         </div>
 
         <Link href="/workspace/apps">
-          <span className="block w-full py-3 rounded-xl font-mono text-xs uppercase tracking-wider text-center bg-white/[0.04] text-white/40 hover:bg-white/[0.08] border border-white/[0.06] transition-all cursor-pointer">
+          <span className="block w-full py-3 rounded-xl font-mono text-xs uppercase tracking-wider text-center bg-foreground/[0.04] text-foreground/40 hover:bg-foreground/[0.08] border border-foreground/[0.06] transition-all cursor-pointer">
             BACK TO APPS
           </span>
         </Link>
@@ -1942,27 +1942,27 @@ export default function MessageTestingAppPage() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: "#0A0C10" }}>
+    <div className="min-h-screen" style={{ background: "var(--background)" }}>
       {/* Top Bar */}
       <div
-        className="border-b border-white/[0.06] px-4 py-3 flex items-center gap-3"
-        style={{ background: "#0D0F12" }}
+        className="border-b border-foreground/[0.06] px-4 py-3 flex items-center gap-3"
+        style={{ background: "var(--background)" }}
       >
         <Link href="/workspace/apps">
-          <span className="text-[10px] font-mono text-white/30 hover:text-white/50 transition-colors flex items-center gap-1 cursor-pointer">
+          <span className="text-xs text-foreground/30 hover:text-foreground/50 transition-colors flex items-center gap-1 cursor-pointer">
             <ArrowLeft size={12} />
             APPS
           </span>
         </Link>
-        <span className="text-white/10">|</span>
-        <MessageSquare size={14} className="text-purple-400" />
-        <span className="text-xs font-mono text-white/60 uppercase tracking-wider">
+        <span className="text-foreground/10">|</span>
+        <MessageSquare size={14} className="text-muted-foreground" />
+        <span className="text-xs font-mono text-foreground/60 uppercase tracking-wider">
           Message Testing Ads Creator
         </span>
       </div>
 
       {/* Step Indicator */}
-      <div className="border-b border-white/[0.06] px-6 py-3 flex items-center gap-1 overflow-x-auto" style={{ background: "#0D0F12" }}>
+      <div className="border-b border-foreground/[0.06] px-6 py-3 flex items-center gap-1 overflow-x-auto" style={{ background: "var(--background)" }}>
         {STEPS.map((s, i) => {
           const isActive = step === s.id;
           const isDone = step > s.id;
@@ -1973,22 +1973,22 @@ export default function MessageTestingAppPage() {
                 onClick={() => {
                   if (isDone) setStep(s.id);
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-mono uppercase tracking-wider transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all whitespace-nowrap ${
                   isActive
-                    ? "bg-purple-500/15 text-purple-400 border border-purple-500/25"
+                    ? "bg-muted text-muted-foreground border border-border"
                     : isDone
-                    ? "text-white/40 hover:text-white/60 cursor-pointer"
-                    : "text-white/15"
+                    ? "text-foreground/40 hover:text-foreground/60 cursor-pointer"
+                    : "text-foreground/15"
                 }`}
               >
                 {isDone ? (
-                  <CheckCircle2 size={12} className="text-emerald-400" />
+                  <CheckCircle2 size={12} className="text-ok" />
                 ) : (
-                  <span className={isActive ? "text-purple-400" : "text-white/15"}>{s.id}</span>
+                  <span className={isActive ? "text-muted-foreground" : "text-foreground/15"}>{s.id}</span>
                 )}
                 {s.label}
               </button>
-              {i < STEPS.length - 1 && <ChevronRight size={12} className="text-white/10 mx-1" />}
+              {i < STEPS.length - 1 && <ChevronRight size={12} className="text-foreground/10 mx-1" />}
             </div>
           );
         })}
@@ -1999,8 +1999,8 @@ export default function MessageTestingAppPage() {
         {/* Unfinished-session resume banner — hidden while the page is
             already mirroring a job (then the cards' spinners cover it). */}
         {resumableJob && activeJobIds.length === 0 && (
-          <div className="mb-4 max-w-5xl mx-auto rounded-md border border-cyan-400/30 bg-cyan-400/10 p-3 flex items-start gap-2">
-            <RotateCcw size={14} className="text-cyan-400 shrink-0 mt-0.5" />
+          <div className="mb-4 max-w-5xl mx-auto rounded-md border border-primary/30 bg-primary/10 p-3 flex items-start gap-2">
+            <RotateCcw size={14} className="text-primary shrink-0 mt-0.5" />
             <button
               type="button"
               onClick={() => {
@@ -2014,15 +2014,15 @@ export default function MessageTestingAppPage() {
               }}
               className="flex-1 text-left hover:opacity-80 transition-opacity"
             >
-              <p className="text-[11px] font-mono text-cyan-200/80 break-words">
-                <span className="font-medium text-cyan-200">A generation is still running: {resumableJob.title}</span>
+              <p className="text-[13px] text-primary/80 break-words">
+                <span className="font-medium text-primary">A generation is still running: {resumableJob.title}</span>
                 {" "}— click to resume this session.
               </p>
             </button>
             <button
               type="button"
               onClick={() => setResumableJob(null)}
-              className="p-1 rounded text-cyan-400/60 hover:text-cyan-300 hover:bg-cyan-400/10 transition-colors shrink-0"
+              className="p-1 rounded-full text-primary/60 hover:text-primary hover:bg-primary/10 transition-colors shrink-0"
               aria-label="Dismiss resume banner"
             >
               <X size={12} />
@@ -2030,7 +2030,7 @@ export default function MessageTestingAppPage() {
           </div>
         )}
         {jobError && (
-          <div className="mb-4 max-w-5xl mx-auto rounded-md border border-rose-500/30 bg-rose-500/5 px-4 py-3 text-[11px] font-mono text-rose-400">
+          <div className="mb-4 max-w-5xl mx-auto rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] text-destructive">
             {jobError}
           </div>
         )}

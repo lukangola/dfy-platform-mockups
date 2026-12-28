@@ -113,12 +113,12 @@ export function ImageUploadSlot({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">{label}</span>
+        <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">{label}</span>
         {slot.dataUrl && !disabled && (
           <button
             type="button"
             onClick={onClear}
-            className="text-[10px] font-mono text-white/30 hover:text-red-400 transition"
+            className="text-xs text-foreground/30 hover:text-destructive transition"
           >
             Clear
           </button>
@@ -130,12 +130,12 @@ export function ImageUploadSlot({
         onDragOver={handleDragOver}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
-        className={`aspect-square rounded-lg border border-dashed bg-[#0A0C0F] flex items-center justify-center overflow-hidden relative transition ${
+        className={`aspect-square rounded-lg border border-dashed bg-background flex items-center justify-center overflow-hidden relative transition ${
           disabled
-            ? "border-white/[0.12] opacity-40 cursor-not-allowed"
+            ? "border-foreground/[0.12] opacity-40 cursor-not-allowed"
             : dragOver
-            ? "border-cyan-400 bg-cyan-500/[0.04] cursor-copy"
-            : "border-white/[0.12] hover:border-cyan-500/40 cursor-pointer"
+            ? "border-primary bg-primary/[0.04] cursor-copy"
+            : "border-foreground/[0.12] hover:border-primary/40 cursor-pointer"
         }`}
         title={disabled ? disabledHint : undefined}
       >
@@ -144,24 +144,24 @@ export function ImageUploadSlot({
             <img src={slot.dataUrl} alt={label} className="w-full h-full object-contain" />
             {slot.uploading && (
               <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                <Loader2 size={18} className="animate-spin text-cyan-300" />
+                <Loader2 size={18} className="animate-spin text-primary" />
               </div>
             )}
             {slot.uploadedUrl && !slot.uploading && (
-              <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[9px] font-mono text-emerald-300">
+              <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-ok/20 border border-ok/40 text-[11px] text-ok">
                 Uploaded
               </div>
             )}
             {dragOver && (
-              <div className="absolute inset-0 bg-cyan-500/10 border-2 border-dashed border-cyan-400 rounded-lg flex items-center justify-center pointer-events-none">
-                <div className="text-[10px] font-mono text-cyan-300">Drop to replace</div>
+              <div className="absolute inset-0 bg-primary/10 border-2 border-dashed border-primary rounded-lg flex items-center justify-center pointer-events-none">
+                <div className="text-xs text-primary">Drop to replace</div>
               </div>
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center gap-1.5 text-white/25 px-3 text-center">
+          <div className="flex flex-col items-center gap-1.5 text-foreground/25 px-3 text-center">
             <ImageIcon size={20} />
-            <div className="flex items-center gap-1 text-[10px] font-mono">
+            <div className="flex items-center gap-1 text-xs">
               <Upload size={10} />
               {disabled ? disabledHint ?? "Disabled" : dragOver ? "Drop here" : "Click or drag to upload"}
             </div>
@@ -169,7 +169,7 @@ export function ImageUploadSlot({
         )}
       </div>
       {slot.error && (
-        <div className="text-[10px] text-red-400 font-mono">{slot.error}</div>
+        <div className="text-xs text-destructive">{slot.error}</div>
       )}
       <input
         ref={fileInputRef}

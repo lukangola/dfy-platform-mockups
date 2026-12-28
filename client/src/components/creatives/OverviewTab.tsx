@@ -41,14 +41,14 @@ function Insight({ icon: Icon, title, color, to, more, children }: { icon: Lucid
     <div className={`${cardCls} relative overflow-hidden p-4 pl-5 flex flex-col`}>
       <div className="absolute left-0 top-0 h-full w-[3px]" style={{ background: color }} aria-hidden />
       <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider" style={{ color }}><Icon size={13} /> {title}</div>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-white/65 flex-1">{children}</p>
-      <button type="button" onClick={() => jump(to)} className="mt-3 self-start text-[11px] font-mono text-white/40 hover:text-cyan-300">{more} ↓</button>
+      <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/65 flex-1">{children}</p>
+      <button type="button" onClick={() => jump(to)} className="mt-3 self-start text-xs text-foreground/40 hover:text-primary">{more} ↓</button>
     </div>
   );
 }
-const B = ({ children }: { children: ReactNode }) => <b className="font-semibold text-white/90">{children}</b>;
+const B = ({ children }: { children: ReactNode }) => <b className="font-semibold text-foreground/90">{children}</b>;
 function AdLink({ t, onOpen }: { t: TaggedCreative; onOpen: (t: TaggedCreative) => void }) {
-  return <button type="button" onClick={() => onOpen(t)} className="font-semibold text-white/90 underline decoration-white/20 underline-offset-2 hover:decoration-cyan-300 hover:text-white text-left">{adTitle(t)}</button>;
+  return <button type="button" onClick={() => onOpen(t)} className="font-medium text-foreground/90 underline decoration-foreground/20 underline-offset-2 hover:decoration-primary hover:text-foreground text-left">{adTitle(t)}</button>;
 }
 
 /** The angle with the most breakthroughs, across product lines; null when there is no breakthrough with an angle. */
@@ -136,22 +136,22 @@ export function OverviewTab({ list, past, built, over, tax, products, from, to, 
         <div className={`${cardCls} px-4 py-3.5`}>
           <div className="flex items-end gap-x-8 gap-y-2 flex-wrap">
             {[["Spend", money(over.spend, 0, currency)], ["Meta ROAS", x2(over.roas)], ["Cost per purchase", money(over.cpa, 0, currency)], ["Running creatives", `${num(over.activeCreatives)} of ${num(over.creatives)}`]].map(([k, v]) => (
-              <div key={k}><div className="text-[10px] font-mono uppercase tracking-wider text-white/35">{k}</div><div className="text-[19px] font-semibold text-white/90">{v}</div></div>
+              <div key={k}><div className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">{k}</div><div className="text-[19px] font-semibold text-foreground/90">{v}</div></div>
             ))}
           </div>
-          <div className="mt-3.5 text-[10px] font-mono uppercase tracking-wider text-white/35">Spend by label</div>
+          <div className="mt-3.5 text-[10px] font-mono uppercase tracking-wider text-foreground/35">Spend by label</div>
           <div className="mt-1.5 flex h-3 gap-[2px]" role="img" aria-label={groups.map((g) => `${LABEL_GROUPS.find((x) => x.id === g.id)!.plural} ${pc(g.share)}`).join(", ")}>
             {groups.filter((g) => g.share > 0).map((g) => <div key={g.id} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${g.share * 100}%`, minWidth: 3, background: LABEL_COLOR[g.id] }} title={`${LABEL_GROUPS.find((x) => x.id === g.id)!.plural}: ${pc(g.share)} of spend`} />)}
           </div>
           <div className="mt-2 flex items-center gap-x-5 gap-y-1 flex-wrap">
             {groups.map((g) => (
-              <span key={g.id} className="inline-flex items-center gap-1.5 text-[11.5px] text-white/60">
+              <span key={g.id} className="inline-flex items-center gap-1.5 text-[11.5px] text-foreground/60">
                 <span className="inline-block h-2 w-2 rounded-sm" style={{ background: LABEL_COLOR[g.id] }} aria-hidden />
-                {LABEL_GROUPS.find((x) => x.id === g.id)!.plural} <span className="font-mono text-white/85">{pc(g.share)}</span> <span className="font-mono text-white/35">{num(g.ads.length)} {g.ads.length === 1 ? "ad" : "ads"}</span>
+                {LABEL_GROUPS.find((x) => x.id === g.id)!.plural} <span className=" text-foreground/85">{pc(g.share)}</span> <span className=" text-foreground/35">{num(g.ads.length)} {g.ads.length === 1 ? "ad" : "ads"}</span>
               </span>
             ))}
           </div>
-          {!labelled && <p className="mt-2 text-[11px] text-white/40">Too early = live for less than 7 days, under {num(1000)} of spend, or in a campaign without purchases.</p>}
+          {!labelled && <p className="mt-2 text-[11px] text-foreground/40">Too early = live for less than 7 days, under {num(1000)} of spend, or in a campaign without purchases.</p>}
         </div>
       </Section>
 

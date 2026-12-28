@@ -1,0 +1,68 @@
+/* Inana design tokens — generated from tokens.json. Dark is the default theme. */
+:root,[data-theme="dark"]{
+  --ink: #16161d;
+  --ink-2: #1d1d26;
+  --ink-3: #262632;
+  --paper: #f7f5f0;
+  --white: #ffffff;
+  --accent: #c8f25a;
+  --accent-ink: #16161d;
+  --bg: #16161d;
+  --surface: #1d1d26;
+  --surface-raised: #262632;
+  --text: #f3f2ee;
+  --text-2: #b4b3bd;
+  --text-3: #8e8d99;
+  --line: rgba(255,255,255,0.09);
+  --line-strong: rgba(255,255,255,0.22);
+  --primary: #c8f25a;
+  --on-primary: #16161d;
+  --focus: #c8f25a;
+  --accent-text: #c8f25a;
+  --success-bg: #e2f7cf;
+  --success-text: #1f5d16;
+  --warn: #f2c14e;
+  --danger: #ff8a7a;
+  --danger-fill: #e2572f;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --gutter: 80px;
+  --section-bottom: 96px;
+  --section-top: 120px;
+  --wrap: 1280px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 30px 60px -40px rgba(22,22,29,0.35);
+  --shadow-float: 0 40px 80px -40px rgba(0,0,0,0.7);
+  --shadow-glow: 0 0 0 4px rgba(200,242,90,0.18);
+  --font-display: "Inter Tight", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+[data-theme="light"]{
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --text: #1b1b22;
+  --text-2: #45454f;
+  --text-3: #6b6b78;
+  --line: rgba(22,22,29,0.11);
+  --line-strong: rgba(22,22,29,0.25);
+  --primary: #16161d;
+  --on-primary: #f3f2ee;
+  --focus: #16161d;
+  --accent-text: #3d6b00;
+  --warn: #7a5200;
+  --danger: #b23a17;
+}

@@ -7,8 +7,8 @@ import { cardCls } from "@/components/creativesUi";
 import { anglesFor, fitsProduct, mergeTaxonomy, productCodeOf, toCode, type AngleItem, type CreatorItem, type TaxItem, type Taxonomy, type TaxonomyState } from "@shared/performance/creativeTags";
 import { ActionButton, inputCls } from "./ui";
 
-const addCls = "inline-flex items-center gap-1 text-[11px] font-mono text-cyan-300/70 hover:text-cyan-300";
-const headCls = "text-[10px] font-mono uppercase tracking-wider text-white/35 mb-2";
+const addCls = "inline-flex items-center gap-1 text-[13px] text-primary/70 hover:text-primary";
+const headCls = "text-[10px] font-mono uppercase tracking-wider text-foreground/35 mb-2";
 
 type Products = Array<{ key: string; label: string }>;
 /** "GGK & single bundle products" → "GGK": the switches repeat on every row */
@@ -26,7 +26,7 @@ function ProductChips({ item, products, onChange }: { item: TaxItem; products: P
     <div className="inline-flex gap-1">
       {products.map((p) => (
         <button key={p.key} type="button" aria-pressed={on.includes(p.key)} onClick={() => toggle(p.key)} title={`Used for ${p.label}`}
-          className={`rounded border px-1.5 py-1 text-[10px] font-mono ${on.includes(p.key) ? "border-cyan-400/40 bg-cyan-500/15 text-cyan-200" : "border-white/[0.08] text-white/30 hover:text-white/60"}`}>{shortLabel(p.label)}</button>
+          className={`rounded-full border px-1.5 py-1 text-xs ${on.includes(p.key) ? "border-primary/40 bg-primary/15 text-primary" : "border-foreground/[0.08] text-foreground/30 hover:text-foreground/60"}`}>{shortLabel(p.label)}</button>
       ))}
     </div>
   );
@@ -45,8 +45,8 @@ function ItemRows({ items, onChange, nameOf, addLabel = "Add", products, view = 
           <input className={`${inputCls} w-56`} value={it.label} onChange={(e) => set(i, { label: e.target.value })} aria-label="Label" />
           <input className={`${inputCls} flex-1 min-w-[240px]`} value={it.definition} onChange={(e) => set(i, { definition: e.target.value })} aria-label="Definition" />
           {products && <ProductChips item={it} products={products} onChange={(p) => set(i, { products: p })} />}
-          <button type="button" onClick={() => onChange(items.filter((_, k) => k !== i))} className="p-1 text-white/30 hover:text-rose-300" aria-label={`Remove ${it.label || "entry"}`}><Trash2 size={12} /></button>
-          {it.examples?.length ? <div className="basis-full pl-1 text-[10px] font-mono text-white/35">e.g. {it.examples.slice(0, 3).map(nameOf).join(" · ")}</div> : null}
+          <button type="button" onClick={() => onChange(items.filter((_, k) => k !== i))} className="p-1 text-foreground/30 hover:text-destructive" aria-label={`Remove ${it.label || "entry"}`}><Trash2 size={12} /></button>
+          {it.examples?.length ? <div className="basis-full pl-1 text-xs text-foreground/35">e.g. {it.examples.slice(0, 3).map(nameOf).join(" · ")}</div> : null}
         </div>
       ))}
       {addLabel && <button type="button" onClick={() => onChange([...items, { code: "", label: "", definition: "", ...(view ? { products: [view] } : {}) }])} className={addCls}><Plus size={11} /> {addLabel}</button>}
@@ -74,7 +74,7 @@ export function ListsEditor({ state, products, nameOf, onSave, saving }: {
   return (
     <div className={`${cardCls} p-4 space-y-5`}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="text-[11px] font-mono text-white/55">
+        <div className="text-[13px] text-foreground/55">
           {state.status === "proposed" ? "Proposed from the ad records. Merge, rename or drop entries, then confirm. Every ad is then put onto these lists." : "Lists in use. After saving, every ad is put onto the changed lists again. That only reads the records, not the videos."}
         </div>
         <div className="flex items-center gap-2">
@@ -83,25 +83,25 @@ export function ListsEditor({ state, products, nameOf, onSave, saving }: {
         </div>
       </div>
       {pending && !merged && (
-        <div className="rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-3 py-2 text-[11px] font-mono text-cyan-200 flex items-center gap-3 flex-wrap">
+        <div className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2 text-[13px] text-primary flex items-center gap-3 flex-wrap">
           A newer proposal ({state.proposedAt?.slice(0, 10)}) has {fresh("angles")} angles and {fresh("profiles")} profiles your lists do not have. Your lists stay in use until you merge.
-          <button type="button" className="underline hover:text-white" onClick={() => { setDraft((d) => mergeTaxonomy(d, pending)); setMerged(true); }}>Merge into the editor</button>
-          <button type="button" className="underline hover:text-white" onClick={() => onSave(state.taxonomy, false, true)}>Drop it</button>
+          <button type="button" className="underline hover:text-foreground" onClick={() => { setDraft((d) => mergeTaxonomy(d, pending)); setMerged(true); }}>Merge into the editor</button>
+          <button type="button" className="underline hover:text-foreground" onClick={() => onSave(state.taxonomy, false, true)}>Drop it</button>
         </div>
       )}
-      {merged && <div className="text-[11px] font-mono text-cyan-300/80">Merged into the editor below (new entries at the end of each list). Review, then save.</div>}
+      {merged && <div className="text-[13px] text-primary/80">Merged into the editor below (new entries at the end of each list). Review, then save.</div>}
       <div>
         <div className={headCls}>Angles and sub-angles</div>
         {products.length > 1 && (
           <div className="flex items-center gap-1 flex-wrap mb-3">
             <SegButton active={view === null} onClick={() => setView(null)}>All angles ({draft.angles.length})</SegButton>
             {products.map((p) => <SegButton key={p.key} active={view === p.key} onClick={() => setView(p.key)}>{shortLabel(p.label)} ({anglesFor(draft, p.key).length})</SegButton>)}
-            <span className="text-[10px] font-mono text-white/35 ml-2">Each front-end offer has its own list. The switches on the right say which offers use an entry.</span>
+            <span className="text-xs text-foreground/35 ml-2">Each front-end offer has its own list. The switches on the right say which offers use an entry.</span>
           </div>
         )}
         <div className="space-y-4">
           {draft.angles.map((a, i) => (view && !fitsProduct(a, view) ? null :
-            <div key={i} className="border-l border-white/[0.08] pl-3">
+            <div key={i} className="border-l border-foreground/[0.08] pl-3">
               <ItemRows items={[a]} nameOf={nameOf} addLabel={null} products={products} onChange={(next) => setAngles(next.length ? draft.angles.map((x, k) => (k === i ? { ...x, ...next[0] } : x)) : draft.angles.filter((_, k) => k !== i))} />
               <div className="pl-6 mt-1.5">
                 <ItemRows items={a.subAngles} nameOf={nameOf} addLabel="Add sub-angle" products={products} view={view} onChange={(subAngles) => setAngles(draft.angles.map((x, k) => (k === i ? { ...x, subAngles } : x)))} />
@@ -125,7 +125,7 @@ export function ListsEditor({ state, products, nameOf, onSave, saving }: {
               <input className={`${inputCls} w-28`} value={c.code} onChange={(e) => setCreator(i, { code: toCode(e.target.value) })} aria-label="Code" />
               <input className={`${inputCls} w-56`} value={c.label} onChange={(e) => setCreator(i, { label: e.target.value })} aria-label="Name" />
               <AliasInput value={c.aliases} onChange={(aliases) => setCreator(i, { aliases })} />
-              <button type="button" onClick={() => setDraft((d) => ({ ...d, creators: d.creators.filter((_, k) => k !== i) }))} className="p-1 text-white/30 hover:text-rose-300" aria-label={`Remove ${c.label}`}><Trash2 size={12} /></button>
+              <button type="button" onClick={() => setDraft((d) => ({ ...d, creators: d.creators.filter((_, k) => k !== i) }))} className="p-1 text-foreground/30 hover:text-destructive" aria-label={`Remove ${c.label}`}><Trash2 size={12} /></button>
             </div>
           ))}
           <button type="button" onClick={() => setDraft((d) => ({ ...d, creators: [...d.creators, { code: "", label: "", definition: "", aliases: [] }] }))} className={addCls}><Plus size={11} /> Add creator</button>
@@ -136,13 +136,13 @@ export function ListsEditor({ state, products, nameOf, onSave, saving }: {
           <div className={headCls}>Product code in ad names</div>
           <div className="flex items-center gap-4 flex-wrap">
             {products.map((p) => (
-              <label key={p.key} className="inline-flex items-center gap-2 text-[11px] font-mono text-white/55">
+              <label key={p.key} className="inline-flex items-center gap-2 text-[13px] text-foreground/55">
                 {p.label}
                 <input className={`${inputCls} w-20`} value={draft.productCodes?.[p.key] ?? productCodeOf(draft, p.key)}
                   onChange={(e) => setDraft((d) => ({ ...d, productCodes: { ...(d.productCodes ?? {}), [p.key]: toCode(e.target.value) } }))} />
               </label>
             ))}
-            <span className="text-[10px] font-mono text-white/35">Ads in no product line (promo, retargeting) get BOTH.</span>
+            <span className="text-xs text-foreground/35">Ads in no product line (promo, retargeting) get BOTH.</span>
           </div>
         </div>
       )}

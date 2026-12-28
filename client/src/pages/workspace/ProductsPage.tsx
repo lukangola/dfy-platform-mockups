@@ -26,10 +26,10 @@ type Status = Product["researchStatus"];
 
 function ResearchStatusBadge({ status }: { status: Status }) {
   const config: Record<Status, { label: string; color: string; icon: React.ElementType }> = {
-    pending: { label: "Pending", color: "text-white/40 bg-white/[0.04] border-white/[0.08]", icon: Clock },
-    researching: { label: "Researching...", color: "text-amber-400 bg-amber-500/10 border-amber-500/25", icon: Loader2 },
-    complete: { label: "Complete", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/25", icon: CheckCircle2 },
-    failed: { label: "Failed", color: "text-rose-400 bg-rose-500/10 border-rose-500/25", icon: AlertTriangle },
+    pending: { label: "Pending", color: "text-foreground/40 bg-foreground/[0.04] border-foreground/[0.08]", icon: Clock },
+    researching: { label: "Researching...", color: "text-warning bg-warning/10 border-warning/25", icon: Loader2 },
+    complete: { label: "Complete", color: "text-ok bg-ok/10 border-ok/25", icon: CheckCircle2 },
+    failed: { label: "Failed", color: "text-destructive bg-destructive/10 border-destructive/25", icon: AlertTriangle },
   };
   const { label, color, icon: Icon } = config[status];
   return (
@@ -156,24 +156,24 @@ export default function ProductsPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="border-b border-white/[0.06] px-6 py-5" style={{ background: "#0D0F12" }}>
+      <div className="border-b border-foreground/[0.06] px-6 py-5" style={{ background: "var(--background)" }}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-semibold text-white/90 flex items-center gap-2">
-              <Package size={18} className="text-cyan-400" />
+            <h1 className="text-lg font-medium text-foreground/90 flex items-center gap-2">
+              <Package size={18} className="text-primary" />
               Product Repository
             </h1>
-            <p className="text-xs text-white/30 mt-1 font-mono">
+            <p className="text-[13px] text-foreground/30 mt-1">
               {products.length} products · {completeCount} researched
             </p>
           </div>
           <button
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono font-semibold uppercase tracking-wider transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium transition-all"
             style={{
-              background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)",
-              color: "#0D0F12",
-              boxShadow: "0 0 20px rgba(0,212,255,0.2)",
+              background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)",
+              color: "var(--background)",
+              boxShadow: "none",
             }}
           >
             <Plus size={14} />
@@ -183,17 +183,17 @@ export default function ProductsPage() {
 
         {/* Search Bar */}
         <div className="mt-4 flex items-center gap-3">
-          <div className="flex-1 flex items-center gap-2 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2">
-            <Search size={14} className="text-white/30" />
+          <div className="flex-1 flex items-center gap-2 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2">
+            <Search size={14} className="text-foreground/30" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products..."
-              className="bg-transparent text-sm text-white/80 placeholder:text-white/20 outline-none flex-1 font-mono text-xs"
+              className="bg-transparent text-sm text-foreground/80 placeholder:text-foreground/20 outline-none flex-1 text-xs"
             />
           </div>
-          <button className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono text-white/40 border border-white/[0.08] hover:bg-white/[0.03] transition-all">
+          <button className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/40 border border-foreground/[0.08] hover:bg-foreground/[0.03] transition-all">
             <Filter size={12} />
             Filter
           </button>
@@ -203,14 +203,14 @@ export default function ProductsPage() {
       {/* Products Grid */}
       <div className="p-6">
         {loadError && (
-          <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-mono text-rose-300">
+          <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive">
             Failed to load products: {loadError}
           </div>
         )}
 
         {loading && products.length === 0 ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 size={24} className="text-white/20 animate-spin" />
+            <Loader2 size={24} className="text-foreground/20 animate-spin" />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -223,12 +223,12 @@ export default function ProductsPage() {
               >
                 <Link href={`/workspace/products/${product.id}`}>
                   <div
-                    className="rounded-xl border border-white/[0.06] overflow-hidden hover:border-white/[0.12] transition-all group cursor-pointer"
-                    style={{ background: "#13161F" }}
+                    className="rounded-xl border border-foreground/[0.06] overflow-hidden hover:border-foreground/[0.12] transition-all group cursor-pointer"
+                    style={{ background: "var(--card)" }}
                   >
                     {/* Product Images */}
                     <div className="flex h-44">
-                      <div className="w-1/2 border-r border-white/[0.06] bg-white/[0.02] flex items-center justify-center p-4">
+                      <div className="w-1/2 border-r border-foreground/[0.06] bg-foreground/[0.02] flex items-center justify-center p-4">
                         {product.productImageUrl ? (
                           <img
                             src={product.productImageUrl}
@@ -236,10 +236,10 @@ export default function ProductsPage() {
                             className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (
-                          <Package size={32} className="text-white/10" />
+                          <Package size={32} className="text-foreground/10" />
                         )}
                       </div>
-                      <div className="w-1/2 overflow-hidden bg-white/[0.01] flex items-center justify-center">
+                      <div className="w-1/2 overflow-hidden bg-foreground/[0.01] flex items-center justify-center">
                         {product.contentImageUrl ? (
                           <img
                             src={product.contentImageUrl}
@@ -247,7 +247,7 @@ export default function ProductsPage() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (
-                          <div className="text-[10px] font-mono text-white/20">No content image</div>
+                          <div className="text-xs text-foreground/20">No content image</div>
                         )}
                       </div>
                     </div>
@@ -256,15 +256,15 @@ export default function ProductsPage() {
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-sm font-semibold text-white/90 group-hover:text-cyan-400 transition-colors truncate">
+                          <h3 className="text-sm font-medium text-foreground/90 group-hover:text-primary transition-colors truncate">
                             {product.name}
                           </h3>
-                          <div className="text-[10px] font-mono text-white/30 mt-1 flex items-center gap-2">
-                            <span className="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06]">{product.category}</span>
+                          <div className="text-xs text-foreground/30 mt-1 flex items-center gap-2">
+                            <span className="px-1.5 py-0.5 rounded bg-foreground/[0.04] border border-foreground/[0.06]">{product.category}</span>
                             <span>Added {formatDate(product.createdAt)}</span>
                           </div>
                         </div>
-                        <ArrowRight size={14} className="text-white/20 group-hover:text-cyan-400 transition-colors mt-1 shrink-0" />
+                        <ArrowRight size={14} className="text-foreground/20 group-hover:text-primary transition-colors mt-1 shrink-0" />
                       </div>
 
                       <div className="mt-3 flex items-center justify-between">
@@ -275,10 +275,10 @@ export default function ProductsPage() {
                             e.stopPropagation();
                             if (product.productUrl) window.open(product.productUrl, "_blank");
                           }}
-                          className={`text-[10px] font-mono transition-colors flex items-center gap-1 ${
+                          className={`text-xs transition-colors flex items-center gap-1 ${
                             product.productUrl
-                              ? "text-white/20 hover:text-cyan-400 cursor-pointer"
-                              : "text-white/10 cursor-default"
+                              ? "text-foreground/20 hover:text-primary cursor-pointer"
+                              : "text-foreground/10 cursor-default"
                           }`}
                         >
                           <ExternalLink size={10} />
@@ -295,13 +295,13 @@ export default function ProductsPage() {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
               <button
                 onClick={() => setShowAddForm(true)}
-                className="w-full h-full min-h-[280px] rounded-xl border-2 border-dashed border-white/[0.08] hover:border-cyan-500/30 transition-all flex flex-col items-center justify-center gap-3 group cursor-pointer"
+                className="w-full h-full min-h-[280px] rounded-xl border-2 border-dashed border-foreground/[0.08] hover:border-primary/30 transition-all flex flex-col items-center justify-center gap-3 group cursor-pointer"
                 style={{ background: "transparent" }}
               >
-                <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center group-hover:bg-cyan-500/10 group-hover:border-cyan-500/30 transition-all">
-                  <Plus size={20} className="text-white/20 group-hover:text-cyan-400 transition-colors" />
+                <div className="w-12 h-12 rounded-xl bg-foreground/[0.03] border border-foreground/[0.06] flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/30 transition-all">
+                  <Plus size={20} className="text-foreground/20 group-hover:text-primary transition-colors" />
                 </div>
-                <span className="text-xs font-mono text-white/30 group-hover:text-cyan-400 transition-colors">Add New Product</span>
+                <span className="text-[13px] text-foreground/30 group-hover:text-primary transition-colors">Add New Product</span>
               </button>
             </motion.div>
           </div>
@@ -330,22 +330,22 @@ export default function ProductsPage() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="w-full max-w-lg rounded-xl border border-white/[0.08] overflow-hidden"
-              style={{ background: "#13161F" }}
+              className="w-full max-w-lg rounded-xl border border-foreground/[0.08] overflow-hidden"
+              style={{ background: "var(--card)" }}
               onClick={(e) => e.stopPropagation()}
             >
               <form onSubmit={handleSubmit}>
                 {/* Modal Header */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-foreground/[0.06]">
                   <div>
-                    <h2 className="text-sm font-semibold text-white/90">Add New Product</h2>
-                    <p className="text-[10px] font-mono text-white/30 mt-0.5">Strategic research starts automatically (2–4 min)</p>
+                    <h2 className="text-sm font-medium text-foreground/90">Add New Product</h2>
+                    <p className="text-xs text-foreground/30 mt-0.5">Strategic research starts automatically (2–4 min)</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => { resetAddForm(); setShowAddForm(false); }}
                     disabled={submitting}
-                    className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center text-white/30 hover:text-white/60 hover:bg-white/[0.08] transition-all disabled:opacity-50"
+                    className="w-7 h-7 rounded-full bg-foreground/[0.04] flex items-center justify-center text-foreground/30 hover:text-foreground/60 hover:bg-foreground/[0.08] transition-all disabled:opacity-50"
                   >
                     <X size={14} />
                   </button>
@@ -355,17 +355,17 @@ export default function ProductsPage() {
                 <div className="p-5 space-y-4">
                   {/* Source toggle — Product URL vs. Fact Sheet ──────── */}
                   <div className="space-y-2">
-                    <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest block">
+                    <span className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block">
                       Product source *
                     </span>
-                    <div className="inline-flex rounded-lg border border-white/[0.08] p-0.5 bg-[#0A0C0F]">
+                    <div className="inline-flex rounded-lg border border-foreground/[0.08] p-0.5 bg-background">
                       <button
                         type="button"
                         onClick={() => setFormMode("url")}
-                        className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+                        className={`px-3 py-1.5 rounded-full text-xs transition ${
                           formMode === "url"
-                            ? "bg-cyan-500/15 text-cyan-300"
-                            : "text-white/40 hover:text-white/70"
+                            ? "bg-primary/15 text-primary"
+                            : "text-foreground/40 hover:text-foreground/70"
                         }`}
                       >
                         Product URL
@@ -373,10 +373,10 @@ export default function ProductsPage() {
                       <button
                         type="button"
                         onClick={() => setFormMode("factSheet")}
-                        className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+                        className={`px-3 py-1.5 rounded-full text-xs transition ${
                           formMode === "factSheet"
-                            ? "bg-cyan-500/15 text-cyan-300"
-                            : "text-white/40 hover:text-white/70"
+                            ? "bg-primary/15 text-primary"
+                            : "text-foreground/40 hover:text-foreground/70"
                         }`}
                       >
                         Fact sheet
@@ -384,15 +384,15 @@ export default function ProductsPage() {
                     </div>
 
                     {formMode === "url" ? (
-                      <div className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 focus-within:border-cyan-500/40 transition-colors">
-                        <Link2 size={14} className="text-white/30" />
+                      <div className="flex items-center gap-2 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 focus-within:border-primary/40 transition-colors">
+                        <Link2 size={14} className="text-foreground/30" />
                         <input
                           type="url"
                           autoFocus
                           value={formUrl}
                           onChange={(e) => setFormUrl(e.target.value)}
                           placeholder="https://your-store.com/product"
-                          className="bg-transparent text-sm text-white/80 placeholder:text-white/20 outline-none flex-1 font-mono text-xs"
+                          className="bg-transparent text-sm text-foreground/80 placeholder:text-foreground/20 outline-none flex-1 text-xs"
                         />
                       </div>
                     ) : (
@@ -402,23 +402,23 @@ export default function ProductsPage() {
                         onChange={(e) => setFormFactSheet(e.target.value)}
                         placeholder={"Paste product details here:\n• Name, category\n• Ingredients / contents\n• Claims, benefits, mechanism\n• Target customer, pricing"}
                         rows={7}
-                        className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 text-xs text-white/85 placeholder:text-white/25 outline-none font-mono leading-relaxed resize-y focus:border-cyan-500/40 transition-colors"
+                        className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 text-xs text-foreground/85 placeholder:text-foreground/25 outline-none leading-relaxed resize-y focus:border-primary/40 transition-colors"
                       />
                     )}
                   </div>
 
                   {/* Optional product name */}
                   <div>
-                    <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-2">
-                      Product name <span className="text-white/20 normal-case">(optional — auto-detected otherwise)</span>
+                    <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-2">
+                      Product name <span className="text-foreground/20 normal-case">(optional — auto-detected otherwise)</span>
                     </label>
-                    <div className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 focus-within:border-cyan-500/40 transition-colors">
+                    <div className="flex items-center gap-2 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 focus-within:border-primary/40 transition-colors">
                       <input
                         type="text"
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder="e.g. Golden Radiance Serum"
-                        className="bg-transparent text-sm text-white/80 placeholder:text-white/20 outline-none flex-1 font-mono text-xs"
+                        className="bg-transparent text-sm text-foreground/80 placeholder:text-foreground/20 outline-none flex-1 text-xs"
                       />
                     </div>
                   </div>
@@ -426,14 +426,14 @@ export default function ProductsPage() {
                   {/* Optional product shots — front + back ─────────── */}
                   <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
-                        Clean product shots <span className="text-white/20 normal-case">(optional)</span>
+                      <span className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest">
+                        Clean product shots <span className="text-foreground/20 normal-case">(optional)</span>
                       </span>
-                      <span className="text-[10px] font-mono text-white/30 normal-case">
+                      <span className="text-xs text-foreground/30 normal-case">
                         Upload front only, or front + back
                       </span>
                     </div>
-                    <p className="text-[10px] text-white/30 font-mono leading-relaxed">
+                    <p className="text-xs text-foreground/30 leading-relaxed">
                       Plain background, clean shots — these become the canonical references for every
                       downstream image / video generator. Skip if you'd rather have the research
                       pipeline scrape them from the URL.
@@ -456,24 +456,24 @@ export default function ProductsPage() {
                     </div>
                   </div>
 
-                  <div className="text-[10px] font-mono text-white/30 leading-relaxed border border-white/[0.06] rounded-lg p-3 bg-white/[0.02]">
+                  <div className="text-xs text-foreground/30 leading-relaxed border border-foreground/[0.06] rounded-lg p-3 bg-foreground/[0.02]">
                     Strategic diagnosis + 5 elaborated angles run automatically in the background after submit (~2–4 min).
                   </div>
 
                   {submitError && (
-                    <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2">
+                    <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2">
                       {submitError}
                     </div>
                   )}
                 </div>
 
                 {/* Modal Footer */}
-                <div className="px-5 py-4 border-t border-white/[0.06] flex items-center justify-end gap-2">
+                <div className="px-5 py-4 border-t border-foreground/[0.06] flex items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => { resetAddForm(); setShowAddForm(false); }}
                     disabled={submitting}
-                    className="px-4 py-2 rounded-lg text-xs font-mono text-white/40 border border-white/[0.08] hover:bg-white/[0.03] transition-all disabled:opacity-50"
+                    className="px-4 py-2 rounded-full text-xs text-foreground/40 border border-foreground/[0.08] hover:bg-foreground/[0.03] transition-all disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -485,10 +485,10 @@ export default function ProductsPage() {
                       !hasProductSource ? (formMode === "url" ? "Paste a product URL" : "Paste a fact sheet") :
                       undefined
                     }
-                    className="px-4 py-2 rounded-lg text-xs font-mono font-semibold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    className="px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     style={{
-                      background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)",
-                      color: "#0D0F12",
+                      background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)",
+                      color: "var(--background)",
                     }}
                   >
                     {submitting ? <><Loader2 size={12} className="animate-spin" /> Adding...</> : <>Add Product</>}

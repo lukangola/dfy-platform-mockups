@@ -35,9 +35,9 @@ const TABS: ReadonlyArray<{ id: TabId; label: string; sections: Array<{ id: stri
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className={`${cardCls} px-4 py-3`}>
-      <div className="text-[10px] font-mono uppercase tracking-wider text-white/35">{label}</div>
-      <div className="mt-1 text-xl font-semibold text-white/90">{value}</div>
-      {note && <div className="mt-0.5 text-[11px] font-mono text-white/40">{note}</div>}
+      <div className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">{label}</div>
+      <div className="mt-1 text-xl font-display font-medium tracking-tight text-foreground/90">{value}</div>
+      {note && <div className="mt-0.5 text-[13px] text-foreground/40">{note}</div>}
     </div>
   );
 }
@@ -52,20 +52,20 @@ function ageText(c: CreativeSummary, histFrom: string): string {
 function tone(v: number | null, base: number | null, lowerIsBetter = false): string {
   if (v == null || base == null || base <= 0) return "";
   const r = lowerIsBetter ? base / v : v / base;
-  return r >= 1.15 ? "text-emerald-300" : r <= 0.85 ? "text-rose-300" : "";
+  return r >= 1.15 ? "text-ok" : r <= 0.85 ? "text-destructive" : "";
 }
 
 /** Spend and ROAS of the last 7 days against the 7 before. */
 function Trend({ c }: { c: CreativeSummary }) {
-  if (c.spendPrev7 <= 0 && c.spend7 <= 0) return <span className="text-white/25">—</span>;
+  if (c.spendPrev7 <= 0 && c.spend7 <= 0) return <span className="text-foreground/25">—</span>;
   const spend = c.spendPrev7 > 0 ? c.spend7 / c.spendPrev7 - 1 : null;
   const roas = c.roas7 != null && c.roasPrev7 != null && c.roasPrev7 > 0 ? c.roas7 / c.roasPrev7 - 1 : null;
   const fmt = (d: number | null) => (d == null ? "new" : `${d >= 0 ? "+" : ""}${Math.round(d * 100)}%`);
-  const col = (d: number | null) => (d == null ? "text-white/45" : d >= 0.1 ? "text-emerald-300" : d <= -0.1 ? "text-rose-300" : "text-white/55");
+  const col = (d: number | null) => (d == null ? "text-foreground/45" : d >= 0.1 ? "text-ok" : d <= -0.1 ? "text-destructive" : "text-foreground/55");
   return (
     <span title="Last 7 days against the 7 days before">
       <span className={col(spend)}>spend {fmt(spend)}</span>
-      <span className="text-white/25"> · </span>
+      <span className="text-foreground/25"> · </span>
       <span className={col(roas)}>ROAS {roas == null ? "—" : fmt(roas)}</span>
     </span>
   );
@@ -86,14 +86,14 @@ function TopCreatives({ creatives, base, currency, histFrom, formatOf, idOf, win
       <SegButton active={only === null} onClick={() => setOnly(null)}>All</SegButton>
       {LABEL_GROUPS.map((g) => {
         const mine = creatives.filter((c) => groupOf(c.outcome) === g.id);
-        return <SegButton key={g.id} active={only === g.id} onClick={() => { setOnly(only === g.id ? null : g.id); setShown(PAGE); }}>{g.label} {num(mine.length)} <span className="text-white/40">· {pc(spend > 0 ? mine.reduce((s, c) => s + c.totals.spend, 0) / spend : 0)} of spend</span></SegButton>;
+        return <SegButton key={g.id} active={only === g.id} onClick={() => { setOnly(only === g.id ? null : g.id); setShown(PAGE); }}>{g.label} {num(mine.length)} <span className="text-foreground/40">· {pc(spend > 0 ? mine.reduce((s, c) => s + c.totals.spend, 0) / spend : 0)} of spend</span></SegButton>;
       })}
       {winnerInput}
     </div>
     <div className={`${cardCls} overflow-x-auto`}>
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-white/[0.06]">
+          <tr className="border-b border-foreground/[0.06]">
             <th className={thCls}>Creative</th><th className={thCls}>Outcome</th><th className={thCls}>Visual format</th>
             <th className={`${thCls} text-right`}>Spend</th><th className={`${thCls} text-right`}>Share</th>
             <th className={`${thCls} text-right`}>ROAS</th><th className={`${thCls} text-right`} title={VS_TITLE}>vs. campaign</th><th className={`${thCls} text-right`} title={FREQ_TITLE}>Freq. 7d</th><th className={`${thCls} text-right`}>CPA</th><th className={`${thCls} text-right`}>AOV</th>
@@ -105,22 +105,22 @@ function TopCreatives({ creatives, base, currency, histFrom, formatOf, idOf, win
         <tbody className={bodyCls}>
           {list.map((c) => (
             <Fragment key={c.key}>
-              <tr className="border-b border-white/[0.04] hover:bg-white/[0.02] cursor-pointer" onClick={() => setOpen(open === c.key ? null : c.key)}>
+              <tr className="border-b border-foreground/[0.04] hover:bg-foreground/[0.02] cursor-pointer" onClick={() => setOpen(open === c.key ? null : c.key)}>
                 <td className={tdCls}>
                   <div className="flex items-center gap-2.5">
-                    {open === c.key ? <ChevronDown size={12} className="text-white/35 shrink-0" /> : <ChevronRight size={12} className="text-white/35 shrink-0" />}
+                    {open === c.key ? <ChevronDown size={12} className="text-foreground/35 shrink-0" /> : <ChevronRight size={12} className="text-foreground/35 shrink-0" />}
                     <Thumb url={c.thumbnailUrl} />
                     <div className="min-w-0">
-                      <div className="text-white/85 truncate max-w-[200px]" title={c.name}>{c.name}</div>
-                      <div className="text-[10px] text-white/35">
-                        {idOf(c) && <span className="text-white/60">{idOf(c)} · </span>}{c.ads.length} {c.ads.length === 1 ? "ad" : "ads"}{c.nameCount > 1 ? ` · ${c.nameCount} names` : ""}{c.promo ? " · promo" : ""}{c.active ? "" : " · not active"}
+                      <div className="text-foreground/85 truncate max-w-[200px]" title={c.name}>{c.name}</div>
+                      <div className="text-[10px] text-foreground/35">
+                        {idOf(c) && <span className="text-foreground/60">{idOf(c)} · </span>}{c.ads.length} {c.ads.length === 1 ? "ad" : "ads"}{c.nameCount > 1 ? ` · ${c.nameCount} names` : ""}{c.promo ? " · promo" : ""}{c.active ? "" : " · not active"}
                       </div>
                     </div>
                   </div>
                 </td>
                 <td className={tdCls}><OutcomeTag c={c} /></td>
                 <td className={tdCls}>{formatOf(c)}</td>
-                <td className={`${tdCls} text-right text-white/90`}>{money(c.totals.spend, 0, currency)}</td>
+                <td className={`${tdCls} text-right text-foreground/90`}>{money(c.totals.spend, 0, currency)}</td>
                 <td className={`${tdCls} text-right`}>{pc(c.share)}</td>
                 <td className={`${tdCls} text-right`}>{x2(c.rates.roas)}</td>
                 <td className={`${tdCls} text-right ${adTone(c)}`}>{vs(c.rates.vsCampaign)}</td>
@@ -136,32 +136,32 @@ function TopCreatives({ creatives, base, currency, histFrom, formatOf, idOf, win
                 <td className={tdCls}><Trend c={c} /></td>
               </tr>
               {open === c.key && (
-                <tr className="border-b border-white/[0.04] bg-white/[0.015]">
+                <tr className="border-b border-foreground/[0.04] bg-foreground/[0.015]">
                   <td colSpan={17} className="px-6 py-3">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-white/35 mb-1.5">Ads that show this creative</div>
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-foreground/35 mb-1.5">Ads that show this creative</div>
                     <div className="space-y-1">
                       {c.ads.map((a) => (
-                        <div key={a.adId} className="text-[11px] font-mono text-white/60 flex gap-3 flex-wrap">
-                          <span className="text-white/80">{a.adName}</span>
+                        <div key={a.adId} className="text-[13px] text-foreground/60 flex gap-3 flex-wrap">
+                          <span className="text-foreground/80">{a.adName}</span>
                           <span>{a.campaignName}</span>
-                          <span className="text-white/40">{a.adsetName}</span>
-                          <span className={a.status === "ACTIVE" ? "text-emerald-300/80" : "text-white/35"}>{a.status ?? "gone"}</span>
+                          <span className="text-foreground/40">{a.adsetName}</span>
+                          <span className={a.status === "ACTIVE" ? "text-ok/80" : "text-foreground/35"}>{a.status ?? "gone"}</span>
                         </div>
                       ))}
                     </div>
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-white/35 mt-3 mb-1">Landing pages</div>
-                    <div className="text-[11px] font-mono text-white/60">{c.pages.length ? c.pages.join(" · ") : "no link on these ads"}</div>
-                    <div className="text-[11px] font-mono text-white/40 mt-2">First spend {c.firstDay ?? "—"} · spend since then {money(c.lifeSpend, 0, currency)}</div>
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-foreground/35 mt-3 mb-1">Landing pages</div>
+                    <div className="text-[13px] text-foreground/60">{c.pages.length ? c.pages.join(" · ") : "no link on these ads"}</div>
+                    <div className="text-[13px] text-foreground/40 mt-2">First spend {c.firstDay ?? "—"} · spend since then {money(c.lifeSpend, 0, currency)}</div>
                   </td>
                 </tr>
               )}
             </Fragment>
           ))}
-          {list.length === 0 && <tr><td colSpan={17} className={`${tdCls} text-white/40`}>No creative matches these filters.</td></tr>}
+          {list.length === 0 && <tr><td colSpan={17} className={`${tdCls} text-foreground/40`}>No creative matches these filters.</td></tr>}
         </tbody>
       </table>
       {matching.length > shown && (
-        <button type="button" onClick={() => setShown(shown + PAGE)} className="w-full py-2 text-[11px] font-mono text-cyan-300/80 hover:text-cyan-300 border-t border-white/[0.06]">
+        <button type="button" onClick={() => setShown(shown + PAGE)} className="w-full py-2 text-xs text-primary/80 hover:text-primary border-t border-foreground/[0.06]">
           Show {Math.min(PAGE, matching.length - shown)} more of {matching.length}
         </button>
       )}
@@ -184,7 +184,7 @@ function RuleField({ value, min, max, label, width, onSave }: { value: number; m
   return (
     <>
       <input className={`${inputCls} ${width} text-right`} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} aria-label={label} aria-invalid={bad} />
-      {bad && <span className="text-rose-300">{min} to {max}</span>}
+      {bad && <span className="text-destructive">{min} to {max}</span>}
     </>
   );
 }
@@ -200,12 +200,12 @@ function LabelRulesInput({ brandId, state, onSaved }: { brandId: string; state: 
   };
   if (state.status === "none") return null;
   return (
-    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/45 ml-auto">
+    <span className="inline-flex items-center gap-1.5 text-[13px] text-foreground/45 ml-auto">
       Breakthrough: from
       <RuleField value={Math.round((state.taxonomy.winnerShare ?? DEFAULT_WINNER_SHARE) * 100)} min={5} max={90} width="w-12" label="Share of campaign spend in percent" onSave={(n) => save({ winnerShare: n / 100 })} />
       % of its campaign's spend, 7-day frequency up to
       <RuleField value={state.taxonomy.maxFrequency ?? DEFAULT_MAX_FREQUENCY} min={1} max={10} width="w-12" label="Highest 7-day frequency" onSave={(n) => save({ maxFrequency: n })} />
-      {err && <span className="text-rose-300">{err}</span>}
+      {err && <span className="text-destructive">{err}</span>}
     </span>
   );
 }
@@ -214,11 +214,11 @@ const TEST_WINDOWS = [7, 14, 30];
 
 function LadderRow({ label, ladder }: { label: string; ladder: Ladder }) {
   return (
-    <tr className="border-b border-white/[0.04]">
-      <td className={`${tdCls} text-white/85`}>{label}</td>
+    <tr className="border-b border-foreground/[0.04]">
+      <td className={`${tdCls} text-foreground/85`}>{label}</td>
       <td className={`${tdCls} text-right`}>{num(ladder.launched)}</td>
       {ladder.steps.map((s) => (
-        <td key={s.level} className={`${tdCls} text-right`}>{num(s.count)} <span className="text-white/35">({pc(s.share)})</span></td>
+        <td key={s.level} className={`${tdCls} text-right`}>{num(s.count)} <span className="text-foreground/35">({pc(s.share)})</span></td>
       ))}
     </tr>
   );
@@ -245,7 +245,7 @@ function RecentTests({ creatives, to, levels, currency, histFrom, formatOf }: { 
       <div className={`${cardCls} overflow-x-auto`}>
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-white/[0.06]">
+            <tr className="border-b border-foreground/[0.06]">
               <th className={thCls}>Ascension ladder</th><th className={`${thCls} text-right`}>Launched</th>
               {levels.map((l) => <th key={l} className={`${thCls} text-right`}>Passed {money(l, 0, currency)}</th>)}
             </tr>
@@ -257,15 +257,15 @@ function RecentTests({ creatives, to, levels, currency, histFrom, formatOf }: { 
         </table>
       </div>
 
-      {batches.length === 0 && <p className="text-xs font-mono text-white/45">No creative had its first spend in the last {days} days (with these filters).</p>}
+      {batches.length === 0 && <p className="text-[13px] text-foreground/45">No creative had its first spend in the last {days} days (with these filters).</p>}
       {batches.map(([adset, list]) => (
         <div key={adset} className={`${cardCls} overflow-x-auto`}>
-          <div className="px-3 py-2 border-b border-white/[0.06] text-[11px] font-mono text-white/55">
-            <span className="text-white/85">{adset || "(no ad set name)"}</span> · first spend {list[0].firstDay} · {list.length} {list.length === 1 ? "creative" : "creatives"}
+          <div className="px-3 py-2 border-b border-foreground/[0.06] text-[13px] text-foreground/55">
+            <span className="text-foreground/85">{adset || "(no ad set name)"}</span> · first spend {list[0].firstDay} · {list.length} {list.length === 1 ? "creative" : "creatives"}
           </div>
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-white/[0.06]">
+              <tr className="border-b border-foreground/[0.06]">
                 <th className={thCls}>Creative</th><th className={thCls}>Status</th><th className={thCls}>Visual format</th>
                 <th className={`${thCls} text-right`}>Spend since launch</th><th className={`${thCls} text-right`}>ROAS</th><th className={`${thCls} text-right`} title={VS_TITLE}>vs. campaign</th><th className={`${thCls} text-right`}>CPA</th>
                 <th className={`${thCls} text-right`}>Purchases</th><th className={`${thCls} text-right`}>Hook</th><th className={`${thCls} text-right`}>CTR</th><th className={`${thCls} text-right`}>Age</th>
@@ -275,11 +275,11 @@ function RecentTests({ creatives, to, levels, currency, histFrom, formatOf }: { 
               {list.map((c) => {
                 const st = testStatus(c, levels);
                 return (
-                  <tr key={c.key} className="border-b border-white/[0.04]">
-                    <td className={tdCls}><div className="flex items-center gap-2.5"><Thumb url={c.thumbnailUrl} /><span className="text-white/85 truncate max-w-[240px]" title={c.name}>{c.name}</span></div></td>
+                  <tr key={c.key} className="border-b border-foreground/[0.04]">
+                    <td className={tdCls}><div className="flex items-center gap-2.5"><Thumb url={c.thumbnailUrl} /><span className="text-foreground/85 truncate max-w-[240px]" title={c.name}>{c.name}</span></div></td>
                     <td className={tdCls}><StatusTag status={st} /></td>
                     <td className={tdCls}>{formatOf(c)}</td>
-                    <td className={`${tdCls} text-right text-white/90`}>{money(c.lifeSpend, 0, currency)}</td>
+                    <td className={`${tdCls} text-right text-foreground/90`}>{money(c.lifeSpend, 0, currency)}</td>
                     <td className={`${tdCls} text-right`}>{x2(c.rates.roas)}</td><td className={`${tdCls} text-right ${adTone(c)}`}>{vs(c.rates.vsCampaign)}</td>
                     <td className={`${tdCls} text-right`}>{money(c.rates.cpa, 0, currency)}</td>
                     <td className={`${tdCls} text-right`}>{num(c.totals.purchases)}</td>
@@ -302,7 +302,7 @@ function LandingPages({ pages, base, currency }: { pages: PageRow[]; base: Rates
     <div className={`${cardCls} overflow-x-auto`}>
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-white/[0.06]">
+          <tr className="border-b border-foreground/[0.06]">
             <th className={thCls}>Landing page</th><th className={thCls}>Type</th>
             <th className={`${thCls} text-right`}>Ads</th><th className={`${thCls} text-right`}>Creatives</th>
             <th className={`${thCls} text-right`}>Spend</th><th className={`${thCls} text-right`}>Share</th>
@@ -312,12 +312,12 @@ function LandingPages({ pages, base, currency }: { pages: PageRow[]; base: Rates
         </thead>
         <tbody className={bodyCls}>
           {pages.map((p) => (
-            <tr key={p.page} className="border-b border-white/[0.04]">
-              <td className={`${tdCls} text-white/85`}><span className="truncate inline-block max-w-[380px] align-bottom" title={p.page}>{p.page}</span></td>
+            <tr key={p.page} className="border-b border-foreground/[0.04]">
+              <td className={`${tdCls} text-foreground/85`}><span className="truncate inline-block max-w-[380px] align-bottom" title={p.page}>{p.page}</span></td>
               <td className={tdCls}>{p.type}</td>
               <td className={`${tdCls} text-right`}>{num(p.ads)}</td>
               <td className={`${tdCls} text-right`}>{num(p.creatives)}</td>
-              <td className={`${tdCls} text-right text-white/90`}>{money(p.totals.spend, 0, currency)}</td>
+              <td className={`${tdCls} text-right text-foreground/90`}>{money(p.totals.spend, 0, currency)}</td>
               <td className={`${tdCls} text-right`}>{pc(p.share)}</td>
               <td className={`${tdCls} text-right`}>{x2(p.rates.roas)}</td><td className={`${tdCls} text-right ${vsTone(p.rates.vsCampaign)}`}>{vs(p.rates.vsCampaign)}</td>
               <td className={`${tdCls} text-right ${tone(p.rates.cpa, base.cpa, true)}`}>{money(p.rates.cpa, 0, currency)}</td>
@@ -326,7 +326,7 @@ function LandingPages({ pages, base, currency }: { pages: PageRow[]; base: Rates
               <td className={`${tdCls} text-right ${tone(p.rates.cvr, base.cvr)}`}>{pc(p.rates.cvr)}</td>
             </tr>
           ))}
-          {pages.length === 0 && <tr><td colSpan={12} className={`${tdCls} text-white/40`}>No ad matches these filters.</td></tr>}
+          {pages.length === 0 && <tr><td colSpan={12} className={`${tdCls} text-foreground/40`}>No ad matches these filters.</td></tr>}
         </tbody>
       </table>
     </div>
@@ -397,13 +397,13 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
   }, [res]);
 
   if (error) {
-    return <div className="flex items-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-mono text-rose-300"><AlertTriangle size={13} /> {error}</div>;
+    return <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] text-destructive"><AlertTriangle size={13} /> {error}</div>;
   }
   if (!res || !built || !over) {
-    return <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> {loading ? "Loading…" : "No data"}</div>;
+    return <div className="flex items-center gap-2 text-foreground/40 text-sm"><Loader2 size={14} className="animate-spin" /> {loading ? "Loading…" : "No data"}</div>;
   }
   if (!res.coverage) {
-    return <p className="text-xs font-mono text-white/45">No ad data yet. It arrives with the next Meta sync (Performance → Refresh) and fills 180 days of history over the following syncs.</p>;
+    return <p className="text-[13px] text-foreground/45">No ad data yet. It arrives with the next Meta sync (Performance → Refresh) and fills 180 days of history over the following syncs.</p>;
   }
 
   const cur = res.currency;
@@ -418,17 +418,17 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <div role="tablist" aria-label="Creatives" className="flex items-center gap-1 border-b border-white/[0.07]">
+        <div role="tablist" aria-label="Creatives" className="flex items-center gap-1 border-b border-foreground/[0.07]">
           {TABS.map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-              className={`-mb-px px-4 py-2.5 text-[13px] font-medium border-b-2 transition-colors ${tab === t.id ? "border-cyan-400 text-white/95" : "border-transparent text-white/45 hover:text-white/80"}`}>
+              className={`-mb-px px-4 py-2.5 text-[13px] font-medium border-b-2 transition-colors ${tab === t.id ? "border-primary text-foreground/95" : "border-transparent text-foreground/45 hover:text-foreground/80"}`}>
               {t.label}
             </button>
           ))}
         </div>
         <nav aria-label="Sections" className="flex items-center gap-1 overflow-x-auto">
           {sections.map((l) => (
-            <button key={l.id} type="button" onClick={() => jump(l.id)} className="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-mono text-white/45 hover:text-cyan-300 hover:bg-white/[0.04] transition-colors">{l.label}</button>
+            <button key={l.id} type="button" onClick={() => jump(l.id)} className="shrink-0 px-2.5 py-1 rounded-full text-xs text-foreground/45 hover:text-primary hover:bg-foreground/[0.04] transition-colors">{l.label}</button>
           ))}
         </nav>
       </div>
@@ -455,10 +455,10 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
             </SegButton>
           ))}
         </div>
-        <label className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/55">
+        <label className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55">
           <input type="checkbox" checked={filter.activeOnly} onChange={(e) => set({ activeOnly: e.target.checked })} /> Active ads only
         </label>
-        <label className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/55">
+        <label className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55">
           Min spend
           <select className={selectCls} value={filter.minSpend} onChange={(e) => set({ minSpend: Number(e.target.value) })}>
             {[0, 100, 500, 1000].map((v) => <option key={v} value={v}>{v === 0 ? "none" : money(v, 0, cur)}</option>)}
@@ -467,7 +467,7 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
       </div>
 
       {partial && (
-        <p className="text-[11px] font-mono text-amber-300/80">Ad history is still loading: stored days run from {res.coverage.from} to {res.coverage.to}, the selected range is {res.from} to {res.to}. Numbers fill in over the next Meta syncs.</p>
+        <p className="text-[13px] text-warning/80">Ad history is still loading: stored days run from {res.coverage.from} to {res.coverage.to}, the selected range is {res.from} to {res.to}. Numbers fill in over the next Meta syncs.</p>
       )}
 
       {tab === "overview" && (
@@ -478,8 +478,8 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
         <>
           <section id="cr-overview" className="scroll-mt-16 space-y-3">
             <div>
-              <h2 className="text-sm font-semibold text-white/85">Account numbers</h2>
-              <p className="text-[11px] font-mono text-white/40 mt-0.5">Meta's own numbers. Purchases include returning customers, so this ROAS is not the NC ROAS on Performance.</p>
+              <h2 className="text-sm font-medium text-foreground/85">Account numbers</h2>
+              <p className="text-[13px] text-foreground/40 mt-0.5">Meta's own numbers. Purchases include returning customers, so this ROAS is not the NC ROAS on Performance.</p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <Stat label="Spend" value={money(over.spend, 0, cur)} />
@@ -495,16 +495,16 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
 
           <section id="cr-top" className="scroll-mt-16 space-y-3">
             <div>
-              <h2 className="text-sm font-semibold text-white/85">All creatives</h2>
-              <p className="text-[11px] font-mono text-white/40 mt-0.5">One row per video or image, with every ad that shows it. “vs. campaign” compares with the average of the ad's own campaigns: 1.00 is average. Breakthrough = carries its campaign's spend and still reaches new people (low 7-day frequency). Spend winner = carries it mostly with the same people (frequency above the limit, or not known). Below that share, ROAS against the campaign decides. Not confirmed on new customers; hover for the numbers. Other colours compare with the account average. Hook = 3-second views ÷ impressions. Hold = ThruPlays ÷ 3-second views.</p>
+              <h2 className="text-sm font-medium text-foreground/85">All creatives</h2>
+              <p className="text-[13px] text-foreground/40 mt-0.5">One row per video or image, with every ad that shows it. “vs. campaign” compares with the average of the ad's own campaigns: 1.00 is average. Breakthrough = carries its campaign's spend and still reaches new people (low 7-day frequency). Spend winner = carries it mostly with the same people (frequency above the limit, or not known). Below that share, ROAS against the campaign decides. Not confirmed on new customers; hover for the numbers. Other colours compare with the account average. Hook = 3-second views ÷ impressions. Hold = ThruPlays ÷ 3-second views.</p>
             </div>
             <TopCreatives winnerInput={<LabelRulesInput brandId={brandId} state={taxState} onSaved={setTaxState} />} idOf={(c) => stored[c.key]?.code ?? null} formatOf={formatOf} creatives={built.creatives} base={built.rates} currency={cur} histFrom={res.coverage.from} />
           </section>
 
           <section id="cr-tests" className="scroll-mt-16 space-y-3">
             <div>
-              <h2 className="text-sm font-semibold text-white/85">Test ladder</h2>
-              <p className="text-[11px] font-mono text-white/40 mt-0.5">
+              <h2 className="text-sm font-medium text-foreground/85">Test ladder</h2>
+              <p className="text-[13px] text-foreground/40 mt-0.5">
                 Creatives whose first spend falls in the chosen days, grouped by ad set. The ladder counts how many passed each spend level since launch.
                 Scaling = passed the top level while beating its own campaign. Promising = beats its own campaign with 3+ purchases. Not picked up = live 5+ days under {money(100, 0, cur)}.
                 A test only shows here when its first spend lies inside the selected date range.
@@ -515,8 +515,8 @@ export default function CreativesView({ brandId, from, to, reloadKey }: {
 
           <section id="cr-pages" className="scroll-mt-16 space-y-3">
             <div>
-              <h2 className="text-sm font-semibold text-white/85">Landing pages</h2>
-              <p className="text-[11px] font-mono text-white/40 mt-0.5">The page each ad links to, read from the ad itself. Purchases are Meta-attributed. Use "Evergreen only" to compare pages without promo traffic.</p>
+              <h2 className="text-sm font-medium text-foreground/85">Landing pages</h2>
+              <p className="text-[13px] text-foreground/40 mt-0.5">The page each ad links to, read from the ad itself. Purchases are Meta-attributed. Use "Evergreen only" to compare pages without promo traffic.</p>
             </div>
             <LandingPages pages={pages} base={built.rates} currency={cur} />
           </section>

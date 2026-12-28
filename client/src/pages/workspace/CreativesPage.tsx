@@ -62,11 +62,11 @@ export default function CreativesPage() {
     <div className="p-8 space-y-8">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Creatives / Meta ads</div>
-          <h1 className="text-lg font-semibold text-white/90 mt-1">{activeBrand?.name ?? "Brand"}</h1>
-          <p className="text-xs text-white/40 font-mono mt-1">
+          <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Creatives / Meta ads</div>
+          <h1 className="text-lg font-medium text-foreground/90 mt-1">{activeBrand?.name ?? "Brand"}</h1>
+          <p className="text-[13px] text-foreground/40 mt-1">
             {from} to {to}{running ? " · syncing…" : ""} ·{" "}
-            <Link href="/workspace/performance" className="text-cyan-300/70 hover:text-cyan-300">data sources and refresh are on Performance</Link>
+            <Link href="/workspace/performance" className="text-primary/70 hover:text-primary">data sources and refresh are on Performance</Link>
           </p>
         </div>
         <div className="inline-flex items-center gap-1">
@@ -75,15 +75,15 @@ export default function CreativesPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-mono text-rose-300">
+        <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] text-destructive">
           <AlertTriangle size={13} /> {error}
         </div>
       )}
 
       {source === null ? (
-        !error && <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
+        !error && <div className="flex items-center gap-2 text-foreground/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
       ) : source !== "live" ? (
-        <p className="text-xs font-mono text-white/45">Creatives needs live data: connect Meta under Performance → Data sources.</p>
+        <p className="text-[13px] text-foreground/45">Creatives needs live data: connect Meta under Performance → Data sources.</p>
       ) : (
         <CreativesView brandId={activeBrandId} from={from} to={to} reloadKey={loadedAt} />
       )}

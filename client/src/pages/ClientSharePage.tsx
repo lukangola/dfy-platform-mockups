@@ -132,7 +132,7 @@ function scrollToAnchor(id: string) {
 
 function FeedbackBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-cyan-500/40 text-cyan-300 bg-cyan-500/10">
+    <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-primary/40 text-primary bg-primary/10">
       <MessageCircle size={9} />
       Feedback wanted
     </span>
@@ -148,10 +148,10 @@ function SectionStatusChip({ entry }: { entry?: FeedbackEntry }) {
   const positive = entry.verdict === "approved" || applied;
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+      className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border ${
         positive
-          ? "border-emerald-500/40 text-emerald-300 bg-emerald-500/10"
-          : "border-amber-500/40 text-amber-300 bg-amber-500/10"
+          ? "border-ok/40 text-ok bg-ok/10"
+          : "border-warning/40 text-warning bg-warning/10"
       }`}
     >
       {positive ? <CheckCircle2 size={9} /> : <AlertCircle size={9} />}
@@ -211,11 +211,11 @@ function FeedbackControl({
           <button
             onClick={() => setEditing(true)}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md border border-white/10 text-white/45 hover:text-white/80 hover:border-white/25 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-foreground/10 text-foreground/45 hover:text-foreground/80 hover:border-foreground/25 transition-colors"
           >
             <PencilLine size={11} /> Edit feedback
           </button>
-          <span className="text-[10px] text-white/30">
+          <span className="text-[10px] text-foreground/30">
             Remembered something else? Add to your notes.
           </span>
         </div>
@@ -226,21 +226,21 @@ function FeedbackControl({
       <div
         className={`mt-4 rounded-lg border px-3.5 py-3 flex items-start gap-2.5 ${
           approved
-            ? "border-emerald-500/25 bg-emerald-500/[0.06]"
-            : "border-amber-500/25 bg-amber-500/[0.06]"
+            ? "border-ok/25 bg-ok/[0.06]"
+            : "border-warning/25 bg-warning/[0.06]"
         }`}
       >
         {approved ? (
-          <CheckCircle2 size={15} className="text-emerald-400 shrink-0 mt-0.5" />
+          <CheckCircle2 size={15} className="text-ok shrink-0 mt-0.5" />
         ) : (
-          <AlertCircle size={15} className="text-amber-400 shrink-0 mt-0.5" />
+          <AlertCircle size={15} className="text-warning shrink-0 mt-0.5" />
         )}
         <div className="flex-1 min-w-0">
-          <p className={`text-[12px] font-semibold ${approved ? "text-emerald-200" : "text-amber-200"}`}>
+          <p className={`text-[12px] font-semibold ${approved ? "text-ok" : "text-warning"}`}>
             {approved ? "You marked this as looking good" : "You requested changes"}
           </p>
           {current.note && (
-            <p className="text-[12px] text-white/65 mt-1 whitespace-pre-wrap leading-relaxed">
+            <p className="text-[12px] text-foreground/65 mt-1 whitespace-pre-wrap leading-relaxed">
               {current.note}
             </p>
           )}
@@ -249,14 +249,14 @@ function FeedbackControl({
           <button
             onClick={() => setEditing(true)}
             disabled={busy}
-            className="text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded-md border border-white/10 text-white/55 hover:text-white/85 hover:border-white/25 transition-colors"
+            className="text-xs px-2 py-1 rounded-full border border-foreground/10 text-foreground/55 hover:text-foreground/85 hover:border-foreground/25 transition-colors"
           >
             Edit
           </button>
           <button
             onClick={onClear}
             disabled={busy}
-            className="text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded-md border border-white/10 text-white/40 hover:text-rose-300 hover:border-rose-500/30 transition-colors"
+            className="text-xs px-2 py-1 rounded-full border border-foreground/10 text-foreground/40 hover:text-destructive hover:border-destructive/30 transition-colors"
           >
             {busy ? <Loader2 size={11} className="animate-spin" /> : "Clear"}
           </button>
@@ -268,24 +268,24 @@ function FeedbackControl({
   const changes = verdict === "changes";
   return (
     <div className="mt-4 space-y-3">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">Your feedback</p>
+      <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">Your feedback</p>
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setVerdict("approved")}
-          className={`inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg border transition-all ${
+          className={`inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-full border transition-all ${
             verdict === "approved"
-              ? "border-emerald-500/50 text-emerald-200 bg-emerald-500/15"
-              : "border-white/10 text-white/55 hover:text-white/85 hover:border-white/25"
+              ? "border-ok/50 text-ok bg-ok/15"
+              : "border-foreground/10 text-foreground/55 hover:text-foreground/85 hover:border-foreground/25"
           }`}
         >
           <ThumbsUp size={13} /> Looks good
         </button>
         <button
           onClick={() => setVerdict("changes")}
-          className={`inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg border transition-all ${
+          className={`inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-full border transition-all ${
             verdict === "changes"
-              ? "border-amber-500/50 text-amber-200 bg-amber-500/15"
-              : "border-white/10 text-white/55 hover:text-white/85 hover:border-white/25"
+              ? "border-warning/50 text-warning bg-warning/15"
+              : "border-foreground/10 text-foreground/55 hover:text-foreground/85 hover:border-foreground/25"
           }`}
         >
           <PencilLine size={13} /> Needs changes
@@ -300,14 +300,14 @@ function FeedbackControl({
             ? "What should change? The more specific, the better."
             : "Anything you'd like us to know? (optional)"
         }
-        className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-[13px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-cyan-500/40 resize-y"
+        className="w-full rounded-lg border border-foreground/10 bg-black/20 px-3 py-2.5 text-[13px] text-foreground/85 placeholder:text-foreground/30 focus:outline-none focus:border-primary/40 resize-y"
       />
       <div className="flex items-center gap-2">
         <button
           onClick={() => verdict && onSubmit(verdict, note)}
           disabled={!verdict || busy}
-          className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3.5 py-1.5 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)", color: "#06222B" }}
+          className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3.5 py-1.5 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)", color: "var(--primary-foreground)" }}
         >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
           {busy && changes && revisable ? "Generating a revised version…" : "Submit feedback"}
@@ -316,13 +316,13 @@ function FeedbackControl({
           <button
             onClick={() => setEditing(false)}
             disabled={busy}
-            className="text-[11px] font-mono uppercase tracking-wider px-2 py-1 text-white/40 hover:text-white/70 transition-colors"
+            className="text-xs px-2 py-1 text-foreground/40 hover:text-foreground/70 transition-colors"
           >
             Cancel
           </button>
         )}
         {error && (
-          <span className="text-[11px] text-rose-300 inline-flex items-center gap-1">
+          <span className="text-[11px] text-destructive inline-flex items-center gap-1">
             <AlertTriangle size={11} /> Couldn't save — try again
           </span>
         )}
@@ -362,29 +362,29 @@ function ReviewChecklist({
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   return (
-    <nav className="rounded-2xl border border-white/[0.08] p-4" style={{ background: "#13161F" }}>
+    <nav className="rounded-2xl border border-foreground/[0.08] p-4" style={{ background: "var(--card)" }}>
       <div className="flex items-center gap-2 mb-3">
-        <ListChecks size={14} className="text-cyan-400" />
-        <h2 className="text-xs font-semibold text-white/80">Your feedback</h2>
-        <span className="ml-auto text-[10px] font-mono text-white/45">
+        <ListChecks size={14} className="text-primary" />
+        <h2 className="text-xs font-medium text-foreground/80">Your feedback</h2>
+        <span className="ml-auto text-xs text-foreground/45">
           {done}/{total}
         </span>
       </div>
 
       {/* Progress bar */}
-      <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden mb-2">
+      <div className="h-1.5 rounded-full bg-foreground/[0.06] overflow-hidden mb-2">
         <div
           className="h-full rounded-full transition-all"
           style={{
             width: `${pct}%`,
             background:
               done === total && total > 0
-                ? "linear-gradient(90deg,#10b981,#34d399)"
-                : "linear-gradient(90deg,#00D4FF,#0099CC)",
+                ? "linear-gradient(90deg,var(--ok),var(--ok))"
+                : "linear-gradient(90deg,var(--primary),var(--primary))",
           }}
         />
       </div>
-      <p className="text-[10px] font-mono text-white/35 mb-4">
+      <p className="text-xs text-foreground/35 mb-4">
         {done === total && total > 0
           ? "All sections reviewed — thank you!"
           : `${total - done} left${changes ? ` · ${changes} need changes` : ""}`}
@@ -395,11 +395,11 @@ function ReviewChecklist({
           const groupDone = g.items.every((it) => feedback[it.id]);
           return (
             <div key={g.angleId}>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/35 mb-1 flex items-center gap-1.5">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/35 mb-1 flex items-center gap-1.5">
                 <span className="truncate">
                   {g.index + 1}. {g.name}
                 </span>
-                {groupDone && <CheckCircle2 size={10} className="text-emerald-400 shrink-0" />}
+                {groupDone && <CheckCircle2 size={10} className="text-ok shrink-0" />}
               </p>
               <ul className="space-y-0.5">
                 {g.items.map((it) => {
@@ -410,21 +410,21 @@ function ReviewChecklist({
                       <button
                         onClick={() => scrollToAnchor(it.id)}
                         className={`w-full flex items-center gap-2 rounded-lg px-2 py-1.5 transition-all text-left ${
-                          isActive ? "bg-cyan-500/10 border border-cyan-500/25" : "border border-transparent"
+                          isActive ? "bg-primary/10 border border-primary/25" : "border border-transparent"
                         }`}
                       >
                         {entry ? (
                           entry.verdict === "approved" || entry.suggestionStatus === "applied" ? (
-                            <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                            <CheckCircle2 size={14} className="text-ok shrink-0" />
                           ) : (
-                            <AlertCircle size={14} className="text-amber-400 shrink-0" />
+                            <AlertCircle size={14} className="text-warning shrink-0" />
                           )
                         ) : (
-                          <Circle size={14} className="text-white/30 shrink-0" />
+                          <Circle size={14} className="text-foreground/30 shrink-0" />
                         )}
                         <span
                           className={`flex-1 min-w-0 text-[11px] truncate transition-colors ${
-                            isActive ? "text-cyan-300" : entry ? "text-white/45" : "text-white/70"
+                            isActive ? "text-primary" : entry ? "text-foreground/45" : "text-foreground/70"
                           }`}
                         >
                           {it.label}
@@ -470,9 +470,9 @@ function SuggestionReview({
 
   if (status === "declined") {
     return (
-      <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-3 flex items-start gap-2.5">
-        <MessageCircle size={15} className="text-white/50 shrink-0 mt-0.5" />
-        <p className="text-[12px] text-white/65 leading-relaxed">
+      <div className="mt-3 rounded-lg border border-foreground/10 bg-foreground/[0.03] px-3.5 py-3 flex items-start gap-2.5">
+        <MessageCircle size={15} className="text-foreground/50 shrink-0 mt-0.5" />
+        <p className="text-[12px] text-foreground/65 leading-relaxed">
           No problem — we've sent your notes to the team for manual review. The original copy is
           unchanged for now.
         </p>
@@ -482,9 +482,9 @@ function SuggestionReview({
 
   if (status === "failed") {
     return (
-      <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-3 flex items-start gap-2.5">
-        <MessageCircle size={15} className="text-white/50 shrink-0 mt-0.5" />
-        <p className="text-[12px] text-white/65 leading-relaxed">
+      <div className="mt-3 rounded-lg border border-foreground/10 bg-foreground/[0.03] px-3.5 py-3 flex items-start gap-2.5">
+        <MessageCircle size={15} className="text-foreground/50 shrink-0 mt-0.5" />
+        <p className="text-[12px] text-foreground/65 leading-relaxed">
           Thanks for the notes. We couldn't auto-generate a revision here, but your feedback is
           saved and our team will handle this one manually.
         </p>
@@ -494,9 +494,9 @@ function SuggestionReview({
 
   if (status === "applied") {
     return (
-      <div className="mt-3 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] px-3.5 py-3 flex items-start gap-2.5">
-        <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-        <p className="text-[12px] text-emerald-100/90 leading-relaxed">
+      <div className="mt-3 rounded-lg border border-ok/25 bg-ok/[0.06] px-3.5 py-3 flex items-start gap-2.5">
+        <Sparkles size={15} className="text-ok shrink-0 mt-0.5" />
+        <p className="text-[12px] text-ok/90 leading-relaxed">
           Your requested change has been applied — the copy above reflects your feedback.
         </p>
       </div>
@@ -505,23 +505,23 @@ function SuggestionReview({
 
   // status === "ready" — present the rewrite and let the client choose.
   return (
-    <div className="mt-3 rounded-xl border border-cyan-500/25 bg-cyan-500/[0.05] p-4 space-y-3">
-      <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-cyan-300">
+    <div className="mt-3 rounded-xl border border-primary/25 bg-primary/[0.05] p-4 space-y-3">
+      <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-primary">
         <Wand2 size={13} /> We drafted a revised version from your notes
       </div>
-      <p className="text-[11px] text-white/50 leading-relaxed">
+      <p className="text-[11px] text-foreground/50 leading-relaxed">
         Have a read. If it captures what you meant, choose it and it goes live right away. If not,
         send it for manual review and our team will work through your notes by hand.
       </p>
-      <div className="rounded-lg border border-cyan-500/20 bg-black/20 px-3.5 py-3 text-sm text-white/85 leading-relaxed whitespace-pre-wrap">
+      <div className="rounded-lg border border-primary/20 bg-black/20 px-3.5 py-3 text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
         {entry.suggestion || "—"}
       </div>
       <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={onAccept}
           disabled={busy || !(entry.suggestion ?? "").trim()}
-          className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3.5 py-1.5 rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: "linear-gradient(135deg, #10b981 0%, #059669 100%)", color: "#06222B" }}
+          className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3.5 py-1.5 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ background: "linear-gradient(135deg, var(--ok) 0%, var(--ok) 100%)", color: "var(--primary-foreground)" }}
         >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
           Use this version
@@ -529,12 +529,12 @@ function SuggestionReview({
         <button
           onClick={onDecline}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3.5 py-1.5 rounded-lg border border-white/12 text-white/60 hover:text-white/85 hover:border-white/25 transition-all disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3.5 py-1.5 rounded-full border border-foreground/12 text-foreground/60 hover:text-foreground/85 hover:border-foreground/25 transition-all disabled:opacity-40"
         >
           <X size={13} /> Send for manual review
         </button>
         {error && (
-          <span className="text-[11px] text-rose-300 inline-flex items-center gap-1">
+          <span className="text-[11px] text-destructive inline-flex items-center gap-1">
             <AlertTriangle size={11} /> Couldn't save — try again
           </span>
         )}
@@ -588,19 +588,19 @@ function FeedbackArtifact({
       className={`scroll-mt-6 rounded-xl border overflow-hidden transition-colors ${
         entry
           ? entry.verdict === "approved" || entry.suggestionStatus === "applied"
-            ? "border-emerald-500/[0.22]"
-            : "border-amber-500/[0.22]"
-          : "border-cyan-500/[0.18]"
+            ? "border-ok/[0.22]"
+            : "border-warning/[0.22]"
+          : "border-primary/[0.18]"
       }`}
       style={{ background: "#10141C" }}
     >
-      <div className="flex items-center gap-2 px-5 pt-4 pb-3 border-b border-white/[0.05]">
-        <Icon size={14} className="text-cyan-400 shrink-0" />
-        <h4 className="text-sm font-semibold text-white/85 flex-1">{title}</h4>
+      <div className="flex items-center gap-2 px-5 pt-4 pb-3 border-b border-foreground/[0.05]">
+        <Icon size={14} className="text-primary shrink-0" />
+        <h4 className="text-sm font-medium text-foreground/85 flex-1">{title}</h4>
         <SectionStatusChip entry={entry} />
       </div>
       <div className="px-5 py-4">
-        <p className="text-[11px] text-white/40 mb-3">{subtitle}</p>
+        <p className="text-[11px] text-foreground/40 mb-3">{subtitle}</p>
         {content ? (
           <>
             {numbered ? (
@@ -608,19 +608,19 @@ function FeedbackArtifact({
                 {splitMessages(content).map((msg, i) => (
                   <li key={i} className="flex gap-3">
                     <span
-                      className="shrink-0 w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/20"
+                      className="shrink-0 w-6 h-6 rounded-md flex items-center justify-center text-[13px] font-semibold text-primary bg-primary/10 border border-primary/20"
                       style={{ marginTop: 1 }}
                     >
                       {i + 1}
                     </span>
-                    <span className="flex-1 whitespace-pre-wrap text-sm text-white/85 leading-relaxed">
+                    <span className="flex-1 whitespace-pre-wrap text-sm text-foreground/85 leading-relaxed">
                       {msg}
                     </span>
                   </li>
                 ))}
               </ol>
             ) : (
-              <div className="whitespace-pre-wrap text-sm text-white/85 leading-relaxed">{content}</div>
+              <div className="whitespace-pre-wrap text-sm text-foreground/85 leading-relaxed">{content}</div>
             )}
             {/* Once a revision is applied the change is live and "proven": lead
                 with the green confirmation, then drop the verdict/note summary in
@@ -668,12 +668,12 @@ function FeedbackArtifact({
             )}
           </>
         ) : running ? (
-          <div className="flex items-center gap-2 text-[12px] font-mono text-amber-300/80 py-1">
+          <div className="flex items-center gap-2 text-[12px] text-warning/80 py-1">
             <Loader2 size={12} className="animate-spin" />
             This section is still being prepared…
           </div>
         ) : (
-          <p className="text-[12px] font-mono text-white/35 py-1">Not available yet.</p>
+          <p className="text-[12px] text-foreground/35 py-1">Not available yet.</p>
         )}
       </div>
     </section>
@@ -707,19 +707,19 @@ function AngleBlock({
   const messagesAnchor = `angle-${angle.id}-messages`;
   const adCopyAnchor = `angle-${angle.id}-adCopy`;
   return (
-    <section className="rounded-2xl border border-white/[0.08] overflow-hidden" style={{ background: "#13161F" }}>
+    <section className="rounded-2xl border border-foreground/[0.08] overflow-hidden" style={{ background: "var(--card)" }}>
       {/* Angle header + prose — the "Angle & strategy" feedback target */}
       <div id={angleAnchor} className="scroll-mt-6">
-        <div className="flex items-center gap-3 px-6 pt-5 pb-4 border-b border-white/[0.06]">
+        <div className="flex items-center gap-3 px-6 pt-5 pb-4 border-b border-foreground/[0.06]">
           <div
             className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)" }}
+            style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)" }}
           >
-            <Target size={15} className="text-[#0D0F12]" />
+            <Target size={15} className="text-background" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/35">Angle {index + 1}</p>
-            <h3 className="text-base font-semibold text-white/90 truncate">{angle.name}</h3>
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">Angle {index + 1}</p>
+            <h3 className="text-base font-medium text-foreground/90 truncate">{angle.name}</h3>
           </div>
           <SectionStatusChip entry={feedback[angleAnchor]} />
         </div>
@@ -985,8 +985,8 @@ export default function ClientSharePage({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#0A0B0E" }}>
-        <div className="flex items-center gap-2 text-white/40 font-mono text-sm">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--background)" }}>
+        <div className="flex items-center gap-2 text-foreground/40 text-sm">
           <Loader2 size={14} className="animate-spin" /> Loading…
         </div>
       </div>
@@ -995,13 +995,13 @@ export default function ClientSharePage({ token }: { token: string }) {
 
   if (invalid || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-6" style={{ background: "#0A0B0E" }}>
+      <div className="min-h-screen flex items-center justify-center px-6" style={{ background: "var(--background)" }}>
         <div className="max-w-md text-center space-y-3">
-          <div className="w-12 h-12 rounded-xl border border-rose-500/30 bg-rose-500/10 flex items-center justify-center mx-auto">
-            <AlertTriangle size={22} className="text-rose-400" />
+          <div className="w-12 h-12 rounded-xl border border-destructive/30 bg-destructive/10 flex items-center justify-center mx-auto">
+            <AlertTriangle size={22} className="text-destructive" />
           </div>
-          <h1 className="text-lg font-semibold text-white/85">This link isn't available</h1>
-          <p className="text-sm text-white/45">
+          <h1 className="text-lg font-medium text-foreground/85">This link isn't available</h1>
+          <p className="text-sm text-foreground/45">
             The share link is invalid or has been revoked. Please ask your contact for a fresh link.
           </p>
         </div>
@@ -1015,7 +1015,7 @@ export default function ClientSharePage({ token }: { token: string }) {
   const done = groups.reduce((n, g) => n + g.items.filter((it) => feedback[it.id]).length, 0);
 
   return (
-    <div className="min-h-screen" style={{ background: "#0A0B0E", color: "#E2E8F0" }}>
+    <div className="min-h-screen" style={{ background: "var(--background)", color: "var(--foreground)" }}>
       <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
         {/* Branded header */}
         <header className="space-y-5">
@@ -1023,37 +1023,37 @@ export default function ClientSharePage({ token }: { token: string }) {
             {brand.logoUrl ? (
               <img src={brand.logoUrl} alt={brand.name} className="h-9 w-auto max-w-[160px] object-contain" />
             ) : (
-              brand.name && <span className="text-sm font-semibold tracking-wide text-white/70">{brand.name}</span>
+              brand.name && <span className="text-sm font-semibold tracking-wide text-foreground/70">{brand.name}</span>
             )}
           </div>
           <div>
-            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-400/80">
+            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary/80">
               Research &amp; Messaging Review
             </p>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white mt-1.5">{product.name}</h1>
+            <h1 className="text-2xl sm:text-3xl font-medium text-foreground mt-1.5">{product.name}</h1>
           </div>
         </header>
 
         {/* Feedback callout */}
-        <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/[0.05] p-5 sm:p-6">
+        <div className="rounded-2xl border border-primary/25 bg-primary/[0.05] p-5 sm:p-6">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
-              <MessageCircle size={16} className="text-cyan-300" />
+            <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+              <MessageCircle size={16} className="text-primary" />
             </div>
             <div className="space-y-3 flex-1 min-w-0">
               <div className="space-y-2">
-                <h2 className="text-sm font-semibold text-white/90">We'd love your feedback</h2>
-                <p className="text-sm text-white/60 leading-relaxed">
+                <h2 className="text-sm font-medium text-foreground/90">We'd love your feedback</h2>
+                <p className="text-sm text-foreground/60 leading-relaxed">
                   For each section below, let us know if it's{" "}
-                  <span className="text-emerald-300 font-medium">looking good</span> or{" "}
-                  <span className="text-amber-300 font-medium">needs changes</span>, and add a note if you
+                  <span className="text-ok font-medium">looking good</span> or{" "}
+                  <span className="text-warning font-medium">needs changes</span>, and add a note if you
                   have one. Use the checklist on the left to track what's left. The background research is
                   included too — open it for more depth, but no feedback is needed there.
                 </p>
               </div>
               {angles.length > 0 && (
                 <div className="flex items-center gap-2 pt-1">
-                  <label htmlFor="share-name" className="text-[11px] font-mono uppercase tracking-wider text-white/40 shrink-0">
+                  <label htmlFor="share-name" className="text-[11px] font-mono uppercase tracking-wider text-foreground/40 shrink-0">
                     Your name
                   </label>
                   <input
@@ -1061,7 +1061,7 @@ export default function ClientSharePage({ token }: { token: string }) {
                     value={clientName}
                     onChange={(e) => onNameChange(e.target.value)}
                     placeholder="optional — so we know who left the notes"
-                    className="flex-1 min-w-0 max-w-xs rounded-lg border border-white/10 bg-black/20 px-3 py-1.5 text-[13px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-cyan-500/40"
+                    className="flex-1 min-w-0 max-w-xs rounded-lg border border-foreground/10 bg-black/20 px-3 py-1.5 text-[13px] text-foreground/85 placeholder:text-foreground/30 focus:outline-none focus:border-primary/40"
                   />
                 </div>
               )}
@@ -1081,28 +1081,28 @@ export default function ClientSharePage({ token }: { token: string }) {
             {/* Document */}
             <main className="flex-1 min-w-0 max-w-3xl space-y-8">
               {/* Compact progress strip (mobile only) */}
-              <div className="lg:hidden flex items-center gap-3 rounded-xl border border-white/[0.08] px-4 py-3" style={{ background: "#13161F" }}>
-                <ListChecks size={14} className="text-cyan-400 shrink-0" />
-                <span className="text-[11px] font-mono text-white/55">
+              <div className="lg:hidden flex items-center gap-3 rounded-xl border border-foreground/[0.08] px-4 py-3" style={{ background: "var(--card)" }}>
+                <ListChecks size={14} className="text-primary shrink-0" />
+                <span className="text-[13px] text-foreground/55">
                   {done}/{total} reviewed
                 </span>
-                <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div className="flex-1 h-1.5 rounded-full bg-foreground/[0.06] overflow-hidden">
                   <div
                     className="h-full rounded-full"
                     style={{
                       width: `${total ? Math.round((done / total) * 100) : 0}%`,
                       background:
                         done === total && total > 0
-                          ? "linear-gradient(90deg,#10b981,#34d399)"
-                          : "linear-gradient(90deg,#00D4FF,#0099CC)",
+                          ? "linear-gradient(90deg,var(--ok),var(--ok))"
+                          : "linear-gradient(90deg,var(--primary),var(--primary))",
                     }}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
-                  <Target size={13} className="text-cyan-400" />
+                <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-foreground/40 flex items-center gap-2">
+                  <Target size={13} className="text-primary" />
                   Marketing Angles
                 </h2>
               </div>
@@ -1135,7 +1135,7 @@ export default function ClientSharePage({ token }: { token: string }) {
                 </CollapsibleSection>
               )}
 
-              <footer className="pt-6 border-t border-white/[0.06] flex items-center gap-2 text-[11px] font-mono text-white/30">
+              <footer className="pt-6 border-t border-foreground/[0.06] flex items-center gap-2 text-[13px] text-foreground/30">
                 <FileText size={12} />
                 Shared research document{brand.name ? ` · ${brand.name}` : ""}
               </footer>
@@ -1149,7 +1149,7 @@ export default function ClientSharePage({ token }: { token: string }) {
                 <Streamdown>{research.markdown}</Streamdown>
               </article>
             ) : (
-              <p className="text-sm text-white/40 font-mono">No research available yet.</p>
+              <p className="text-sm text-foreground/40">No research available yet.</p>
             )}
           </div>
         )}

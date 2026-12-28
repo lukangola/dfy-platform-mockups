@@ -109,17 +109,17 @@ function ProductConsoleBlock({ product: initial, showHeader }: { product: Produc
       {showHeader && (
         <Link href={`/workspace/products/${product.id}`}>
           <div className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-8 h-8 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="w-8 h-8 rounded-lg bg-foreground/[0.03] border border-foreground/[0.06] flex items-center justify-center shrink-0 overflow-hidden">
               {product.productImageUrl ? (
                 <img src={product.productImageUrl} alt={product.name} className="max-h-full max-w-full object-contain" />
               ) : (
-                <Package size={15} className="text-white/20" />
+                <Package size={15} className="text-foreground/20" />
               )}
             </div>
-            <h3 className="flex-1 min-w-0 text-sm font-semibold text-white/80 truncate group-hover:text-cyan-400 transition-colors">
+            <h3 className="flex-1 min-w-0 text-sm font-medium text-foreground/80 truncate group-hover:text-primary transition-colors">
               {product.name}
             </h3>
-            <span className="shrink-0 flex items-center gap-1 text-[10px] font-mono text-white/30 uppercase tracking-wider group-hover:text-cyan-400 transition-colors">
+            <span className="shrink-0 flex items-center gap-1 text-[10px] font-mono text-foreground/30 uppercase tracking-wider group-hover:text-primary transition-colors">
               View product <ArrowRight size={12} />
             </span>
           </div>
@@ -182,12 +182,12 @@ export default function ClientConsolePage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="border-b border-white/[0.06] px-6 py-5" style={{ background: "#0D0F12" }}>
-        <h1 className="text-lg font-semibold text-white/90 flex items-center gap-2">
-          <Headset size={18} className="text-cyan-400" />
+      <div className="border-b border-foreground/[0.06] px-6 py-5" style={{ background: "var(--background)" }}>
+        <h1 className="text-lg font-medium text-foreground/90 flex items-center gap-2">
+          <Headset size={18} className="text-primary" />
           Client Console
         </h1>
-        <p className="text-xs text-white/30 mt-1 font-mono">
+        <p className="text-[13px] text-foreground/30 mt-1">
           {activeBrand ? activeBrand.name : "No brand selected"}
           {isDfy && canUse ? ` · ${products.length} product${products.length === 1 ? "" : "s"}` : ""}
         </p>
@@ -214,12 +214,12 @@ export default function ClientConsolePage() {
             body="The Client Console only applies to DFY clients. An admin can flag this brand as a client under Settings → Clients to turn it on."
           />
         ) : loadError ? (
-          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-mono text-rose-300">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive">
             Failed to load products: {loadError}
           </div>
         ) : loading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 size={24} className="text-white/20 animate-spin" />
+            <Loader2 size={24} className="text-foreground/20 animate-spin" />
           </div>
         ) : products.length === 0 ? (
           <GuardPanel
@@ -256,12 +256,12 @@ function GuardPanel({
   body: string;
 }) {
   return (
-    <div className="max-w-xl mx-auto mt-10 rounded-xl border border-white/[0.06] bg-white/[0.02] px-6 py-8 text-center">
-      <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-4">
-        <Icon size={20} className="text-white/30" />
+    <div className="max-w-xl mx-auto mt-10 rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] px-6 py-8 text-center">
+      <div className="w-12 h-12 rounded-xl bg-foreground/[0.03] border border-foreground/[0.06] flex items-center justify-center mx-auto mb-4">
+        <Icon size={20} className="text-foreground/30" />
       </div>
-      <h2 className="text-sm font-semibold text-white/80">{title}</h2>
-      <p className="text-xs text-white/40 mt-2 leading-relaxed font-mono">{body}</p>
+      <h2 className="text-sm font-medium text-foreground/80">{title}</h2>
+      <p className="text-[13px] text-foreground/40 mt-2 leading-relaxed">{body}</p>
     </div>
   );
 }

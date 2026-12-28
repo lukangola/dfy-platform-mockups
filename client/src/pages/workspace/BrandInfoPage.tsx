@@ -72,7 +72,7 @@ function LogoBox({
 
   return (
     <div className="shrink-0 flex flex-col items-center gap-2">
-      <div className="w-24 h-24 rounded-xl border border-white/[0.08] bg-white/[0.02] flex items-center justify-center overflow-hidden relative group">
+      <div className="w-24 h-24 rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] flex items-center justify-center overflow-hidden relative group">
         {logoUrl && !errored ? (
           <img
             src={logoUrl}
@@ -81,12 +81,12 @@ function LogoBox({
             onError={() => setErrored(true)}
           />
         ) : (
-          <ImageOff size={22} className="text-white/20" />
+          <ImageOff size={22} className="text-foreground/20" />
         )}
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="absolute inset-x-0 bottom-0 bg-black/70 text-[9px] font-mono text-white/70 py-1 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider flex items-center justify-center gap-1 disabled:opacity-100"
+          className="absolute inset-x-0 bottom-0 bg-black/70 text-xs text-foreground/70 py-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 disabled:opacity-100"
         >
           {uploading ? (
             <><Loader2 size={9} className="animate-spin" /> Uploading…</>
@@ -108,7 +108,7 @@ function LogoBox({
       {!editing && (
         <button
           onClick={() => setEditing(true)}
-          className="text-[9px] font-mono text-white/30 hover:text-white/60 underline underline-offset-2 transition-colors"
+          className="text-xs text-foreground/30 hover:text-foreground/60 underline underline-offset-2 transition-colors"
         >
           or paste URL
         </button>
@@ -121,32 +121,32 @@ function LogoBox({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="https://…/logo.png"
-              className="flex-1 bg-white/[0.03] border border-cyan-500/30 rounded px-2 py-1 text-[11px] text-white/80 outline-none font-mono"
+              className="flex-1 bg-foreground/[0.03] border border-primary/30 rounded-lg px-2 py-1 text-xs text-foreground/80 outline-none"
             />
             <button
               onClick={() => {
                 onSave(draft.trim());
                 setEditing(false);
               }}
-              className="px-2 py-1 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+              className="px-2 py-1 rounded-full text-xs bg-ok/15 text-ok border border-ok/30"
             >
               Save
             </button>
             <button
               onClick={() => setEditing(false)}
-              className="px-2 py-1 rounded text-[10px] font-mono text-white/40 hover:text-white/70 transition-colors"
+              className="px-2 py-1 rounded-full text-xs text-foreground/40 hover:text-foreground/70 transition-colors"
             >
               Cancel
             </button>
           </div>
         </div>
       )}
-      {uploadNote && <span className="text-[9px] font-mono text-emerald-400/80">{uploadNote}</span>}
+      {uploadNote && <span className="text-[11px] text-ok/80">{uploadNote}</span>}
       {uploadError && (
-        <span className="text-[9px] font-mono text-rose-400/80 text-center max-w-[200px]">{uploadError}</span>
+        <span className="text-[11px] text-destructive/80 text-center max-w-[200px]">{uploadError}</span>
       )}
       {errored && !editing && !uploading && (
-        <span className="text-[9px] font-mono text-rose-400/70">Couldn't load logo</span>
+        <span className="text-[11px] text-destructive/70">Couldn't load logo</span>
       )}
     </div>
   );
@@ -330,8 +330,8 @@ function readableTextOn(hex: string): string {
 function SectionHeader({ icon: Icon, title }: { icon: React.ComponentType<{ size: number; className?: string }>; title: string }) {
   return (
     <div className="flex items-center gap-2 mb-3">
-      <Icon size={14} className="text-cyan-400/70" />
-      <h2 className="text-[11px] font-mono text-white/50 uppercase tracking-widest">{title}</h2>
+      <Icon size={14} className="text-primary/70" />
+      <h2 className="text-[11px] text-foreground/50 font-mono uppercase tracking-widest">{title}</h2>
     </div>
   );
 }
@@ -340,20 +340,20 @@ function SectionHeader({ icon: Icon, title }: { icon: React.ComponentType<{ size
 function ColorPaletteSection({ colors }: { colors: ParsedColor[] }) {
   if (colors.length === 0) return null;
   return (
-    <section className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-5">
+    <section className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-5">
       <SectionHeader icon={Palette} title="Color Palette" />
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         {colors.map((c, i) => (
-          <div key={`${c.hex}-${i}`} className="rounded-lg border border-white/[0.08] overflow-hidden">
+          <div key={`${c.hex}-${i}`} className="rounded-lg border border-foreground/[0.08] overflow-hidden">
             <div
               className="h-24 flex items-end p-3"
               style={{ background: c.hex, color: readableTextOn(c.hex) }}
             >
-              <div className="font-mono text-[11px] font-semibold tracking-wider">{c.hex}</div>
+              <div className=" text-[13px] font-semibold">{c.hex}</div>
             </div>
-            <div className="p-3 bg-white/[0.02]">
-              <div className="text-sm text-white/80 font-medium">{c.name}</div>
-              <div className="text-[11px] text-white/40 font-mono leading-relaxed mt-1">{c.usage}</div>
+            <div className="p-3 bg-foreground/[0.02]">
+              <div className="text-sm text-foreground/80 font-medium">{c.name}</div>
+              <div className="text-[13px] text-foreground/40 leading-relaxed mt-1">{c.usage}</div>
             </div>
           </div>
         ))}
@@ -470,10 +470,10 @@ function TypographySection({
   }
 
   return (
-    <section className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-5">
+    <section className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-5">
       <SectionHeader icon={Type} title="Typography" />
       {err && (
-        <div className="mb-3 text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2">
+        <div className="mb-3 text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2">
           {err}
         </div>
       )}
@@ -491,45 +491,45 @@ function TypographySection({
           const busyItal = busySlot === `${role}:italic`;
           const busyRem = busySlot === `${role}:remove`;
           return (
-            <div key={`${f.role}-${f.name}`} className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
+            <div key={`${f.role}-${f.name}`} className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
               <div className="flex items-baseline justify-between mb-2">
-                <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">{f.role}</span>
+                <span className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">{f.role}</span>
                 <span className="inline-flex items-baseline gap-2">
                   {hasReal && (
-                    <span className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 border border-emerald-500/30 rounded px-1.5 py-0.5">real file</span>
+                    <span className="text-[8px] font-mono uppercase tracking-widest text-ok border border-ok/30 rounded px-1.5 py-0.5">real file</span>
                   )}
-                  <span className="text-[11px] font-mono text-cyan-400/60">{f.name}</span>
+                  <span className="text-[13px] text-primary/60">{f.name}</span>
                 </span>
               </div>
-              <div className="text-3xl text-white/90 mb-1 leading-tight" style={{ fontFamily: previewFamily, fontWeight: 600 }}>
+              <div className="text-3xl text-foreground/90 mb-1 leading-tight" style={{ fontFamily: previewFamily, fontWeight: 600 }}>
                 The quick brown fox
               </div>
-              <div className="text-sm text-white/55 leading-relaxed" style={{ fontFamily: previewFamily, fontWeight: 400 }}>
+              <div className="text-sm text-foreground/55 leading-relaxed" style={{ fontFamily: previewFamily, fontWeight: 400 }}>
                 Jumps over the lazy dog. 1 2 3 4 5 6 7 8 9 0.
               </div>
               {face?.italicUrl && (
-                <div className="text-sm text-white/45 leading-relaxed mt-1" style={{ fontFamily: previewFamily, fontStyle: "italic", fontWeight: 400 }}>
-                  <span className="not-italic text-[9px] font-mono uppercase tracking-widest text-white/25 mr-2">italic</span>
+                <div className="text-sm text-foreground/45 leading-relaxed mt-1" style={{ fontFamily: previewFamily, fontStyle: "italic", fontWeight: 400 }}>
+                  <span className="not-italic text-[10px] font-mono uppercase tracking-widest text-foreground/25 mr-2">italic</span>
                   Custom-made cosmetics, elevated.
                 </div>
               )}
 
               {/* Real font-file upload row */}
-              <div className="mt-3 pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
+              <div className="mt-3 pt-3 border-t border-foreground/[0.06] flex flex-wrap items-center gap-2">
                 {hasReal ? (
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-2.5 py-1">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-ok bg-ok/10 border border-ok/25 rounded-full px-2.5 py-1">
                     <CheckCircle2 size={11} /> Real font{face?.italicUrl ? " + italic" : ""}
                   </span>
                 ) : (
-                  <span className="text-[10px] font-mono text-white/30">Using closest web font — upload the real file for pixel-perfect landers</span>
+                  <span className="text-xs text-foreground/30">Using closest web font — upload the real file for pixel-perfect landers</span>
                 )}
-                <label className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono cursor-pointer border transition-all ${busyReg ? "opacity-50 pointer-events-none " : ""}text-white/60 border-white/[0.1] hover:text-cyan-400 hover:border-cyan-500/40`}>
+                <label className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs cursor-pointer border transition-all ${busyReg ? "opacity-50 pointer-events-none " : ""}text-foreground/60 border-foreground/[0.1] hover:text-primary hover:border-primary/40`}>
                   {busyReg ? <Loader2 size={11} className="animate-spin" /> : <Upload size={11} />}
                   {hasReal ? "Replace regular" : "Upload regular"}
                   <input type="file" accept=".woff2,.woff,.otf,.ttf,font/*" className="hidden"
                     onChange={(e) => { void handleUpload(f, "regular", e.target.files?.[0] ?? null); e.currentTarget.value = ""; }} />
                 </label>
-                <label className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono cursor-pointer border transition-all ${busyItal ? "opacity-50 pointer-events-none " : ""}text-white/60 border-white/[0.1] hover:text-cyan-400 hover:border-cyan-500/40`}>
+                <label className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs cursor-pointer border transition-all ${busyItal ? "opacity-50 pointer-events-none " : ""}text-foreground/60 border-foreground/[0.1] hover:text-primary hover:border-primary/40`}>
                   {busyItal ? <Loader2 size={11} className="animate-spin" /> : <Upload size={11} />}
                   {face?.italicUrl ? "Replace italic" : "Upload italic"}
                   <input type="file" accept=".woff2,.woff,.otf,.ttf,font/*" className="hidden"
@@ -537,7 +537,7 @@ function TypographySection({
                 </label>
                 {hasReal && (
                   <button onClick={() => void handleRemove(f)} disabled={busyRem}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono text-white/40 border border-white/[0.08] hover:text-rose-300 hover:border-rose-500/40 transition-all disabled:opacity-40">
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs text-foreground/40 border border-foreground/[0.08] hover:text-destructive hover:border-destructive/40 transition-all disabled:opacity-40">
                     {busyRem ? <Loader2 size={11} className="animate-spin" /> : <XCircle size={11} />} Remove
                   </button>
                 )}
@@ -580,18 +580,18 @@ function VoiceToneSection({ markdown }: { markdown: string }) {
     }
   }
   return (
-    <section className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-5">
+    <section className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-5">
       <SectionHeader icon={MessageCircle} title="Voice & Tone" />
       {tableRows.length > 0 && (
         <div className="grid grid-cols-2 gap-2 mb-5">
           {tableRows.map((row, i) => (
             <div key={i} className="contents">
-              <div className="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-emerald-400/70 shrink-0" />
+              <div className="px-3 py-2 rounded-lg bg-ok/10 border border-ok/20 text-ok text-sm flex items-center gap-2">
+                <CheckCircle2 size={14} className="text-ok/70 shrink-0" />
                 <span>{row.weAre}</span>
               </div>
-              <div className="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-center gap-2">
-                <XCircle size={14} className="text-rose-400/70 shrink-0" />
+              <div className="px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-center gap-2">
+                <XCircle size={14} className="text-destructive/70 shrink-0" />
                 <span>{row.weAreNot}</span>
               </div>
             </div>
@@ -623,28 +623,28 @@ function DosDontsSection({ markdown }: { markdown: string }) {
   const donts = parseBullets(dontsBody);
   if (dos.length === 0 && donts.length === 0) return null;
   return (
-    <section className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-5">
+    <section className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-5">
       <SectionHeader icon={Layers} title="Do's & Don'ts" />
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <div className="text-[10px] font-mono text-emerald-400/70 uppercase tracking-widest mb-2 flex items-center gap-2">
+          <div className="text-[10px] font-mono text-ok/70 uppercase tracking-widest mb-2 flex items-center gap-2">
             <CheckCircle2 size={12} /> Do
           </div>
           <ul className="space-y-2">
             {dos.map((d, i) => (
-              <li key={i} className="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 text-sm">
+              <li key={i} className="px-3 py-2 rounded-lg bg-ok/10 border border-ok/20 text-ok text-sm">
                 {d}
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <div className="text-[10px] font-mono text-rose-400/70 uppercase tracking-widest mb-2 flex items-center gap-2">
+          <div className="text-[10px] font-mono text-destructive/70 uppercase tracking-widest mb-2 flex items-center gap-2">
             <XCircle size={12} /> Don't
           </div>
           <ul className="space-y-2">
             {donts.map((d, i) => (
-              <li key={i} className="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-200 text-sm">
+              <li key={i} className="px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">
                 {d}
               </li>
             ))}
@@ -685,29 +685,29 @@ function DesignSystemSection({ markdown, headingFont }: { markdown: string; head
   const cardShadow = ds.card.boxShadow && ds.card.boxShadow !== "none" ? ds.card.boxShadow : undefined;
 
   return (
-    <section className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-5">
+    <section className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-5">
       <SectionHeader icon={MousePointer2} title="Design System — live previews" />
 
       <div className="grid md:grid-cols-2 gap-4 mb-5">
         {/* Page background swatch */}
         {ds.pageBackground && (
-          <div className="rounded-lg border border-white/[0.08] overflow-hidden">
+          <div className="rounded-lg border border-foreground/[0.08] overflow-hidden">
             <div
               className="h-20 flex items-end p-3"
               style={{ background: ds.pageBackground, color: readableTextOn(ds.pageBackground) }}
             >
-              <div className="font-mono text-[11px] font-semibold tracking-wider">{ds.pageBackground}</div>
+              <div className=" text-[13px] font-semibold">{ds.pageBackground}</div>
             </div>
-            <div className="p-3 bg-white/[0.02]">
-              <div className="text-sm text-white/80 font-medium">Page Background</div>
-              <div className="text-[11px] text-white/40 font-mono leading-relaxed mt-1">Applied to body + full-width sections on cloned pages</div>
+            <div className="p-3 bg-foreground/[0.02]">
+              <div className="text-sm text-foreground/80 font-medium">Page Background</div>
+              <div className="text-[13px] text-foreground/40 leading-relaxed mt-1">Applied to body + full-width sections on cloned pages</div>
             </div>
           </div>
         )}
 
         {/* Card preview */}
-        <div className="rounded-lg border border-white/[0.08] overflow-hidden">
-          <div className="h-20 flex items-center justify-center p-3 bg-white/[0.04]">
+        <div className="rounded-lg border border-foreground/[0.08] overflow-hidden">
+          <div className="h-20 flex items-center justify-center p-3 bg-foreground/[0.04]">
             <div
               style={{
                 background: cardBg,
@@ -723,9 +723,9 @@ function DesignSystemSection({ markdown, headingFont }: { markdown: string; head
               Section / Card
             </div>
           </div>
-          <div className="p-3 bg-white/[0.02]">
-            <div className="text-sm text-white/80 font-medium">Card / Section Container</div>
-            <div className="text-[11px] text-white/40 font-mono leading-relaxed mt-1">
+          <div className="p-3 bg-foreground/[0.02]">
+            <div className="text-sm text-foreground/80 font-medium">Card / Section Container</div>
+            <div className="text-[13px] text-foreground/40 leading-relaxed mt-1">
               radius {cardRadius} · {cardBorder !== "none" ? "bordered" : "no border"} · {cardShadow ? "shadow" : "no shadow"}
             </div>
           </div>
@@ -734,7 +734,7 @@ function DesignSystemSection({ markdown, headingFont }: { markdown: string; head
 
       {/* Live button preview — the actual brand button, hover behaviour wired up */}
       {ds.cta.background && (
-        <div className="rounded-lg border border-white/[0.08] overflow-hidden mb-5">
+        <div className="rounded-lg border border-foreground/[0.08] overflow-hidden mb-5">
           <div className="px-5 py-8 flex items-center justify-center" style={{ background: ds.pageBackground ?? "#F4F4F4" }}>
             <button
               type="button"
@@ -766,9 +766,9 @@ function DesignSystemSection({ markdown, headingFont }: { markdown: string; head
               SHOP NOW →
             </button>
           </div>
-          <div className="p-3 bg-white/[0.02]">
-            <div className="text-sm text-white/80 font-medium">Primary CTA Button</div>
-            <div className="text-[11px] text-white/40 font-mono leading-relaxed mt-1">
+          <div className="p-3 bg-foreground/[0.02]">
+            <div className="text-sm text-foreground/80 font-medium">Primary CTA Button</div>
+            <div className="text-[13px] text-foreground/40 leading-relaxed mt-1">
               {btnBg} / {btnColor} · radius {btnRadius} · padding {btnPadding} · weight {btnFontWeight} · {btnTransform}
               {ds.cta.hover ? ` · hover: ${ds.cta.hover}` : ""}
               {btnShadow ? ` · ${btnShadow}` : " · no shadow"}
@@ -779,9 +779,9 @@ function DesignSystemSection({ markdown, headingFont }: { markdown: string; head
 
       {/* Design DNA */}
       {ds.designDna && (
-        <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4">
-          <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-2">Design DNA</div>
-          <div className="text-sm text-white/75 leading-relaxed whitespace-pre-wrap">{ds.designDna}</div>
+        <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-4">
+          <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-2">Design DNA</div>
+          <div className="text-sm text-foreground/75 leading-relaxed whitespace-pre-wrap">{ds.designDna}</div>
         </div>
       )}
     </section>
@@ -800,7 +800,7 @@ function MarkdownSection({
   const body = sectionBody(markdown, headingExact);
   if (!body.trim()) return null;
   return (
-    <section className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-5">
+    <section className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-5">
       <SectionHeader icon={icon} title={title} />
       <div className="prose-section">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{body}</ReactMarkdown>
@@ -904,7 +904,7 @@ export default function BrandInfoPage() {
 
   if (!activeBrand) {
     return (
-      <div className="h-full flex items-center justify-center text-white/40 font-mono text-sm">
+      <div className="h-full flex items-center justify-center text-foreground/40 text-sm">
         Select a brand to view its guidelines.
       </div>
     );
@@ -916,11 +916,11 @@ export default function BrandInfoPage() {
   return (
     <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-6">
       {/* Header strip */}
-      <div className="flex items-start gap-6 rounded-xl border border-white/[0.06] bg-white/[0.015] p-5">
+      <div className="flex items-start gap-6 rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-5">
         <LogoBox logoUrl={activeBrand.logoUrl} onSave={handleSaveLogo} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-semibold text-white/90 truncate">{activeBrand.name}</h1>
+            <h1 className="text-2xl font-medium text-foreground/90 truncate">{activeBrand.name}</h1>
             <StatusPill status={status} />
           </div>
           {activeBrand.brandUrl && (
@@ -928,14 +928,14 @@ export default function BrandInfoPage() {
               href={activeBrand.brandUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-cyan-400/70 hover:text-cyan-300/90 inline-flex items-center gap-1.5"
+              className="text-sm text-primary/70 hover:text-primary/90 inline-flex items-center gap-1.5"
             >
               <Globe size={12} />
               {activeBrand.brandUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
             </a>
           )}
           {activeBrand.researchError && (
-            <div className="mt-3 text-[12px] text-rose-300/90 font-mono flex items-start gap-2">
+            <div className="mt-3 text-[12px] text-destructive/90 flex items-start gap-2">
               <AlertTriangle size={14} className="mt-0.5 shrink-0" />
               <span className="whitespace-pre-wrap">{activeBrand.researchError}</span>
             </div>
@@ -945,7 +945,7 @@ export default function BrandInfoPage() {
           <button
             onClick={() => (editing ? handleSaveMarkdown() : setEditing(true))}
             disabled={isRunning || saving}
-            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider border border-white/[0.08] bg-white/[0.03] text-white/70 hover:text-white/90 hover:border-white/20 transition-colors disabled:opacity-40"
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs border border-foreground/[0.08] bg-foreground/[0.03] text-foreground/70 hover:text-foreground/90 hover:border-foreground/20 transition-colors disabled:opacity-40"
           >
             {editing ? (
               saving ? (<><Loader2 size={11} className="animate-spin" /> Saving…</>) : (<><Save size={11} /> Save</>)
@@ -954,7 +954,7 @@ export default function BrandInfoPage() {
           {editing && !saving && (
             <button
               onClick={() => { setEditing(false); setDraftMd(guidelinesMd); }}
-              className="px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider text-white/40 hover:text-white/70 transition-colors"
+              className="px-3 py-1.5 rounded-full text-xs text-foreground/40 hover:text-foreground/70 transition-colors"
             >
               Cancel
             </button>
@@ -962,7 +962,7 @@ export default function BrandInfoPage() {
           <button
             onClick={handleReExtract}
             disabled={isRunning || reExtracting || !activeBrand.brandUrl}
-            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 transition-colors disabled:opacity-40"
+            className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs border border-primary bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
             title={!activeBrand.brandUrl ? "No brand URL to research" : undefined}
           >
             {reExtracting || isRunning ? (
@@ -975,7 +975,7 @@ export default function BrandInfoPage() {
       </div>
 
       {saveError && (
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-[12px] text-rose-300 font-mono flex items-center gap-2">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2 text-[12px] text-destructive flex items-center gap-2">
           <AlertTriangle size={13} /> {saveError}
         </div>
       )}
@@ -988,9 +988,9 @@ export default function BrandInfoPage() {
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="rounded-xl border border-cyan-500/30 bg-white/[0.02] p-4"
+            className="rounded-xl border border-primary/30 bg-foreground/[0.02] p-4"
           >
-            <div className="text-[10px] font-mono text-cyan-400/60 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+            <div className="text-[10px] font-mono text-primary/60 uppercase tracking-widest mb-2 flex items-center gap-1.5">
               <FileText size={11} /> Brand Guidelines Markdown
             </div>
             <textarea
@@ -998,10 +998,10 @@ export default function BrandInfoPage() {
               onChange={(e) => setDraftMd(e.target.value)}
               rows={32}
               spellCheck={false}
-              className="w-full bg-black/40 text-white/85 font-mono text-[12px] leading-relaxed border border-white/[0.06] rounded-lg p-3 outline-none resize-y"
+              className="w-full bg-black/40 text-foreground/85 text-[12px] leading-relaxed border border-foreground/[0.06] rounded-lg p-3 outline-none resize-y"
             />
-            <div className="mt-2 text-[11px] text-white/40 font-mono">
-              Save overwrites <code className="text-cyan-400/70">brand.guidelinesMarkdown</code>. Editing here updates the source of truth — every downstream app reads from this document.
+            <div className="mt-2 text-[13px] text-foreground/40">
+              Save overwrites <code className="text-primary/70">brand.guidelinesMarkdown</code>. Editing here updates the source of truth — every downstream app reads from this document.
             </div>
           </motion.div>
         ) : isRunning ? (
@@ -1009,11 +1009,11 @@ export default function BrandInfoPage() {
             key="running"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-8 text-center"
+            className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-8 text-center"
           >
-            <Loader2 size={20} className="animate-spin mx-auto text-cyan-400/70 mb-3" />
-            <div className="text-sm text-white/70">Researching brand guidelines…</div>
-            <div className="text-[11px] text-white/40 font-mono mt-1">
+            <Loader2 size={20} className="animate-spin mx-auto text-primary/70 mb-3" />
+            <div className="text-sm text-foreground/70">Researching brand guidelines…</div>
+            <div className="text-[13px] text-foreground/40 mt-1">
               Reading {activeBrand.brandUrl ?? "the brand URL"} and synthesising the 8-section style guide.
             </div>
           </motion.div>
@@ -1022,14 +1022,14 @@ export default function BrandInfoPage() {
             key="empty"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-8 text-center"
+            className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.015] p-8 text-center"
           >
-            <Sparkles size={20} className="mx-auto text-white/30 mb-3" />
-            <div className="text-sm text-white/70 mb-1">No brand guidelines yet</div>
-            <div className="text-[11px] text-white/40 font-mono mb-4">
+            <Sparkles size={20} className="mx-auto text-foreground/30 mb-3" />
+            <div className="text-sm text-foreground/70 mb-1">No brand guidelines yet</div>
+            <div className="text-[13px] text-foreground/40 mb-4">
               Click Regenerate to extract the brand's identity from{" "}
               {activeBrand.brandUrl ? (
-                <span className="text-cyan-400/70">{activeBrand.brandUrl}</span>
+                <span className="text-primary/70">{activeBrand.brandUrl}</span>
               ) : (
                 "the brand URL (you'll need to add one first)"
               )}
@@ -1084,10 +1084,10 @@ export default function BrandInfoPage() {
 
 function StatusPill({ status }: { status: "pending" | "researching" | "complete" | "failed" }) {
   const cfg = {
-    pending: { label: "Pending", color: "bg-white/[0.04] text-white/40 border-white/[0.08]" },
-    researching: { label: "Researching", color: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30" },
-    complete: { label: "Complete", color: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" },
-    failed: { label: "Failed", color: "bg-rose-500/10 text-rose-300 border-rose-500/30" },
+    pending: { label: "Pending", color: "bg-foreground/[0.04] text-foreground/40 border-foreground/[0.08]" },
+    researching: { label: "Researching", color: "bg-primary/15 text-primary border-primary/30" },
+    complete: { label: "Complete", color: "bg-ok/10 text-ok border-ok/20" },
+    failed: { label: "Failed", color: "bg-destructive/10 text-destructive border-destructive/30" },
   }[status];
   return (
     <span className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border ${cfg.color}`}>

@@ -82,20 +82,20 @@ function sceneJobLabel(s: UiScene): string {
 function ApprovalBadge({ approval }: { approval: Approval }) {
   if (approval === "approved") {
     return (
-      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
+      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-ok/15 text-ok border-ok/30">
         Approved
       </span>
     );
   }
   if (approval === "rejected") {
     return (
-      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-rose-500/15 text-rose-400 border-rose-500/30">
+      <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-destructive/15 text-destructive border-destructive/30">
         Rejected
       </span>
     );
   }
   return (
-    <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border-amber-500/30">
+    <span className="text-[10px] px-2 py-0.5 rounded border font-mono uppercase tracking-wider bg-warning/15 text-warning border-warning/30">
       Pending
     </span>
   );
@@ -1341,21 +1341,21 @@ export default function SingleSceneAppPage() {
       );
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ color: "#E2E8F0" }}>
+    <div className="min-h-screen flex flex-col" style={{ color: "var(--foreground)" }}>
       {/* Top Bar */}
-      <header className="h-12 border-b border-white/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "#0D0F12" }}>
+      <header className="h-12 border-b border-foreground/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "var(--background)" }}>
         <Link href="/workspace/apps">
-          <button className="flex items-center gap-2 text-white/40 hover:text-cyan-400 transition-colors text-sm">
+          <button className="flex items-center gap-2 text-foreground/40 hover:text-primary transition-colors text-sm">
             <ArrowLeft size={14} />
-            <span className="font-mono text-xs">APPS</span>
+            <span className=" text-[13px]">APPS</span>
           </button>
         </Link>
-        <div className="w-px h-5 bg-white/10" />
+        <div className="w-px h-5 bg-foreground/10" />
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded bg-violet-500/20 flex items-center justify-center">
-            <Wand2 size={12} className="text-violet-400" />
+          <div className="w-6 h-6 rounded bg-muted flex items-center justify-center">
+            <Wand2 size={12} className="text-muted-foreground" />
           </div>
-          <span className="font-mono text-xs text-white/60 tracking-wider">SINGLE SCENE GENERATOR</span>
+          <span className=" text-[13px] text-foreground/60">SINGLE SCENE GENERATOR</span>
         </div>
 
         <div className="ml-auto flex items-center gap-1">
@@ -1365,8 +1365,8 @@ export default function SingleSceneAppPage() {
               onClick={() => {
                 if (i === 0 || uiShots.length > 0) setCurrentStep(i);
               }}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider transition-colors ${
-                currentStep === i ? "text-violet-400 bg-violet-500/10" : "text-white/40 hover:text-white/70"
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-colors ${
+                currentStep === i ? "text-muted-foreground bg-muted" : "text-foreground/40 hover:text-foreground/70"
               }`}
             >
               <span className="opacity-50">{i + 1}</span>
@@ -1376,7 +1376,7 @@ export default function SingleSceneAppPage() {
         </div>
       </header>
 
-      <div className="flex-1 flex overflow-hidden" style={{ background: "#0A0B0E" }}>
+      <div className="flex-1 flex overflow-hidden" style={{ background: "var(--background)" }}>
         <main className="flex-1 overflow-auto">
           {/* Session-resume banner — running jobs resume live, finished jobs
               restore the last session. Hidden while the page is already
@@ -1385,7 +1385,7 @@ export default function SingleSceneAppPage() {
               buttons are invalid HTML). */}
           {resumableJob && !activeImageJobId && !activeVideoJobId && (
             <div className="max-w-7xl mx-auto px-6 md:px-10 pt-6">
-              <div className="mb-4 w-full rounded-md border border-cyan-400/30 bg-cyan-400/10 flex items-stretch">
+              <div className="mb-4 w-full rounded-md border border-primary/30 bg-primary/10 flex items-stretch">
                 <button
                   type="button"
                   onClick={() => {
@@ -1397,18 +1397,18 @@ export default function SingleSceneAppPage() {
                       );
                     }
                   }}
-                  className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-cyan-400/15 transition-colors rounded-l-md"
+                  className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-primary/15 transition-colors rounded-l-md"
                 >
-                  <RotateCcw size={14} className="text-cyan-400 shrink-0 mt-0.5" />
-                  <p className="text-[11px] font-mono text-cyan-200/80 break-words">
+                  <RotateCcw size={14} className="text-primary shrink-0 mt-0.5" />
+                  <p className="text-[13px] text-primary/80 break-words">
                     {resumableJob.status === "queued" || resumableJob.status === "running" ? (
                       <>
-                        <span className="font-medium text-cyan-200">A generation is still running: {resumableJob.title}</span>
+                        <span className="font-medium text-primary">A generation is still running: {resumableJob.title}</span>
                         {" "}— click to resume this session.
                       </>
                     ) : (
                       <>
-                        <span className="font-medium text-cyan-200">Jump back into your last session: {resumableJob.title}</span>
+                        <span className="font-medium text-primary">Jump back into your last session: {resumableJob.title}</span>
                         {" "}— click to restore it.
                       </>
                     )}
@@ -1419,7 +1419,7 @@ export default function SingleSceneAppPage() {
                   aria-label="Dismiss"
                   title="Dismiss"
                   onClick={() => setResumableJob(null)}
-                  className="px-3 flex items-center justify-center text-cyan-400/60 hover:text-cyan-200 hover:bg-cyan-400/15 transition-colors rounded-r-md shrink-0"
+                  className="px-3 flex items-center justify-center text-primary/60 hover:text-primary hover:bg-primary/15 transition-colors rounded-r-md shrink-0"
                 >
                   <X size={14} />
                 </button>
@@ -1436,24 +1436,24 @@ export default function SingleSceneAppPage() {
                 className="max-w-3xl mx-auto p-6 md:p-10 space-y-5"
               >
                 <div>
-                  <h1 className="text-xl font-medium text-white/90 mb-1.5">Single Scene Generator</h1>
-                  <p className="text-[12px] text-white/40 font-mono leading-relaxed">
+                  <h1 className="text-xl font-medium text-foreground/90 mb-1.5">Single Scene Generator</h1>
+                  <p className="text-[12px] text-foreground/40 leading-relaxed">
                     Pick a character, optionally a product, then write one scene per line. Each line becomes one image, then one video. No shot-list architect — you direct the scenes yourself.
                   </p>
                 </div>
 
                 {pipelineError && (
-                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-[12px] text-rose-300 font-mono flex items-start gap-2">
+                  <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-[12px] text-destructive flex items-start gap-2">
                     <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                     <span>{pipelineError}</span>
                   </div>
                 )}
 
                 {/* 1 — Character */}
-                <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
+                <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
                   <div className="flex items-center justify-between mb-3">
-                    <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest">1 — Character</label>
-                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-white/[0.12] bg-white/[0.03] hover:border-violet-500/30 hover:text-violet-400 transition-all cursor-pointer text-[10px] font-mono uppercase tracking-wider text-white/70">
+                    <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest">1 — Character</label>
+                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-foreground/[0.12] bg-foreground/[0.03] hover:border-border hover:text-muted-foreground transition-all cursor-pointer text-[10px] font-mono uppercase tracking-wider text-foreground/70">
                       {characterImageUploading ? <Loader2 size={11} className="animate-spin" /> : <Upload size={11} />}
                       Upload new
                       <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleCharacterImageFile(f); e.target.value = ""; }} className="hidden" />
@@ -1461,23 +1461,23 @@ export default function SingleSceneAppPage() {
                   </div>
 
                   {charactersError && (
-                    <p className="text-[10px] text-rose-400 font-mono mb-3 flex items-center gap-2">
+                    <p className="text-xs text-destructive mb-3 flex items-center gap-2">
                       <AlertTriangle size={11} /> {charactersError}
                     </p>
                   )}
                   {characterImageError && (
-                    <p className="text-[10px] text-rose-400 font-mono mb-3">{characterImageError}</p>
+                    <p className="text-xs text-destructive mb-3">{characterImageError}</p>
                   )}
 
                   <div className="mb-4">
-                    <div className="text-[9px] font-mono text-white/30 uppercase tracking-widest mb-2">Default Library</div>
+                    <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-2">Default Library</div>
                     {charactersLoading && defaultCharacters.length === 0 ? (
-                      <div className="text-[11px] text-white/30 font-mono flex items-center gap-2 py-3">
+                      <div className="text-[13px] text-foreground/30 flex items-center gap-2 py-3">
                         <Loader2 size={11} className="animate-spin" /> Loading characters...
                       </div>
                     ) : defaultCharacters.length === 0 ? (
-                      <div className="text-[11px] text-white/30 font-mono py-3">
-                        No default characters yet. Drop images into <span className="text-white/50">client/public/characters/library/</span> and restart the server.
+                      <div className="text-[13px] text-foreground/30 py-3">
+                        No default characters yet. Drop images into <span className="text-foreground/50">client/public/characters/library/</span> and restart the server.
                       </div>
                     ) : (
                       <div className="grid grid-cols-3 gap-2">
@@ -1486,13 +1486,13 @@ export default function SingleSceneAppPage() {
                             key={c.id}
                             onClick={() => pickCharacter(c)}
                             className={`relative aspect-square rounded-lg overflow-hidden border transition-all ${
-                              selectedCharacterId === c.id ? "border-violet-500/60 ring-2 ring-violet-500/20" : "border-white/[0.08] hover:border-violet-500/30"
+                              selectedCharacterId === c.id ? "border-border ring-2 ring-border" : "border-foreground/[0.08] hover:border-border"
                             }`}
                             title={c.title}
                           >
                             <img src={c.imageUrl} alt={c.title} className="w-full h-full object-cover" />
                             {selectedCharacterId === c.id && (
-                              <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-violet-500/90 flex items-center justify-center">
+                              <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-muted flex items-center justify-center">
                                 <Check size={11} className="text-black" />
                               </div>
                             )}
@@ -1503,10 +1503,10 @@ export default function SingleSceneAppPage() {
                   </div>
 
                   <div>
-                    <div className="text-[9px] font-mono text-white/30 uppercase tracking-widest mb-2">Your Brand Library</div>
+                    <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-2">Your Brand Library</div>
                     {brandCharacters.length === 0 ? (
-                      <div className="text-[11px] text-white/30 font-mono py-3">
-                        None yet. Click <span className="text-white/50">Upload new</span> to add a character only this brand will see.
+                      <div className="text-[13px] text-foreground/30 py-3">
+                        None yet. Click <span className="text-foreground/50">Upload new</span> to add a character only this brand will see.
                       </div>
                     ) : (
                       <div className="grid grid-cols-3 gap-2">
@@ -1515,23 +1515,23 @@ export default function SingleSceneAppPage() {
                             <button
                               onClick={() => pickCharacter(c)}
                               className={`relative w-full aspect-square rounded-lg overflow-hidden border transition-all ${
-                                selectedCharacterId === c.id ? "border-violet-500/60 ring-2 ring-violet-500/20" : "border-white/[0.08] hover:border-violet-500/30"
+                                selectedCharacterId === c.id ? "border-border ring-2 ring-border" : "border-foreground/[0.08] hover:border-border"
                               }`}
                               title={c.title}
                             >
                               <img src={c.imageUrl} alt={c.title} className="w-full h-full object-cover" />
                               {selectedCharacterId === c.id && (
-                                <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-violet-500/90 flex items-center justify-center">
+                                <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-muted flex items-center justify-center">
                                   <Check size={11} className="text-black" />
                                 </div>
                               )}
                             </button>
                             <button
                               onClick={() => void handleDeleteBrandCharacter(c)}
-                              className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-rose-500/80 transition-all"
+                              className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-destructive/80 transition-all"
                               title="Delete from brand library"
                             >
-                              <Trash2 size={10} className="text-white" />
+                              <Trash2 size={10} className="text-foreground" />
                             </button>
                           </div>
                         ))}
@@ -1541,41 +1541,41 @@ export default function SingleSceneAppPage() {
                 </div>
 
                 {/* 2 — Product (optional) */}
-                <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                  <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3">
-                    2 — Product <span className="text-white/30 normal-case tracking-normal">(optional — used as context when scenes mention it)</span>
+                <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                  <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3">
+                    2 — Product <span className="text-foreground/30 normal-case tracking-normal">(optional — used as context when scenes mention it)</span>
                   </label>
                   {productsError ? (
-                    <div className="text-[11px] text-rose-400 font-mono flex items-center gap-2"><AlertTriangle size={11} /> {productsError}</div>
+                    <div className="text-[13px] text-destructive flex items-center gap-2"><AlertTriangle size={11} /> {productsError}</div>
                   ) : (
                     <div className="relative">
                       <button
                         onClick={() => setProductDropdownOpen((p) => !p)}
-                        className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2.5 hover:border-white/[0.15] transition-all text-left"
+                        className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2.5 hover:border-foreground/[0.15] transition-all text-left"
                       >
                         {selectedProduct?.productImageUrl ? (
                           <img src={selectedProduct.productImageUrl} alt={selectedProduct.name} className="w-7 h-7 rounded object-cover" />
                         ) : (
-                          <div className="w-7 h-7 rounded bg-white/[0.04] flex items-center justify-center">
-                            <Package size={12} className="text-white/30" />
+                          <div className="w-7 h-7 rounded bg-foreground/[0.04] flex items-center justify-center">
+                            <Package size={12} className="text-foreground/30" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm text-white/80 truncate">{selectedProduct?.name ?? "(none)"}</div>
-                          <div className="text-[10px] font-mono text-white/30 truncate">
+                          <div className="text-sm text-foreground/80 truncate">{selectedProduct?.name ?? "(none)"}</div>
+                          <div className="text-xs text-foreground/30 truncate">
                             {selectedProduct ? selectedProduct.category : productsLoading ? "Loading..." : "Pick a product to send the model its visual references"}
                           </div>
                         </div>
-                        <ChevronDown size={14} className={`text-white/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`} />
+                        <ChevronDown size={14} className={`text-foreground/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
                       {productDropdownOpen && (
-                        <div className="absolute top-full mt-2 inset-x-0 z-10 bg-[#13151a] border border-white/[0.08] rounded-lg overflow-hidden shadow-xl max-h-72 overflow-y-auto">
+                        <div className="absolute top-full mt-2 inset-x-0 z-10 bg-card border border-foreground/[0.08] rounded-lg overflow-hidden shadow-xl max-h-72 overflow-y-auto">
                           <button
                             onClick={() => { setSelectedProductId(""); setProductDropdownOpen(false); }}
-                            className={`w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-white/[0.04] transition-colors ${selectedProductId === "" ? "text-violet-400" : "text-white/80"}`}
+                            className={`w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-foreground/[0.04] transition-colors ${selectedProductId === "" ? "text-muted-foreground" : "text-foreground/80"}`}
                           >
-                            <div className="w-6 h-6 rounded bg-white/[0.04] flex items-center justify-center">
-                              <X size={11} className="text-white/40" />
+                            <div className="w-6 h-6 rounded bg-foreground/[0.04] flex items-center justify-center">
+                              <X size={11} className="text-foreground/40" />
                             </div>
                             <div className="text-sm">(none)</div>
                             {selectedProductId === "" && <Check size={12} className="ml-auto" />}
@@ -1584,18 +1584,18 @@ export default function SingleSceneAppPage() {
                             <button
                               key={p.id}
                               onClick={() => { setSelectedProductId(p.id); setProductDropdownOpen(false); }}
-                              className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-white/[0.04] transition-colors"
+                              className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-foreground/[0.04] transition-colors"
                             >
                               {p.productImageUrl ? (
                                 <img src={p.productImageUrl} alt={p.name} className="w-6 h-6 rounded object-cover" />
                               ) : (
-                                <Package size={14} className="text-white/20" />
+                                <Package size={14} className="text-foreground/20" />
                               )}
                               <div className="flex-1 min-w-0">
-                                <div className="text-xs text-white/80 truncate">{p.name}</div>
-                                <div className="text-[10px] font-mono text-white/30 truncate">{p.category}</div>
+                                <div className="text-xs text-foreground/80 truncate">{p.name}</div>
+                                <div className="text-xs text-foreground/30 truncate">{p.category}</div>
                               </div>
-                              {selectedProductId === p.id && <Check size={12} className="text-violet-400 shrink-0" />}
+                              {selectedProductId === p.id && <Check size={12} className="text-muted-foreground shrink-0" />}
                             </button>
                           ))}
                         </div>
@@ -1605,28 +1605,28 @@ export default function SingleSceneAppPage() {
                 </div>
 
                 {/* 3 — Scene lines */}
-                <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                  <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3">
-                    3 — Scenes <span className="text-rose-300/60 normal-case tracking-normal">required</span>
+                <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                  <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3">
+                    3 — Scenes <span className="text-destructive/60 normal-case tracking-normal">required</span>
                   </label>
-                  <p className="text-[11px] text-white/40 font-mono leading-relaxed mb-3">
+                  <p className="text-[13px] text-foreground/40 leading-relaxed mb-3">
                     One line per scene. Describe what Character is doing in that single shot — Claude will turn each line into a polished image prompt.
                   </p>
                   <div className="space-y-2">
                     {sceneLines.map((line, idx) => (
                       <div key={line.id} className="flex items-start gap-2">
-                        <span className="text-[10px] font-mono text-white/30 mt-2.5 w-6 text-right shrink-0">{idx + 1}.</span>
+                        <span className="text-xs text-foreground/30 mt-2.5 w-6 text-right shrink-0">{idx + 1}.</span>
                         <textarea
                           value={line.text}
                           onChange={(e) => updateSceneLine(line.id, e.target.value)}
                           rows={2}
                           placeholder="e.g. Character at her kitchen counter making coffee in pajamas, soft morning light through the window"
-                          className="flex-1 bg-white/[0.03] border border-white/[0.08] rounded px-3 py-2 text-[12px] text-white/85 placeholder:text-white/25 outline-none resize-y leading-relaxed focus:border-violet-500/30 transition-colors font-mono"
+                          className="flex-1 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-[12px] text-foreground/85 placeholder:text-foreground/25 outline-none resize-y leading-relaxed focus:border-border transition-colors"
                         />
                         <button
                           onClick={() => removeSceneLine(line.id)}
                           disabled={sceneLines.length === 1}
-                          className="mt-1 px-2 py-2 rounded text-white/30 hover:text-rose-400 hover:bg-rose-500/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+                          className="mt-1 px-2 py-2 rounded-full text-foreground/30 hover:text-destructive hover:bg-destructive/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
                           title={sceneLines.length === 1 ? "Keep at least one scene line" : "Remove this line"}
                         >
                           <X size={12} />
@@ -1636,7 +1636,7 @@ export default function SingleSceneAppPage() {
                   </div>
                   <button
                     onClick={addSceneLine}
-                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-white/[0.08] bg-white/[0.03] hover:border-violet-500/30 hover:text-violet-400 transition-all text-[11px] font-mono uppercase tracking-wider text-white/60"
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-foreground/[0.08] bg-foreground/[0.03] hover:border-border hover:text-muted-foreground transition-all text-xs text-foreground/60"
                   >
                     <Plus size={12} /> Add scene
                   </button>
@@ -1647,7 +1647,7 @@ export default function SingleSceneAppPage() {
                   <button
                     onClick={() => void handleGenerateScenes()}
                     disabled={!setupReady || generating || Boolean(activeImageJobId)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg border bg-violet-500/15 text-violet-300 border-violet-500/40 hover:bg-violet-500/25 transition-all text-sm font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-full border bg-muted text-muted-foreground border-border hover:bg-muted transition-all text-sm disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     {generating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                     {generating ? "Generating..." : "Generate scenes"}
@@ -1668,20 +1668,20 @@ export default function SingleSceneAppPage() {
                 <div className="max-w-7xl mx-auto">
                   <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                     <div>
-                      <h1 className="text-lg font-medium text-white/90 mb-0.5">Images</h1>
-                      <p className="text-[11px] text-white/40 font-mono">
+                      <h1 className="text-lg font-medium text-foreground/90 mb-0.5">Images</h1>
+                      <p className="text-[13px] text-foreground/40">
                         {imagesReady} ready · {imagesGenerating} generating · {imagesFailed} failed · {imagesApproved} approved · {uiShots.length} total
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="text-[10px] font-mono text-white/40 whitespace-nowrap">
+                      <div className="text-xs text-foreground/40 whitespace-nowrap">
                         {imagePromptsWritten < uiShots.length && imagesReady === 0 && uiShots.length > 0
                           ? `Prompts ${imagePromptsWritten}/${uiShots.length}`
                           : `${twoPhaseImagesPct}%`}
                       </div>
-                      <div className="w-32 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                      <div className="w-32 h-1.5 rounded-full bg-foreground/[0.06] overflow-hidden">
                         <motion.div
-                          className="h-full bg-violet-500/60"
+                          className="h-full bg-muted"
                           animate={{ width: `${twoPhaseImagesPct}%` }}
                           transition={{ duration: 0.4 }}
                         />
@@ -1689,14 +1689,14 @@ export default function SingleSceneAppPage() {
                       <button
                         onClick={approveAllReadyImages}
                         disabled={imagesReady === 0 || imagesReady === imagesApproved}
-                        className="ml-3 flex items-center gap-1.5 px-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="ml-3 flex items-center gap-1.5 px-3 py-2 rounded-full text-xs bg-ok/10 text-ok border border-ok/20 hover:bg-ok/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <Check size={10} /> Approve All
                       </button>
                       <button
                         onClick={handleAdvanceToVideos}
                         disabled={imagesApproved === 0 || Boolean(activeVideoJobId)}
-                        className="px-4 py-2 rounded text-xs font-mono uppercase tracking-wider bg-violet-500/15 text-violet-300 border border-violet-500/40 hover:bg-violet-500/25 transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2"
+                        className="px-4 py-2 rounded-full text-xs bg-muted text-muted-foreground border border-border hover:bg-muted transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2"
                       >
                         <Video size={11} /> Generate videos ({imagesApproved})
                       </button>
@@ -1704,7 +1704,7 @@ export default function SingleSceneAppPage() {
                   </div>
 
                   {pipelineError && (
-                    <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-[12px] text-rose-300 font-mono mb-4 flex items-start gap-2">
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-[12px] text-destructive mb-4 flex items-start gap-2">
                       <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                       <span>{pipelineError}</span>
                     </div>
@@ -1712,63 +1712,63 @@ export default function SingleSceneAppPage() {
 
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                     {uiShots.map((scene) => (
-                      <div key={scene.id} className="rounded-lg overflow-hidden border border-white/[0.08] bg-white/[0.02]">
+                      <div key={scene.id} className="rounded-lg overflow-hidden border border-foreground/[0.08] bg-foreground/[0.02]">
                         <div className="relative aspect-[9/16] bg-black/40 flex items-center justify-center">
                           {scene.imageStatus === "ready" && scene.imageUrl ? (
                             <img src={scene.imageUrl} alt={scene.description} className="w-full h-full object-cover" />
                           ) : scene.imageStatus === "generating" ? (
-                            <div className="flex flex-col items-center gap-2 text-violet-400">
+                            <div className="flex flex-col items-center gap-2 text-muted-foreground">
                               <Loader2 size={26} className="animate-spin" />
                               <span className="text-[10px] font-mono uppercase tracking-wider">Generating...</span>
                             </div>
                           ) : scene.imageStatus === "failed" ? (
-                            <div className="flex flex-col items-center gap-1 text-rose-400 px-3 text-center">
+                            <div className="flex flex-col items-center gap-1 text-destructive px-3 text-center">
                               <AlertTriangle size={22} />
-                              <span className="text-[9px] font-mono break-words">{scene.imageError}</span>
+                              <span className="text-[11px] break-words">{scene.imageError}</span>
                               <button
                                 onClick={(e) => { e.stopPropagation(); void regenerateImage(scene.id); }}
-                                className="mt-1 text-[9px] font-mono text-violet-400 hover:underline"
+                                className="mt-1 text-xs text-muted-foreground hover:underline"
                               >
                                 Retry
                               </button>
                             </div>
                           ) : (
-                            <div className="flex flex-col items-center gap-1 text-white/30">
+                            <div className="flex flex-col items-center gap-1 text-foreground/30">
                               <Loader2 size={20} className="animate-spin" />
-                              <span className="text-[9px] font-mono uppercase tracking-wider">Queued...</span>
+                              <span className="text-[10px] font-mono uppercase tracking-wider">Queued...</span>
                             </div>
                           )}
                           <div className="absolute top-2 right-2"><ApprovalBadge approval={scene.imageApproval} /></div>
-                          <div className="absolute top-2 left-2 text-[9px] font-mono text-white/60 bg-black/60 border border-white/10 px-1.5 py-0.5 rounded">#{scene.shot_id}</div>
+                          <div className="absolute top-2 left-2 text-[11px] text-foreground/60 bg-black/60 border border-foreground/10 px-1.5 py-0.5 rounded">#{scene.shot_id}</div>
                         </div>
                         <div className="p-3">
-                          <div className="text-[11px] text-white/70 line-clamp-2 leading-snug">{scene.description}</div>
+                          <div className="text-[11px] text-foreground/70 line-clamp-2 leading-snug">{scene.description}</div>
                           {scene.imageStatus === "ready" && (
                             <div onClick={(e) => e.stopPropagation()}>
                               <div className="flex gap-1 mt-3">
                                 <button
                                   onClick={() => setImageApproval(scene.id, scene.imageApproval === "approved" ? "pending" : "approved")}
-                                  className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                  className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                     scene.imageApproval === "approved"
-                                      ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40"
-                                      : "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20 hover:bg-emerald-500/20"
+                                      ? "bg-ok/25 text-ok border-ok/40"
+                                      : "bg-ok/10 text-ok/70 border-ok/20 hover:bg-ok/20"
                                   }`}
                                 >
                                   <Check size={9} /> {scene.imageApproval === "approved" ? "Approved" : "Approve"}
                                 </button>
                                 <button
                                   onClick={() => void regenerateImage(scene.id)}
-                                  className="flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-violet-500/10 text-violet-400/70 border border-violet-500/20 hover:bg-violet-500/20 transition-all flex items-center justify-center gap-1"
+                                  className="flex-1 py-1.5 rounded-full text-xs bg-muted text-muted-foreground border border-border hover:bg-muted transition-all flex items-center justify-center gap-1"
                                   title="Regenerate from scratch — fresh take"
                                 >
                                   <RefreshCw size={9} /> Regen
                                 </button>
                                 <button
                                   onClick={() => toggleImageFeedback(scene.id)}
-                                  className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                  className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                     imageFeedbackOpen.has(scene.id)
-                                      ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                      : "bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08]"
+                                      ? "bg-warning/20 text-warning border-warning/40"
+                                      : "bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08]"
                                   }`}
                                   title="Refine this image with written direction"
                                 >
@@ -1776,7 +1776,7 @@ export default function SingleSceneAppPage() {
                                 </button>
                                 <button
                                   onClick={() => setImageApproval(scene.id, "rejected")}
-                                  className="py-1.5 px-2 rounded text-[9px] font-mono uppercase tracking-wider bg-rose-500/10 text-rose-400/70 border border-rose-500/20 hover:bg-rose-500/20 transition-all"
+                                  className="py-1.5 px-2 rounded-full text-xs bg-destructive/10 text-destructive/70 border border-destructive/20 hover:bg-destructive/20 transition-all"
                                   title="Reject"
                                 >
                                   <X size={9} />
@@ -1790,20 +1790,20 @@ export default function SingleSceneAppPage() {
                                     onChange={(e) => patchShot(scene.id, { imageFeedback: e.target.value })}
                                     rows={3}
                                     placeholder="What should change? e.g. 'warmer light on her face', 'tighter crop', 'no mirror reflection'..."
-                                    className="w-full bg-white/[0.03] border border-white/[0.08] rounded px-2 py-1.5 text-[10px] text-white/80 placeholder:text-white/25 outline-none resize-none font-mono leading-relaxed focus:border-amber-500/30"
+                                    className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-2 py-1.5 text-xs text-foreground/80 placeholder:text-foreground/25 outline-none resize-none leading-relaxed focus:border-warning/30"
                                     autoFocus
                                   />
                                   <div className="flex gap-1">
                                     <button
                                       onClick={() => { const t = scene.imageFeedback.trim(); if (t) void regenerateImage(scene.id, t); }}
                                       disabled={!scene.imageFeedback.trim()}
-                                      className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                      className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-full text-xs bg-warning/15 text-warning border border-warning/30 hover:bg-warning/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                       <RefreshCw size={9} /> Regen w/ Feedback
                                     </button>
                                     <button
                                       onClick={() => closeImageFeedback(scene.id)}
-                                      className="px-2 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/50 border border-white/[0.08] hover:bg-white/[0.06] transition-all"
+                                      className="px-2 py-1.5 rounded-full text-xs bg-foreground/[0.03] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.06] transition-all"
                                     >
                                       Cancel
                                     </button>
@@ -1832,20 +1832,20 @@ export default function SingleSceneAppPage() {
                 <div className="max-w-7xl mx-auto">
                   <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                     <div>
-                      <h1 className="text-lg font-medium text-white/90 mb-0.5">Videos</h1>
-                      <p className="text-[11px] text-white/40 font-mono">
+                      <h1 className="text-lg font-medium text-foreground/90 mb-0.5">Videos</h1>
+                      <p className="text-[13px] text-foreground/40">
                         {videosReady} ready · {videosGenerating} generating · {videosFailed} failed · {videosApproved} approved · {approvedImages.length} total
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="text-[10px] font-mono text-white/40 whitespace-nowrap">
+                      <div className="text-xs text-foreground/40 whitespace-nowrap">
                         {videoPromptsWritten < approvedImages.length && videosReady === 0 && approvedImages.length > 0
                           ? `Prompts ${videoPromptsWritten}/${approvedImages.length}`
                           : `${twoPhaseVideosPct}%`}
                       </div>
-                      <div className="w-32 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                      <div className="w-32 h-1.5 rounded-full bg-foreground/[0.06] overflow-hidden">
                         <motion.div
-                          className="h-full bg-violet-500/60"
+                          className="h-full bg-muted"
                           animate={{ width: `${twoPhaseVideosPct}%` }}
                           transition={{ duration: 0.4 }}
                         />
@@ -1853,21 +1853,21 @@ export default function SingleSceneAppPage() {
                       <button
                         onClick={approveAllReadyVideos}
                         disabled={videosReady === 0 || videosReady === videosApproved}
-                        className="ml-3 flex items-center gap-1.5 px-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="ml-3 flex items-center gap-1.5 px-3 py-2 rounded-full text-xs bg-ok/10 text-ok border border-ok/20 hover:bg-ok/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <Check size={10} /> Approve All
                       </button>
                       <button
                         onClick={() => void saveApprovedToBrandAssets()}
                         disabled={savingToBrandAssets || videosApproved === 0}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-violet-500/15 text-violet-300 border border-violet-500/40 hover:bg-violet-500/25 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs bg-muted text-muted-foreground border border-border hover:bg-muted transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Download every approved MP4 locally AND write a brand_assets row for each so they appear in the Asset Library."
                       >
                         {savingToBrandAssets ? <Loader2 size={11} className="animate-spin" /> : <Download size={11} />}
                         Download All &amp; Save to Brand Assets ({videosApproved})
                       </button>
                       {brandAssetsSavedCount > 0 && (
-                        <span className="text-[10px] font-mono text-emerald-400/80">
+                        <span className="text-xs text-ok/80">
                           ✓ {brandAssetsSavedCount} saved to Brand Assets
                         </span>
                       )}
@@ -1875,7 +1875,7 @@ export default function SingleSceneAppPage() {
                   </div>
 
                   {pipelineError && (
-                    <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-[12px] text-rose-300 font-mono mb-4 flex items-start gap-2">
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-[12px] text-destructive mb-4 flex items-start gap-2">
                       <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                       <span>{pipelineError}</span>
                     </div>
@@ -1883,25 +1883,25 @@ export default function SingleSceneAppPage() {
 
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                     {approvedImages.map((scene) => (
-                      <div key={scene.id} className="rounded-lg overflow-hidden border border-white/[0.08] bg-white/[0.02]">
+                      <div key={scene.id} className="rounded-lg overflow-hidden border border-foreground/[0.08] bg-foreground/[0.02]">
                         <div className="relative aspect-[9/16] bg-black/40 flex items-center justify-center">
                           {scene.videoStatus === "ready" && scene.videoUrl ? (
                             <video src={scene.videoUrl} className="w-full h-full object-cover" controls loop muted playsInline />
                           ) : scene.videoStatus === "generating" ? (
                             <>
                               {scene.imageUrl && <img src={scene.imageUrl} alt={scene.description} className="w-full h-full object-cover opacity-40" />}
-                              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-violet-400 bg-black/40">
+                              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground bg-black/40">
                                 <Loader2 size={26} className="animate-spin" />
                                 <span className="text-[10px] font-mono uppercase tracking-wider">Generating video...</span>
                               </div>
                             </>
                           ) : scene.videoStatus === "failed" ? (
-                            <div className="flex flex-col items-center gap-1 text-rose-400 px-3 text-center">
+                            <div className="flex flex-col items-center gap-1 text-destructive px-3 text-center">
                               <AlertTriangle size={22} />
-                              <span className="text-[9px] font-mono break-words">{scene.videoError}</span>
+                              <span className="text-[11px] break-words">{scene.videoError}</span>
                               <button
                                 onClick={(e) => { e.stopPropagation(); void regenerateVideo(scene.id); }}
-                                className="mt-1 text-[9px] font-mono text-violet-400 hover:underline"
+                                className="mt-1 text-xs text-muted-foreground hover:underline"
                               >
                                 Retry
                               </button>
@@ -1909,43 +1909,43 @@ export default function SingleSceneAppPage() {
                           ) : (
                             <>
                               {scene.imageUrl && <img src={scene.imageUrl} alt={scene.description} className="w-full h-full object-cover opacity-60" />}
-                              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/60 bg-black/30">
+                              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-foreground/60 bg-black/30">
                                 <Loader2 size={22} className="animate-spin" />
-                                <span className="text-[9px] font-mono uppercase tracking-wider">Queued...</span>
+                                <span className="text-[10px] font-mono uppercase tracking-wider">Queued...</span>
                               </div>
                             </>
                           )}
                           <div className="absolute top-2 right-2"><ApprovalBadge approval={scene.videoApproval} /></div>
-                          <div className="absolute top-2 left-2 text-[9px] font-mono text-white/60 bg-black/60 border border-white/10 px-1.5 py-0.5 rounded">#{scene.shot_id}</div>
+                          <div className="absolute top-2 left-2 text-[11px] text-foreground/60 bg-black/60 border border-foreground/10 px-1.5 py-0.5 rounded">#{scene.shot_id}</div>
                         </div>
                         <div className="p-3">
-                          <div className="text-[11px] text-white/70 line-clamp-2 leading-snug">{scene.description}</div>
+                          <div className="text-[11px] text-foreground/70 line-clamp-2 leading-snug">{scene.description}</div>
                           {scene.videoStatus === "ready" && (
                             <div onClick={(e) => e.stopPropagation()}>
                               <div className="flex gap-1 mt-3">
                                 <button
                                   onClick={() => setVideoApproval(scene.id, scene.videoApproval === "approved" ? "pending" : "approved")}
-                                  className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                  className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                     scene.videoApproval === "approved"
-                                      ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40"
-                                      : "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20 hover:bg-emerald-500/20"
+                                      ? "bg-ok/25 text-ok border-ok/40"
+                                      : "bg-ok/10 text-ok/70 border-ok/20 hover:bg-ok/20"
                                   }`}
                                 >
                                   <Check size={9} /> {scene.videoApproval === "approved" ? "Approved" : "Approve"}
                                 </button>
                                 <button
                                   onClick={() => void regenerateVideo(scene.id)}
-                                  className="flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-violet-500/10 text-violet-400/70 border border-violet-500/20 hover:bg-violet-500/20 transition-all flex items-center justify-center gap-1"
+                                  className="flex-1 py-1.5 rounded-full text-xs bg-muted text-muted-foreground border border-border hover:bg-muted transition-all flex items-center justify-center gap-1"
                                   title="Regenerate from scratch"
                                 >
                                   <RefreshCw size={9} /> Regen
                                 </button>
                                 <button
                                   onClick={() => toggleVideoFeedback(scene.id)}
-                                  className={`flex-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider border transition-all flex items-center justify-center gap-1 ${
+                                  className={`flex-1 py-1.5 rounded-full text-xs border transition-all flex items-center justify-center gap-1 ${
                                     videoFeedbackOpen.has(scene.id)
-                                      ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                      : "bg-white/[0.04] text-white/60 border-white/[0.08] hover:bg-white/[0.08]"
+                                      ? "bg-warning/20 text-warning border-warning/40"
+                                      : "bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08] hover:bg-foreground/[0.08]"
                                   }`}
                                   title="Refine motion with written direction"
                                 >
@@ -1954,7 +1954,7 @@ export default function SingleSceneAppPage() {
                                 <button
                                   onClick={() => downloadVideo(scene)}
                                   disabled={scene.videoApproval !== "approved"}
-                                  className="py-1.5 px-2 rounded text-[9px] font-mono uppercase tracking-wider bg-violet-500/10 text-violet-400/70 border border-violet-500/20 hover:bg-violet-500/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                                  className="py-1.5 px-2 rounded-full text-xs bg-muted text-muted-foreground border border-border hover:bg-muted transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                                   title={scene.videoApproval === "approved" ? "Download MP4" : "Approve first to enable download"}
                                 >
                                   <Download size={9} />
@@ -1968,20 +1968,20 @@ export default function SingleSceneAppPage() {
                                     onChange={(e) => patchShot(scene.id, { videoFeedback: e.target.value })}
                                     rows={3}
                                     placeholder="What should change? e.g. 'slower head turn', 'no wince', 'camera should pan instead of being still'..."
-                                    className="w-full bg-white/[0.03] border border-white/[0.08] rounded px-2 py-1.5 text-[10px] text-white/80 placeholder:text-white/25 outline-none resize-none font-mono leading-relaxed focus:border-amber-500/30"
+                                    className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-2 py-1.5 text-xs text-foreground/80 placeholder:text-foreground/25 outline-none resize-none leading-relaxed focus:border-warning/30"
                                     autoFocus
                                   />
                                   <div className="flex gap-1">
                                     <button
                                       onClick={() => { const t = scene.videoFeedback.trim(); if (t) void regenerateVideo(scene.id, t); }}
                                       disabled={!scene.videoFeedback.trim()}
-                                      className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                      className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-full text-xs bg-warning/15 text-warning border border-warning/30 hover:bg-warning/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                       <RefreshCw size={9} /> Regen w/ Feedback
                                     </button>
                                     <button
                                       onClick={() => closeVideoFeedback(scene.id)}
-                                      className="px-2 py-1.5 rounded text-[9px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/50 border border-white/[0.08] hover:bg-white/[0.06] transition-all"
+                                      className="px-2 py-1.5 rounded-full text-xs bg-foreground/[0.03] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.06] transition-all"
                                     >
                                       Cancel
                                     </button>
@@ -1996,7 +1996,7 @@ export default function SingleSceneAppPage() {
                   </div>
 
                   {mechanismLoading && (
-                    <div className="text-[11px] text-white/40 font-mono mt-3 flex items-center gap-2">
+                    <div className="text-[13px] text-foreground/40 mt-3 flex items-center gap-2">
                       <Loader2 size={11} className="animate-spin" /> Loading product specs...
                     </div>
                   )}

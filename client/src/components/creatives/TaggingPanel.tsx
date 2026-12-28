@@ -58,10 +58,10 @@ export function TaggingPanel({ brandId, currency, state, products, nameOf, propo
   return (
     <div className="space-y-3">
       <div className={`${cardCls} p-4 space-y-3`}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[11px] font-mono">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
           <div className={step}>
-            <div className="text-white/80">1. Analyse ads</div>
-            <div className="text-white/45">
+            <div className="text-foreground/80">1. Analyse ads</div>
+            <div className="text-foreground/45">
               {!p ? "…" : <>{num(p.recorded)} of {num(p.worth)} ads with {money(p.minSpend, 0, currency)}+ lifetime spend have a record.
                 {p.avgCostUsd != null && left > 0 && ` About ${usd(p.avgCostUsd)} per ad, so about ${usd(p.avgCostUsd * left)} for the other ${num(left)}.`}
                 {p.withoutVideo > 0 && ` ${num(p.withoutVideo)} read without their video.`}{p.failed > 0 && ` ${num(p.failed)} failed so far.`}</>}
@@ -73,8 +73,8 @@ export function TaggingPanel({ brandId, currency, state, products, nameOf, propo
             </div>
           </div>
           <div className={step}>
-            <div className="text-white/80">2. Confirm the lists</div>
-            <div className="text-white/45">
+            <div className="text-foreground/80">2. Confirm the lists</div>
+            <div className="text-foreground/45">
               {state.status === "none" ? (p && p.recorded < MIN_FOR_PROPOSAL ? `Needs at least ${MIN_FOR_PROPOSAL} analysed ads.` : "Claude proposes angles, profiles, desires, mechanisms and creators from the records.")
                 : state.status === "proposed" ? `Proposed ${state.proposedAt?.slice(0, 10) ?? ""}. Waiting for you to confirm, below.` : `Confirmed ${state.confirmedAt?.slice(0, 10) ?? ""}: ${state.taxonomy.angles.length} angles, ${state.taxonomy.profiles.length} profiles.`}
             </div>
@@ -84,21 +84,21 @@ export function TaggingPanel({ brandId, currency, state, products, nameOf, propo
             </div>
           </div>
           <div className={step}>
-            <div className="text-white/80">3. Put ads onto the lists</div>
-            <div className="text-white/45">{!p ? "…" : state.status === "confirmed" ? `${num(p.mapped)} of ${num(p.recorded)} analysed ads done. Runs by itself when you save the lists and for new ads after each sync.` : "Starts by itself once the lists are confirmed."}</div>
+            <div className="text-foreground/80">3. Put ads onto the lists</div>
+            <div className="text-foreground/45">{!p ? "…" : state.status === "confirmed" ? `${num(p.mapped)} of ${num(p.recorded)} analysed ads done. Runs by itself when you save the lists and for new ads after each sync.` : "Starts by itself once the lists are confirmed."}</div>
             {p && state.status === "confirmed" && p.mapped < p.recorded && <ActionButton onClick={() => start("map")} disabled={running}><Sparkles size={12} /> Run now</ActionButton>}
           </div>
         </div>
         {job && (
-          <div className="text-[11px] font-mono text-white/50 border-t border-white/[0.06] pt-2">
+          <div className="text-[13px] text-foreground/50 border-t border-foreground/[0.06] pt-2">
             {running ? <><Loader2 size={11} className="inline animate-spin mr-1" /> {JOB_LABEL[job.action]}: {num(job.done)} of {num(job.total)}{job.note ? ` · ${job.note}` : ""}. You can leave this page.</>
-              : job.status === "error" ? <span className="text-rose-300">{JOB_LABEL[job.action]} stopped: {job.note}</span>
-                : <span className="text-emerald-300/80">Done. {job.note}</span>}
+              : job.status === "error" ? <span className="text-destructive">{JOB_LABEL[job.action]} stopped: {job.note}</span>
+                : <span className="text-ok/80">Done. {job.note}</span>}
           </div>
         )}
-        {error && <div className="flex items-center gap-2 text-xs font-mono text-rose-300"><AlertTriangle size={13} /> {error}</div>}
+        {error && <div className="flex items-center gap-2 text-[13px] text-destructive"><AlertTriangle size={13} /> {error}</div>}
         {proposals.length > 0 && (
-          <div className="text-[11px] font-mono text-amber-200/80 border-t border-white/[0.06] pt-2">
+          <div className="text-[13px] text-warning/80 border-t border-foreground/[0.06] pt-2">
             Claude found values no list covers: {proposals.slice(0, 8).map((x) => `${dimLabel(x.field).toLowerCase()} “${x.value.slice(4)}” (${x.count})`).join(", ")}{proposals.length > 8 ? ` and ${proposals.length - 8} more` : ""}. Add the ones you want to the lists, or pick a value in Review.
           </div>
         )}
