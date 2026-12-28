@@ -113,17 +113,17 @@ export default function SettingsPage() {
   useEffect(() => { void refresh(); }, []);
 
   return (
-    <div className="min-h-screen flex" style={{ background: "#0A0B0E", color: "#E2E8F0" }}>
+    <div className="min-h-screen flex" style={{ background: "var(--background)", color: "var(--foreground)" }}>
       {/* Sub-sidebar (reserved for future Settings tabs) */}
-      <aside className="w-56 border-r border-white/[0.06] p-4 shrink-0" style={{ background: "#0D0F12" }}>
-        <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-3">Settings</div>
+      <aside className="w-56 border-r border-foreground/[0.06] p-4 shrink-0" style={{ background: "var(--background)" }}>
+        <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-3">Settings</div>
         <div className="space-y-1">
           <button
             onClick={() => setTab("team")}
-            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs transition-all ${
               tab === "team"
-                ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/30"
-                : "text-white/50 hover:text-white/80 hover:bg-white/[0.04] border border-transparent"
+                ? "bg-primary/10 text-primary border border-primary/30"
+                : "text-foreground/50 hover:text-foreground/80 hover:bg-foreground/[0.04] border border-transparent"
             }`}
           >
             <Users size={12} /> Team
@@ -131,10 +131,10 @@ export default function SettingsPage() {
           {role === "admin" && (
             <button
               onClick={() => setTab("clients")}
-              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${
+              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs transition-all ${
                 tab === "clients"
-                  ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/30"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/[0.04] border border-transparent"
+                  ? "bg-primary/10 text-primary border border-primary/30"
+                  : "text-foreground/50 hover:text-foreground/80 hover:bg-foreground/[0.04] border border-transparent"
               }`}
             >
               <Building2 size={12} /> Clients
@@ -142,16 +142,16 @@ export default function SettingsPage() {
           )}
           <button
             onClick={() => setTab("mcp")}
-            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs transition-all ${
               tab === "mcp"
-                ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/30"
-                : "text-white/50 hover:text-white/80 hover:bg-white/[0.04] border border-transparent"
+                ? "bg-primary/10 text-primary border border-primary/30"
+                : "text-foreground/50 hover:text-foreground/80 hover:bg-foreground/[0.04] border border-transparent"
             }`}
           >
             <Plug size={12} /> Claude / MCP
           </button>
         </div>
-        <p className="text-[10px] font-mono text-white/20 leading-relaxed mt-4 px-1">
+        <p className="text-xs text-foreground/20 leading-relaxed mt-4 px-1">
           More settings tabs coming as the platform grows.
         </p>
       </aside>
@@ -163,9 +163,9 @@ export default function SettingsPage() {
           className="max-w-4xl mx-auto p-6 md:p-10 space-y-6"
         >
           <div>
-            <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest mb-1">Workspace settings</div>
-            <h1 className="text-xl font-medium text-white/90">{tab === "team" ? "Team" : tab === "clients" ? "Clients" : "Claude / MCP"}</h1>
-            <p className="text-[12px] text-white/40 font-mono mt-1.5">
+            <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-1">Workspace settings</div>
+            <h1 className="text-xl font-medium text-foreground/90">{tab === "team" ? "Team" : tab === "clients" ? "Clients" : "Claude / MCP"}</h1>
+            <p className="text-[12px] text-foreground/40 mt-1.5">
               {tab === "team"
                 ? "Manage who can access this workspace, set roles, and invite new members."
                 : tab === "clients"
@@ -177,35 +177,35 @@ export default function SettingsPage() {
           {tab === "team" ? (
           <>
           {error && (
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-[12px] text-rose-300 font-mono flex items-start gap-2">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-[12px] text-destructive flex items-start gap-2">
               <AlertTriangle size={14} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
           {actionError && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-[12px] text-amber-300 font-mono flex items-start gap-2">
+            <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-[12px] text-warning flex items-start gap-2">
               <AlertTriangle size={14} className="shrink-0 mt-0.5" />
               <span>{actionError}</span>
-              <button onClick={() => setActionError(null)} className="ml-auto text-amber-300/70 hover:text-amber-300">×</button>
+              <button onClick={() => setActionError(null)} className="ml-auto text-warning/70 hover:text-warning">×</button>
             </div>
           )}
 
           {/* Profile card */}
           {user && (
-            <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-              <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-3">Your profile</div>
+            <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+              <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-3">Your profile</div>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300 text-sm font-medium">
+                <div className="w-10 h-10 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-primary text-sm font-medium">
                   {user.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-white/90">{user.name}</div>
-                  <div className="text-[11px] font-mono text-white/40">{user.email}</div>
+                  <div className="text-sm text-foreground/90">{user.name}</div>
+                  <div className="text-[13px] text-foreground/40">{user.email}</div>
                 </div>
                 <RoleBadge role={role} />
                 <button
                   onClick={() => void logout()}
-                  className="ml-2 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/60 border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all"
+                  className="ml-2 px-3 py-1.5 rounded-full text-xs bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.08] hover:text-foreground/80 transition-all"
                 >
                   Sign out
                 </button>
@@ -215,20 +215,20 @@ export default function SettingsPage() {
 
           {/* Team header + invite form */}
           {loading || !team ? (
-            <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-6 flex items-center gap-2 text-white/40 font-mono text-xs">
+            <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-6 flex items-center gap-2 text-foreground/40 text-[13px]">
               <Loader2 size={12} className="animate-spin" /> Loading team...
             </div>
           ) : (
             <>
-              <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
+              <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1">Team</div>
-                    <div className="text-sm text-white/85">{team.team.name}</div>
+                    <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1">Team</div>
+                    <div className="text-sm text-foreground/85">{team.team.name}</div>
                   </div>
                   <button
                     onClick={() => void refresh()}
-                    className="px-2.5 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/50 border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all flex items-center gap-1.5"
+                    className="px-2.5 py-1.5 rounded-full text-xs bg-foreground/[0.04] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.08] hover:text-foreground/80 transition-all flex items-center gap-1.5"
                   >
                     <RefreshCw size={11} /> Refresh
                   </button>
@@ -245,21 +245,21 @@ export default function SettingsPage() {
 
               {/* Pending invites — admins only */}
               {team.role === "admin" && team.invites.length > 0 && (
-                <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                  <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-3">
+                <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                  <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-3">
                     Pending invites ({team.invites.length})
                   </div>
                   <div className="space-y-2">
                     {team.invites.map((invite) => {
                       const grants = formatGrantedBrands(invite.brandIds, brandNameById);
                       return (
-                      <div key={invite.id} className="flex items-center gap-3 p-3 rounded border border-white/[0.06] bg-white/[0.02]">
-                        <Mail size={13} className="text-amber-400 shrink-0" />
+                      <div key={invite.id} className="flex items-center gap-3 p-3 rounded border border-foreground/[0.06] bg-foreground/[0.02]">
+                        <Mail size={13} className="text-warning shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm text-white/85 truncate">{invite.email}</div>
-                          <div className="text-[10px] font-mono text-white/40 mt-0.5">
-                            invited as <span className="text-white/60">{invite.role}</span> · expires {formatDate(invite.expiresAt)}
-                            {grants && <> · grants <span className="text-white/60">{grants}</span></>}
+                          <div className="text-sm text-foreground/85 truncate">{invite.email}</div>
+                          <div className="text-xs text-foreground/40 mt-0.5">
+                            invited as <span className="text-foreground/60">{invite.role}</span> · expires {formatDate(invite.expiresAt)}
+                            {grants && <> · grants <span className="text-foreground/60">{grants}</span></>}
                           </div>
                         </div>
                         <CopyInviteButton token={invite.token} />
@@ -272,7 +272,7 @@ export default function SettingsPage() {
                               setActionError(err instanceof Error ? err.message : String(err));
                             }
                           }}
-                          className="p-2 rounded text-white/40 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                          className="p-2 rounded-full text-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-all"
                           title="Revoke invite"
                         >
                           <Trash2 size={12} />
@@ -285,18 +285,18 @@ export default function SettingsPage() {
               )}
 
               {/* Members list */}
-              <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-3">
+              <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-3">
                   Members ({team.members.length})
                 </div>
                 {resetBanner && (
-                  <div className="mb-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] p-3 space-y-2">
+                  <div className="mb-3 rounded-lg border border-warning/25 bg-warning/[0.06] p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-amber-200/90">
-                        Reset link for <span className="text-white/90">{resetBanner.name}</span>
-                        {resetCopied && <span className="text-emerald-300"> · copied to clipboard</span>}
+                      <span className="text-[13px] text-warning/90">
+                        Reset link for <span className="text-foreground/90">{resetBanner.name}</span>
+                        {resetCopied && <span className="text-ok"> · copied to clipboard</span>}
                       </span>
-                      <button onClick={() => setResetBanner(null)} className="text-white/40 hover:text-white/80" title="Dismiss">
+                      <button onClick={() => setResetBanner(null)} className="text-foreground/40 hover:text-foreground/80" title="Dismiss">
                         <X size={13} />
                       </button>
                     </div>
@@ -305,7 +305,7 @@ export default function SettingsPage() {
                         readOnly
                         value={resetBanner.url}
                         onFocusCapture={(e) => e.currentTarget.select()}
-                        className="flex-1 bg-[#0D0F12] border border-white/[0.08] rounded px-2 py-1.5 text-[10px] font-mono text-white/70 outline-none"
+                        className="flex-1 bg-background border border-foreground/[0.08] rounded-lg px-2 py-1.5 text-xs text-foreground/70 outline-none"
                       />
                       <button
                         onClick={async () => {
@@ -317,12 +317,12 @@ export default function SettingsPage() {
                             /* clipboard blocked — link is selectable above */
                           }
                         }}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded text-[10px] font-mono text-cyan-300 border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20"
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs text-primary-foreground border border-primary bg-primary hover:bg-primary/90"
                       >
                         {resetCopied ? <Check size={11} /> : <Copy size={11} />} Copy
                       </button>
                     </div>
-                    <p className="text-[10px] font-mono text-white/30 leading-relaxed">
+                    <p className="text-xs text-foreground/30 leading-relaxed">
                       Send this to {resetBanner.name}. It expires in 24h, works once, and signs them out everywhere — they open it, set a new password, and sign in.
                     </p>
                   </div>
@@ -331,16 +331,16 @@ export default function SettingsPage() {
                   {team.members.map((member) => {
                     const isSelf = member.userId === user?.id;
                     return (
-                      <div key={member.userId} className="flex items-center gap-3 p-3 rounded border border-white/[0.06] bg-white/[0.02]">
-                        <div className="w-8 h-8 rounded-full bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-white/70 text-xs font-medium">
+                      <div key={member.userId} className="flex items-center gap-3 p-3 rounded border border-foreground/[0.06] bg-foreground/[0.02]">
+                        <div className="w-8 h-8 rounded-full bg-foreground/[0.04] border border-foreground/[0.06] flex items-center justify-center text-foreground/70 text-xs font-medium">
                           {member.name.slice(0, 1).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm text-white/85 truncate">
+                          <div className="text-sm text-foreground/85 truncate">
                             {member.name}
-                            {isSelf && <span className="ml-2 text-[10px] font-mono text-white/40">(you)</span>}
+                            {isSelf && <span className="ml-2 text-xs text-foreground/40">(you)</span>}
                           </div>
-                          <div className="text-[10px] font-mono text-white/40 mt-0.5">
+                          <div className="text-xs text-foreground/40 mt-0.5">
                             {member.email} · joined {formatDate(member.joinedAt)}
                           </div>
                         </div>
@@ -364,7 +364,7 @@ export default function SettingsPage() {
                         {team.role === "admin" && !isSelf && member.role !== "admin" && (
                           <button
                             onClick={() => setWorkspaceModal({ userId: member.userId, name: member.name })}
-                            className="p-2 rounded text-white/40 hover:text-cyan-300 hover:bg-cyan-500/10 transition-all"
+                            className="p-2 rounded-full text-foreground/40 hover:text-primary hover:bg-primary/10 transition-all"
                             title={`Manage workspaces for ${member.name}`}
                           >
                             <FolderOpen size={12} />
@@ -393,7 +393,7 @@ export default function SettingsPage() {
                               }
                             }}
                             disabled={resetBusyUserId === member.userId}
-                            className="p-2 rounded text-white/40 hover:text-amber-300 hover:bg-amber-500/10 transition-all disabled:opacity-50"
+                            className="p-2 rounded-full text-foreground/40 hover:text-warning hover:bg-warning/10 transition-all disabled:opacity-50"
                             title={`Generate a password-reset link for ${member.name}`}
                           >
                             {resetBusyUserId === member.userId ? <Loader2 size={12} className="animate-spin" /> : <KeyRound size={12} />}
@@ -410,7 +410,7 @@ export default function SettingsPage() {
                                 setActionError(err instanceof Error ? err.message : String(err));
                               }
                             }}
-                            className="p-2 rounded text-white/40 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                            className="p-2 rounded-full text-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-all"
                             title={`Remove ${member.name}`}
                           >
                             <UserMinus size={12} />
@@ -427,7 +427,7 @@ export default function SettingsPage() {
                                 setActionError(err instanceof Error ? err.message : String(err));
                               }
                             }}
-                            className="px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider text-rose-400 hover:bg-rose-500/10 transition-all"
+                            className="px-3 py-1.5 rounded-full text-xs text-destructive hover:bg-destructive/10 transition-all"
                           >
                             Leave team
                           </button>
@@ -526,19 +526,19 @@ function ManageWorkspacesModal({
       onClick={onClose}
     >
       <div
-        className="bg-[#0c0c10] border border-white/[0.08] rounded-lg shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col"
+        className="bg-[#0c0c10] border border-foreground/[0.08] rounded-lg shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-foreground/[0.06]">
           <div>
-            <div className="text-sm text-white/90 font-semibold">Manage Workspaces</div>
-            <div className="text-[11px] font-mono text-white/40 mt-0.5">
+            <div className="text-sm text-foreground/90 font-semibold">Manage Workspaces</div>
+            <div className="text-[13px] text-foreground/40 mt-0.5">
               {userName}
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded text-white/40 hover:text-white/80 hover:bg-white/[0.05] transition-all"
+            className="p-1 rounded-full text-foreground/40 hover:text-foreground/80 hover:bg-foreground/[0.05] transition-all"
             aria-label="Close"
           >
             <X size={16} />
@@ -547,24 +547,24 @@ function ManageWorkspacesModal({
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {loading ? (
-            <div className="flex items-center gap-2 text-[11px] font-mono text-white/40">
+            <div className="flex items-center gap-2 text-[13px] text-foreground/40">
               <Loader2 size={12} className="animate-spin" /> Loading workspaces…
             </div>
           ) : error ? (
-            <div className="flex items-start gap-2 p-3 rounded border border-rose-500/30 bg-rose-500/10 text-[11px] text-rose-300">
+            <div className="flex items-start gap-2 p-3 rounded border border-destructive/30 bg-destructive/10 text-[11px] text-destructive">
               <AlertTriangle size={12} className="flex-shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           ) : isAdmin ? (
-            <div className="flex items-start gap-2 p-3 rounded border border-amber-500/30 bg-amber-500/10 text-[12px] text-amber-200">
-              <Crown size={14} className="flex-shrink-0 mt-0.5 text-amber-300" />
+            <div className="flex items-start gap-2 p-3 rounded border border-warning/30 bg-warning/10 text-[12px] text-warning">
+              <Crown size={14} className="flex-shrink-0 mt-0.5 text-warning" />
               <span>
                 This user is an <strong>admin</strong> and automatically sees every workspace on
                 the team. Demote them to <em>member</em> first if you want to scope their access.
               </span>
             </div>
           ) : brands.length === 0 ? (
-            <div className="text-[12px] text-white/50">
+            <div className="text-[12px] text-foreground/50">
               No workspaces on this team yet. Create one first, then come back to assign access.
             </div>
           ) : (
@@ -572,7 +572,7 @@ function ManageWorkspacesModal({
               {brands.map((b) => (
                 <label
                   key={b.id}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded border border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] hover:bg-white/[0.04] cursor-pointer transition-all"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded border border-foreground/[0.06] bg-foreground/[0.02] hover:border-foreground/[0.12] hover:bg-foreground/[0.04] cursor-pointer transition-all"
                 >
                   <input
                     type="checkbox"
@@ -580,20 +580,20 @@ function ManageWorkspacesModal({
                     onChange={(e) =>
                       setChecked((p) => ({ ...p, [b.id]: e.target.checked }))
                     }
-                    className="accent-cyan-400 w-3.5 h-3.5"
+                    className="accent-primary w-3.5 h-3.5"
                   />
                   {b.logoUrl ? (
                     <img
                       src={b.logoUrl}
                       alt=""
-                      className="w-6 h-6 rounded object-cover bg-white/[0.04] border border-white/[0.06] flex-shrink-0"
+                      className="w-6 h-6 rounded object-cover bg-foreground/[0.04] border border-foreground/[0.06] flex-shrink-0"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-white/40 text-[10px] font-medium flex-shrink-0">
+                    <div className="w-6 h-6 rounded bg-foreground/[0.04] border border-foreground/[0.06] flex items-center justify-center text-foreground/40 text-[10px] font-medium flex-shrink-0">
                       {b.name.slice(0, 1).toUpperCase()}
                     </div>
                   )}
-                  <span className="text-sm text-white/85 flex-1 truncate">{b.name}</span>
+                  <span className="text-sm text-foreground/85 flex-1 truncate">{b.name}</span>
                 </label>
               ))}
             </div>
@@ -601,24 +601,24 @@ function ManageWorkspacesModal({
         </div>
 
         {!loading && !error && !isAdmin && brands.length > 0 && (
-          <div className="px-5 py-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
-            <div className="text-[11px] font-mono text-white/40">
+          <div className="px-5 py-3 border-t border-foreground/[0.06] flex items-center justify-between gap-3">
+            <div className="text-[13px] text-foreground/40">
               {selectedCount} of {totalCount} selected
               {selectedCount === 0 && (
-                <span className="ml-2 text-amber-300/80">— user will see no workspaces</span>
+                <span className="ml-2 text-warning/80">— user will see no workspaces</span>
               )}
             </div>
             <div className="flex gap-2">
               <button
                 onClick={onClose}
-                className="px-3 py-1.5 rounded border border-white/[0.08] text-[11px] font-mono uppercase tracking-wider text-white/70 hover:border-white/[0.15] hover:text-white/90 transition-all"
+                className="px-3 py-1.5 rounded-full border border-foreground/[0.08] text-xs text-foreground/70 hover:border-foreground/[0.15] hover:text-foreground/90 transition-all"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-3 py-1.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[11px] font-mono uppercase tracking-wider text-cyan-300 hover:bg-cyan-500/25 hover:border-cyan-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-full bg-primary border border-primary text-xs text-primary-foreground hover:bg-primary/90 hover:border-primary/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
               >
                 {saving ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />}
                 Save
@@ -634,29 +634,29 @@ function ManageWorkspacesModal({
 function RoleBadge({ role }: { role: TeamRole | null }) {
   if (role === "admin") {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono uppercase tracking-wider text-[10px] bg-amber-500/15 text-amber-300 border-amber-500/30">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono uppercase tracking-wider text-[10px] bg-warning/15 text-warning border-warning/30">
         <Crown size={10} /> Admin
       </span>
     );
   }
   if (role === "manager") {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono uppercase tracking-wider text-[10px] bg-cyan-500/15 text-cyan-300 border-cyan-500/30">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono uppercase tracking-wider text-[10px] bg-primary/15 text-primary border-primary/30">
         <ShieldCheck size={10} /> Manager
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono uppercase tracking-wider text-[10px] bg-white/[0.04] text-white/60 border-white/[0.08]">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono uppercase tracking-wider text-[10px] bg-foreground/[0.04] text-foreground/60 border-foreground/[0.08]">
       <Shield size={10} /> Member
     </span>
   );
 }
 
 function roleIcon(r: TeamRole) {
-  if (r === "admin") return <Crown size={10} className="text-amber-400" />;
-  if (r === "manager") return <ShieldCheck size={10} className="text-cyan-400" />;
-  return <Shield size={10} className="text-white/60" />;
+  if (r === "admin") return <Crown size={10} className="text-warning" />;
+  if (r === "manager") return <ShieldCheck size={10} className="text-primary" />;
+  return <Shield size={10} className="text-foreground/60" />;
 }
 
 function RoleSelect({ value, onChange }: { value: TeamRole; onChange: (next: TeamRole) => void }) {
@@ -665,19 +665,19 @@ function RoleSelect({ value, onChange }: { value: TeamRole; onChange: (next: Tea
     <div className="relative">
       <button
         onClick={() => setOpen((p) => !p)}
-        className="flex items-center gap-1 px-2 py-1 rounded border border-white/[0.08] bg-white/[0.03] hover:border-white/[0.15] text-[10px] font-mono uppercase tracking-wider text-white/70"
+        className="flex items-center gap-1 px-2 py-1 rounded-full border border-foreground/[0.08] bg-foreground/[0.03] hover:border-foreground/[0.15] text-xs text-foreground/70"
       >
         {roleIcon(value)}
         {value}
         <ChevronDown size={10} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-10 bg-[#13151a] border border-white/[0.08] rounded shadow-xl">
+        <div className="absolute right-0 top-full mt-1 z-10 bg-card border border-foreground/[0.08] rounded shadow-xl">
           {(["admin", "manager", "member"] as TeamRole[]).map((r) => (
             <button
               key={r}
               onClick={() => { setOpen(false); if (r !== value) onChange(r); }}
-              className={`flex items-center gap-2 px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider w-full text-left hover:bg-white/[0.04] ${value === r ? "text-cyan-400" : "text-white/70"}`}
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs w-full text-left hover:bg-foreground/[0.04] ${value === r ? "text-primary" : "text-foreground/70"}`}
             >
               {roleIcon(r)}
               {r}
@@ -712,16 +712,16 @@ function FlagSwitch({ on, busy, disabled, onClick, title }: { on: boolean; busy:
       aria-label={title}
       title={title}
       className={`relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
-        on ? "bg-cyan-500/40 border border-cyan-500/50" : "bg-white/[0.06] border border-white/[0.1]"
+        on ? "bg-primary/40 border border-primary/50" : "bg-foreground/[0.06] border border-foreground/[0.1]"
       }`}
     >
       <span
-        className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white transition-all ${
+        className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-foreground transition-all ${
           on ? "left-[22px]" : "left-[3px]"
         } ${busy ? "opacity-60" : ""}`}
       />
       {busy && (
-        <Loader2 size={11} className="animate-spin text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <Loader2 size={11} className="animate-spin text-foreground absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
       )}
     </button>
   );
@@ -751,31 +751,31 @@ function ClientsTab() {
   const perfCount = brands.filter((b) => b.performanceEnabled).length;
 
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
+    <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
       <div className="flex items-center justify-between mb-4 gap-4">
         <div>
-          <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1">
+          <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1">
             Brands
           </div>
-          <div className="text-sm text-white/85">
+          <div className="text-sm text-foreground/85">
             {dfyCount} Done-For-You client{dfyCount === 1 ? "" : "s"} · Performance unlocked on {perfCount} of {brands.length}
           </div>
         </div>
-        <div className="flex items-center gap-3 text-[10px] font-mono text-cyan-300/70 uppercase tracking-wider shrink-0">
+        <div className="flex items-center gap-3 text-[10px] font-mono text-primary/70 uppercase tracking-wider shrink-0">
           <span className="w-11 text-center flex flex-col items-center gap-0.5"><Headset size={12} />Console</span>
           <span className="w-11 text-center flex flex-col items-center gap-0.5"><BarChart3 size={12} />Perf.</span>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-[12px] text-rose-300 font-mono flex items-start gap-2 mb-3">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-[12px] text-destructive flex items-start gap-2 mb-3">
           <AlertTriangle size={14} className="shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {brands.length === 0 ? (
-        <div className="text-[12px] text-white/50 font-mono py-4">
+        <div className="text-[12px] text-foreground/50 py-4">
           No brands on this team yet. Create one first, then come back to flag it as a client.
         </div>
       ) : (
@@ -787,23 +787,23 @@ function ClientsTab() {
             return (
               <div
                 key={b.id}
-                className="flex items-center gap-3 p-3 rounded border border-white/[0.06] bg-white/[0.02]"
+                className="flex items-center gap-3 p-3 rounded border border-foreground/[0.06] bg-foreground/[0.02]"
               >
                 {b.logoUrl ? (
                   <img
                     src={b.logoUrl}
                     alt=""
-                    className="w-8 h-8 rounded object-cover bg-white/[0.04] border border-white/[0.06] shrink-0"
+                    className="w-8 h-8 rounded object-cover bg-foreground/[0.04] border border-foreground/[0.06] shrink-0"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-white/40 text-[11px] font-medium shrink-0">
+                  <div className="w-8 h-8 rounded bg-foreground/[0.04] border border-foreground/[0.06] flex items-center justify-center text-foreground/40 text-[11px] font-medium shrink-0">
                     {b.name.slice(0, 1).toUpperCase()}
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-white/85 truncate">{b.name}</div>
-                  <div className="text-[10px] font-mono mt-0.5">
-                    {status ? <span className="text-cyan-300/80">{status}</span> : <span className="text-white/30">Standard brand</span>}
+                  <div className="text-sm text-foreground/85 truncate">{b.name}</div>
+                  <div className="text-xs mt-0.5">
+                    {status ? <span className="text-primary/80">{status}</span> : <span className="text-foreground/30">Standard brand</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -828,9 +828,9 @@ function ClientsTab() {
         </div>
       )}
 
-      <p className="text-[10px] font-mono text-white/30 leading-relaxed mt-4">
-        <span className="text-cyan-300/70">Console</span> flags a Done-For-You client and unlocks the Client Console (client share links and feedback triage) for managers and admins.{" "}
-        <span className="text-cyan-300/70">Perf.</span> unlocks the Performance dashboard for the brand. Locked brands still show the menu item, with a lock, and their data isn't synced.
+      <p className="text-xs text-foreground/30 leading-relaxed mt-4">
+        <span className="text-primary/70">Console</span> flags a Done-For-You client and unlocks the Client Console (client share links and feedback triage) for managers and admins.{" "}
+        <span className="text-primary/70">Perf.</span> unlocks the Performance dashboard for the brand. Locked brands still show the menu item, with a lock, and their data isn't synced.
       </p>
     </div>
   );
@@ -890,27 +890,27 @@ function InviteForm({
       <form onSubmit={onSubmit}>
         <div className="flex items-end gap-2">
           <div className="flex-1">
-            <label className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1">Invite by email</label>
-            <div className="flex items-center gap-2 rounded border border-white/[0.08] bg-white/[0.03] px-3 focus-within:border-cyan-500/40 transition-colors">
-              <Mail size={12} className="text-white/40" />
+            <label className="block text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1">Invite by email</label>
+            <div className="flex items-center gap-2 rounded border border-foreground/[0.08] bg-foreground/[0.03] px-3 focus-within:border-primary/40 transition-colors">
+              <Mail size={12} className="text-foreground/40" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="teammate@example.com"
-                className="flex-1 bg-transparent py-2 text-sm text-white/85 placeholder:text-white/25 outline-none"
+                className="flex-1 bg-transparent py-2 text-sm text-foreground/85 placeholder:text-foreground/25 outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1">Role</label>
+            <label className="block text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1">Role</label>
             <select
               value={role}
               onChange={(e) => {
                 setRole(e.target.value as TeamRole);
                 if (e.target.value === "admin") setSelectedBrandIds([]);
               }}
-              className="bg-white/[0.03] border border-white/[0.08] rounded px-2 py-2 text-xs text-white/85 focus:border-cyan-500/40 focus:outline-none"
+              className="bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-2 py-2 text-xs text-foreground/85 focus:border-primary/40 focus:outline-none"
             >
               <option value="member">member</option>
               <option value="manager">manager</option>
@@ -920,7 +920,7 @@ function InviteForm({
           <button
             type="submit"
             disabled={!email.trim() || submitting}
-            className="px-4 py-2 rounded text-[11px] font-mono uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
+            className="px-4 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
           >
             {submitting ? <Loader2 size={11} className="animate-spin" /> : <UserPlus size={11} />}
             Send invite
@@ -928,7 +928,7 @@ function InviteForm({
         </div>
         {role !== "admin" && (
           <div className="mt-3">
-            <label className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1.5">
+            <label className="block text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1.5">
               Workspaces (granted on accept)
             </label>
             {/* Never hide the section silently: an admin who submits while
@@ -936,9 +936,9 @@ function InviteForm({
                 otherwise assume the feature doesn't exist and send an invite
                 with no pre-assignment. */}
             {brandsLoading && brands.length === 0 ? (
-              <div className="text-[11px] text-white/30 font-mono">Loading workspaces…</div>
+              <div className="text-[13px] text-foreground/30">Loading workspaces…</div>
             ) : brands.length === 0 ? (
-              <div className="text-[11px] text-white/30 font-mono">No workspaces yet — create one first to pre-assign it.</div>
+              <div className="text-[13px] text-foreground/30">No workspaces yet — create one first to pre-assign it.</div>
             ) : (
             <div className="flex flex-wrap gap-1.5">
               {brands.map((b) => {
@@ -953,10 +953,10 @@ function InviteForm({
                         checked ? prev.filter((id) => id !== b.id) : [...prev, b.id],
                       )
                     }
-                    className={`px-2.5 py-1.5 rounded border text-[11px] transition-all ${
+                    className={`px-2.5 py-1.5 rounded-full border text-xs transition-all ${
                       checked
-                        ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-300"
-                        : "border-white/[0.08] bg-white/[0.03] text-white/50 hover:text-white/75"
+                        ? "border-primary/50 bg-primary/15 text-primary"
+                        : "border-foreground/[0.08] bg-foreground/[0.03] text-foreground/50 hover:text-foreground/75"
                     }`}
                   >
                     {b.name}
@@ -969,13 +969,13 @@ function InviteForm({
         )}
       </form>
       {createdLink && (
-        <div className="mt-3 p-3 rounded border border-emerald-500/30 bg-emerald-500/[0.07]">
-          <div className="text-[10px] font-mono text-emerald-300 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+        <div className="mt-3 p-3 rounded border border-ok/30 bg-ok/[0.07]">
+          <div className="text-[10px] font-mono text-ok uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
             <Check size={11} /> Invite link generated
-            {copied && <span className="text-emerald-400/80 normal-case tracking-normal">(copied to clipboard)</span>}
+            {copied && <span className="text-ok/80 normal-case tracking-normal">(copied to clipboard)</span>}
           </div>
           <div className="flex items-center gap-2">
-            <code className="flex-1 text-[11px] text-white/70 font-mono break-all">{createdLink}</code>
+            <code className="flex-1 text-[13px] text-foreground/70 break-all">{createdLink}</code>
             <button
               onClick={async () => {
                 try {
@@ -986,7 +986,7 @@ function InviteForm({
                   // ignore
                 }
               }}
-              className="p-1.5 rounded text-white/50 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all"
+              className="p-1.5 rounded-full text-foreground/50 hover:text-ok hover:bg-ok/10 transition-all"
             >
               <Copy size={12} />
             </button>
@@ -1010,7 +1010,7 @@ function CopyInviteButton({ token }: { token: string }) {
           // ignore
         }
       }}
-      className="px-2.5 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/60 border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all flex items-center gap-1.5"
+      className="px-2.5 py-1.5 rounded-full text-xs bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.08] hover:text-foreground/80 transition-all flex items-center gap-1.5"
       title="Copy invite link"
     >
       <Copy size={11} /> {copied ? "Copied" : "Copy link"}

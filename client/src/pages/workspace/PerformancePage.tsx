@@ -138,10 +138,10 @@ function withPlatformCols(m: Metrics): RowMetrics {
 function DeltaChip({ cur, prev, up, compare }: { cur: number | null | undefined; prev: number | null | undefined; up: boolean | null; compare: CompareMode }) {
   if (compare === "off") return null;
   const d = delta(cur, prev);
-  if (d == null) return <span className="text-[10px] font-mono text-white/25 tabular-nums">—</span>;
-  let tone = "text-white/40";
-  if (up === true) tone = d >= 0 ? "text-emerald-400" : "text-rose-400";
-  if (up === false) tone = d >= 0 ? "text-rose-400" : "text-emerald-400";
+  if (d == null) return <span className="text-[10px] font-mono text-foreground/25 tabular-nums">—</span>;
+  let tone = "text-foreground/40";
+  if (up === true) tone = d >= 0 ? "text-ok" : "text-destructive";
+  if (up === false) tone = d >= 0 ? "text-destructive" : "text-ok";
   return <span className={`text-[10px] font-mono tabular-nums whitespace-nowrap ${tone}`}>{fmtDelta(d)}</span>;
 }
 
@@ -198,13 +198,13 @@ function Sparkline({ pts, t0, grain, fmt, cur, tz, height = 34 }: { pts: number[
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
       >
-        <polygon points={geom.area} fill="rgba(0,212,255,0.10)" />
-        <polyline points={geom.line} fill="none" stroke="#00D4FF" strokeWidth={1.2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        <polygon points={geom.area} fill="rgba(200,242,90,0.10)" />
+        <polyline points={geom.line} fill="none" stroke="var(--primary)" strokeWidth={1.2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
         {hx != null && <line x1={hx} x2={hx} y1={0} y2={h} stroke="rgba(255,255,255,0.35)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
       </svg>
       {hover != null && (
         <div
-          className="pointer-events-none absolute -top-7 z-20 rounded border border-white/[0.08] bg-[#1A1D23] px-2 py-1 text-[10px] font-mono text-white/80 whitespace-nowrap tabular-nums"
+          className="pointer-events-none absolute -top-7 z-20 rounded border border-foreground/[0.08] bg-card px-2 py-1 text-[10px] font-mono text-foreground/80 whitespace-nowrap tabular-nums"
           style={{ left: `${(hover / (n - 1)) * 100}%`, transform: "translateX(-50%)" }}
         >
           {bucketLabel(t0, grain, hover, tz)} · {fmt(pts[hover], cur)}
@@ -220,26 +220,26 @@ function KpiCard({ def, cur, prev, pts, t0, grain, compare, caption, currency, t
   const v = cur[def.k] as number | null;
   const p = prev[def.k] as number | null;
   return (
-    <div className="group rounded-xl border border-white/[0.07] bg-[#0D0F12] p-4 hover:border-white/[0.12] transition-colors">
+    <div className="group rounded-xl border border-foreground/[0.07] bg-background p-4 hover:border-foreground/[0.12] transition-colors">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[10px] font-mono uppercase tracking-widest text-white/35">{def.label}</div>
-        <button type="button" onClick={onExpand} title={`Open ${def.label} as a big chart`} aria-label={`Open ${def.label} as a big chart`} className="-m-1 p-1 rounded text-white/25 hover:text-cyan-300 group-hover:text-white/50 focus-visible:text-cyan-300 transition-colors">
+        <div className="text-[10px] font-mono uppercase tracking-widest text-foreground/35">{def.label}</div>
+        <button type="button" onClick={onExpand} title={`Open ${def.label} as a big chart`} aria-label={`Open ${def.label} as a big chart`} className="-m-1 p-1 rounded-full text-foreground/25 hover:text-primary group-hover:text-foreground/50 focus-visible:text-primary transition-colors">
           <Maximize2 size={11} />
         </button>
       </div>
       <div className="mt-1.5 flex items-baseline gap-2">
-        <span className="text-xl font-semibold text-white/90 tabular-nums">{def.fmt(v, currency)}</span>
+        <span className="text-xl font-display font-medium tracking-tight text-foreground/90 tabular-nums">{def.fmt(v, currency)}</span>
         <DeltaChip cur={v} prev={p} up={def.up} compare={compare} />
       </div>
       <div className="mt-3">
         <Sparkline pts={pts} t0={t0} grain={grain} fmt={def.fmt} cur={currency} tz={tz} />
       </div>
-      <div className="mt-2 text-[9px] font-mono text-white/25 uppercase tracking-wider">{caption}</div>
+      <div className="mt-2 text-[10px] font-mono text-foreground/25 uppercase tracking-wider">{caption}</div>
     </div>
   );
 }
 
-const dateCls = "bg-transparent border border-white/[0.08] rounded-md px-2 py-1 text-[11px] font-mono text-white/80 [color-scheme:dark] focus:outline-none focus:border-cyan-400/40";
+const dateCls = "bg-transparent border border-foreground/[0.08] rounded-md px-2 py-1 text-[13px] text-foreground/80 [color-scheme:dark] focus:outline-none focus:border-primary/40";
 // ─────────────────────────────────────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────────────────────────────────────
@@ -361,25 +361,25 @@ export default function PerformancePage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Performance / Market overview</div>
-          <h1 className="text-lg font-semibold text-white/90 mt-1">{activeBrand?.name ?? "Brand"}</h1>
-          <p className="text-xs text-white/40 font-mono mt-1">
+          <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Performance / Market overview</div>
+          <h1 className="text-lg font-medium text-foreground/90 mt-1">{activeBrand?.name ?? "Brand"}</h1>
+          <p className="text-[13px] text-foreground/40 mt-1">
             {regLabel ? `Market: ${regLabel}` : "Blended (all markets)"}
             {view && <> · {num(view.cur.salesRows)} sales rows · {num(view.cur.adRows)} ad rows · as of {nowD.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz })}{tz ? ` ${tz}` : ""}</>}
           </p>
           {source === "live" && (
-            <p className="text-[10px] text-white/30 font-mono mt-1">
+            <p className="text-xs text-foreground/30 mt-1">
               {(["shopify", "amazon", "meta", "google"] as const).map((k, i) => {
                 const st = sync.find((x) => x.source === k);
                 const name = k === "shopify" ? "Shopify" : k === "amazon" ? "Amazon" : k === "meta" ? "Meta" : "Google";
                 const txt = !st || st.status === "idle" ? "not connected" : st.status === "running" ? "syncing…" : st.status === "error" ? "error" : `synced ${relTime(st.lastSyncedAt)}`;
-                const tone = st?.status === "error" ? "text-rose-400" : st?.status === "ok" ? "text-emerald-400/80" : "text-white/30";
+                const tone = st?.status === "error" ? "text-destructive" : st?.status === "ok" ? "text-ok/80" : "text-foreground/30";
                 return <span key={k}>{i > 0 && " · "}{name} <span className={tone}>{txt}</span></span>;
               })}
             </p>
           )}
           {source === "live" && data?.costCoverage != null && data.costCoverage < 0.95 && (
-            <p className="text-[10px] text-amber-300 font-mono mt-1 inline-flex items-center gap-1">
+            <p className="text-xs text-warning mt-1 inline-flex items-center gap-1">
               <AlertTriangle size={10} /> No cost of goods for {Math.round((1 - data.costCoverage) * 100)}% of this window's revenue (Shopify "Cost per item" missing, or Amazon SKUs without a matching Shopify SKU) — margin and CM are overstated until those products get a cost.
             </p>
           )}
@@ -389,15 +389,15 @@ export default function PerformancePage() {
             type="button"
             onClick={() => setShowSources((v) => !v)}
             title="Connect data sources"
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors ${
-              source === "live" ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/20" : "border-amber-400/30 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${
+              source === "live" ? "border-ok/30 bg-ok/10 text-ok hover:bg-ok/20" : "border-warning/30 bg-warning/10 text-warning hover:bg-warning/20"
             }`}
           >
             {running ? <Loader2 size={10} className="animate-spin" /> : <Plug size={10} />}
             {source === "live" ? "Live data" : "Mock data"}
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0D0F12] px-2.5 py-1.5 text-[11px] font-mono text-white/70">
-            <Calendar size={12} className="text-white/40" /> {dateChip}
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-foreground/[0.08] bg-background px-2.5 py-1.5 text-[13px] text-foreground/70">
+            <Calendar size={12} className="text-foreground/40" /> {dateChip}
           </span>
         </div>
       </div>
@@ -409,14 +409,14 @@ export default function PerformancePage() {
           onClick={() => void refresh()}
           disabled={loading || running}
           title={source === "live" ? "Pull new orders and spend from the connected sources, then reload" : "Reload"}
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0D0F12] px-2.5 py-1.5 text-[11px] font-mono text-white/70 hover:text-white hover:border-white/[0.16] disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.08] bg-background px-2.5 py-1.5 text-xs text-foreground/70 hover:text-foreground hover:border-foreground/[0.16] disabled:opacity-50 transition-colors"
         >
           {loading || running ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />} {running ? "Syncing…" : "Refresh"}
         </button>
         <button
           type="button"
           onClick={() => setShowSources((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] font-mono transition-colors ${showSources ? "border-cyan-400/30 bg-cyan-400/15 text-cyan-200" : "border-white/[0.08] bg-[#0D0F12] text-white/70 hover:text-white hover:border-white/[0.16]"}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs transition-colors ${showSources ? "border-primary/30 bg-primary/15 text-primary" : "border-foreground/[0.08] bg-background text-foreground/70 hover:text-foreground hover:border-foreground/[0.16]"}`}
         >
           <Plug size={12} /> Data sources {showSources ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </button>
@@ -425,33 +425,33 @@ export default function PerformancePage() {
           onClick={() => setChart((c) => ({ ...c, open: true }))}
           disabled={!view}
           title="Open a big chart: pick countries, product lines and metrics"
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0D0F12] px-2.5 py-1.5 text-[11px] font-mono text-white/70 hover:text-white hover:border-white/[0.16] disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.08] bg-background px-2.5 py-1.5 text-xs text-foreground/70 hover:text-foreground hover:border-foreground/[0.16] disabled:opacity-50 transition-colors"
         >
           <LineChartIcon size={12} /> Charts
         </button>
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
+        <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] bg-background p-1">
           {RANGE_KEYS.map((k) => (
             <SegButton key={k} active={rangeKey === k} onClick={() => setRangeKey(k)} title={RANGE_HINTS[k]}>{RANGE_LABELS[k]}</SegButton>
           ))}
           <SegButton active={rangeKey === "custom"} onClick={openCustom} title="Pick any start and end date">Custom</SegButton>
           {rangeKey === "custom" && (
-            <span className="inline-flex items-center gap-1.5 pl-1 pr-1 text-[10px] font-mono text-white/35">
+            <span className="inline-flex items-center gap-1.5 pl-1 pr-1 text-xs text-foreground/35">
               <input type="date" aria-label="From date" className={dateCls} value={customDraft.from} min={minDay} max={maxDay} onChange={(e) => setCustomDay("from", e.target.value)} />
               to
               <input type="date" aria-label="To date" className={dateCls} value={customDraft.to} min={minDay} max={maxDay} onChange={(e) => setCustomDay("to", e.target.value)} />
             </span>
           )}
         </div>
-        {view && <span className="text-[11px] font-mono text-white/45" title="The days the numbers below cover">{spanLabel}</span>}
+        {view && <span className="text-[13px] text-foreground/45" title="The days the numbers below cover">{spanLabel}</span>}
         <div className="flex-1" />
-        <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-white/35">
+        <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">
           Country
           <select className={selectCls} value={country} onChange={(e) => setCountry(e.target.value as RegionKey | "")}>
             <option value="">Total</option>
             {regions.map((rg) => <option key={rg.key} value={rg.key}>{rg.label}</option>)}
           </select>
         </label>
-        <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-white/35">
+        <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">
           Compare
           <select className={selectCls} value={compare} onChange={(e) => setCompare(e.target.value as CompareMode)}>
             <option value="prev">Previous period</option>
@@ -473,7 +473,7 @@ export default function PerformancePage() {
       )}
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-mono text-rose-300">
+        <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] text-destructive">
           <AlertTriangle size={13} /> {error}
         </div>
       )}
@@ -496,7 +496,7 @@ export default function PerformancePage() {
       )}
 
       {!view ? (
-        <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading performance data…</div>
+        <div className="flex items-center gap-2 text-foreground/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading performance data…</div>
       ) : (
         <>
           {/* KPI cards */}
@@ -511,24 +511,24 @@ export default function PerformancePage() {
           {/* By region */}
           <section>
             <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">By region</h2>
-              <span className="text-[10px] font-mono text-white/25">Shopify + Amazon (sales by country) + platform APIs (ad spend) — {source === "live" ? "live" : "mock"}</span>
+              <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70">By region</h2>
+              <span className="text-xs text-foreground/25">Shopify + Amazon (sales by country) + platform APIs (ad spend) — {source === "live" ? "live" : "mock"}</span>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+            <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin">
               <table className="w-full text-[12px] tabular-nums">
                 <thead>
-                  <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
-                    <th className="text-left font-normal px-4 py-3 sticky left-0 bg-[#0D0F12]">Region</th>
+                  <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
+                    <th className="text-left font-normal px-4 py-3 sticky left-0 bg-background">Region</th>
                     {REGION_COLS.map((c) => <th key={c.k} className="text-right font-normal px-3 py-3 whitespace-nowrap">{c.label}</th>)}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-foreground/[0.06]">
                   {view.rows.map((row) => {
                     const isTotal = row.key === null;
                     const hot = row.key !== null && row.key === country;
                     return (
-                      <tr key={row.label} className={`${isTotal ? "bg-white/[0.02] font-semibold" : ""} ${hot ? "bg-cyan-500/[0.06]" : ""}`}>
-                        <td className={`px-4 py-3 whitespace-nowrap sticky left-0 ${hot ? "bg-[#0F1A1F]" : "bg-[#0D0F12]"} ${isTotal ? "text-white/90" : "text-white/80"}`}>
+                      <tr key={row.label} className={`${isTotal ? "bg-foreground/[0.02] font-semibold" : ""} ${hot ? "bg-primary/[0.06]" : ""}`}>
+                        <td className={`px-4 py-3 whitespace-nowrap sticky left-0 ${hot ? "bg-[#0F1A1F]" : "bg-background"} ${isTotal ? "text-foreground/90" : "text-foreground/80"}`}>
                           {row.flag && <span className="mr-2">{row.flag}</span>}{row.label}
                         </td>
                         {REGION_COLS.map((c) => {
@@ -537,7 +537,7 @@ export default function PerformancePage() {
                           const noTT = c.k === "pTT" && v === 0;
                           return (
                             <td key={c.k} className="px-3 py-3 text-right whitespace-nowrap">
-                              <div className={isTotal ? "text-white/90" : "text-white/80"}>{noTT ? "—" : c.fmt(v, currency)}</div>
+                              <div className={isTotal ? "text-foreground/90" : "text-foreground/80"}>{noTT ? "—" : c.fmt(v, currency)}</div>
                               {!noTT && <div className="mt-0.5"><DeltaChip cur={v} prev={p} up={c.up} compare={compare} /></div>}
                             </td>
                           );
@@ -553,29 +553,29 @@ export default function PerformancePage() {
           {/* By product line */}
           <section>
             <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">By product line</h2>
-              <span className="text-[10px] font-mono text-white/25">Shopify line items by product title · campaign spend by name · spend without a product (promo, retargeting) distributed pro-rata — {source === "live" ? "live" : "mock"}</span>
+              <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70">By product line</h2>
+              <span className="text-xs text-foreground/25">Shopify line items by product title · campaign spend by name · spend without a product (promo, retargeting) distributed pro-rata — {source === "live" ? "live" : "mock"}</span>
             </div>
             {!view.productsConfigured ? (
-              <p className="text-[11px] font-mono text-white/35 rounded-xl border border-white/[0.07] bg-[#0D0F12] px-4 py-3">No product lines configured for this brand — Connect data sources → Advanced settings → Product lines.</p>
+              <p className="text-[13px] text-foreground/35 rounded-xl border border-foreground/[0.07] bg-background px-4 py-3">No product lines configured for this brand — Connect data sources → Advanced settings → Product lines.</p>
             ) : view.productGroups.length === 0 ? (
-              <p className="text-[11px] font-mono text-white/35 rounded-xl border border-white/[0.07] bg-[#0D0F12] px-4 py-3">No product-line data in this range yet — the next sync stores line items and campaign spend.</p>
+              <p className="text-[13px] text-foreground/35 rounded-xl border border-foreground/[0.07] bg-background px-4 py-3">No product-line data in this range yet — the next sync stores line items and campaign spend.</p>
             ) : (
-              <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+              <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin">
                 <table className="w-full text-[12px] tabular-nums">
                   <thead>
-                    <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
-                      <th className="text-left font-normal px-4 py-3 sticky left-0 bg-[#0D0F12]">Region / product line</th>
+                    <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
+                      <th className="text-left font-normal px-4 py-3 sticky left-0 bg-background">Region / product line</th>
                       {PRODUCT_COLS.map((c) => <th key={c.k} className="text-right font-normal px-3 py-3 whitespace-nowrap">{c.label}</th>)}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-foreground/[0.06]">
                     {view.productGroups.map((g) => g.rows.map((row) => {
                       const isHead = !row.indent;
                       const isTotal = isHead && g.key === null;
                       return (
-                        <tr key={`${g.label}:${row.key}`} className={isHead ? "bg-white/[0.02] font-semibold" : ""}>
-                          <td className={`px-4 py-2.5 whitespace-nowrap sticky left-0 bg-[#0D0F12] ${isHead ? (isTotal ? "text-white/90" : "text-white/85") : "text-white/65 pl-8"}`}>
+                        <tr key={`${g.label}:${row.key}`} className={isHead ? "bg-foreground/[0.02] font-semibold" : ""}>
+                          <td className={`px-4 py-2.5 whitespace-nowrap sticky left-0 bg-background ${isHead ? (isTotal ? "text-foreground/90" : "text-foreground/85") : "text-foreground/65 pl-8"}`}>
                             {isHead && g.flag && <span className="mr-2">{g.flag}</span>}{row.indent ? `— ${row.label}` : row.label}
                           </td>
                           {PRODUCT_COLS.map((c) => {
@@ -583,7 +583,7 @@ export default function PerformancePage() {
                             const p = row.prev[c.k as MetricKey] as number | null;
                             return (
                               <td key={c.k} className="px-3 py-2.5 text-right whitespace-nowrap">
-                                <div className={isHead ? "text-white/85" : "text-white/70"}>{c.fmt(v, currency)}</div>
+                                <div className={isHead ? "text-foreground/85" : "text-foreground/70"}>{c.fmt(v, currency)}</div>
                                 <div className="mt-0.5"><DeltaChip cur={v} prev={p} up={c.up} compare={compare} /></div>
                               </td>
                             );
@@ -600,13 +600,13 @@ export default function PerformancePage() {
           {/* By ad platform */}
           <section>
             <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">By ad platform</h2>
-              <span className="text-[10px] font-mono text-white/25">ROAS / CPA use platform-reported attribution — mock factors until Phase 4</span>
+              <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70">By ad platform</h2>
+              <span className="text-xs text-foreground/25">ROAS / CPA use platform-reported attribution — mock factors until Phase 4</span>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+            <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin">
               <table className="w-full text-[12px] tabular-nums">
                 <thead>
-                  <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
+                  <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
                     <th className="text-left font-normal px-4 py-3">Platform</th>
                     <th className="text-right font-normal px-3 py-3">Spend</th>
                     <th className="text-right font-normal px-3 py-3">ROAS</th>
@@ -614,17 +614,17 @@ export default function PerformancePage() {
                     <th className="text-left font-normal px-3 py-3 w-[260px]">{view.r.grain === "hour" ? "Hourly" : "Daily"}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-foreground/[0.06]">
                   {view.pStats.map((p, i) => {
                     const q = view.pPrev[i];
                     return (
                       <tr key={p.key}>
-                        <td className="px-4 py-3 whitespace-nowrap text-white/80">
-                          <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-white/[0.05] text-[10px] font-mono text-white/60 mr-2">{p.sym}</span>{p.label}
+                        <td className="px-4 py-3 whitespace-nowrap text-foreground/80">
+                          <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-foreground/[0.05] text-xs text-foreground/60 mr-2">{p.sym}</span>{p.label}
                         </td>
-                        <td className="px-3 py-3 text-right"><div className="text-white/80">{money(p.spend, undefined, currency)}</div><div className="mt-0.5"><DeltaChip cur={p.spend} prev={q.spend} up={null} compare={compare} /></div></td>
-                        <td className="px-3 py-3 text-right"><div className="text-white/80">{ratio(p.roas)}</div><div className="mt-0.5"><DeltaChip cur={p.roas} prev={q.roas} up={true} compare={compare} /></div></td>
-                        <td className="px-3 py-3 text-right"><div className="text-white/80">{p.cpa == null ? "—" : money(p.cpa, 2, currency)}</div><div className="mt-0.5"><DeltaChip cur={p.cpa} prev={q.cpa} up={false} compare={compare} /></div></td>
+                        <td className="px-3 py-3 text-right"><div className="text-foreground/80">{money(p.spend, undefined, currency)}</div><div className="mt-0.5"><DeltaChip cur={p.spend} prev={q.spend} up={null} compare={compare} /></div></td>
+                        <td className="px-3 py-3 text-right"><div className="text-foreground/80">{ratio(p.roas)}</div><div className="mt-0.5"><DeltaChip cur={p.roas} prev={q.roas} up={true} compare={compare} /></div></td>
+                        <td className="px-3 py-3 text-right"><div className="text-foreground/80">{p.cpa == null ? "—" : money(p.cpa, 2, currency)}</div><div className="mt-0.5"><DeltaChip cur={p.cpa} prev={q.cpa} up={false} compare={compare} /></div></td>
                         <td className="px-3 py-2 w-[260px]"><Sparkline pts={view.pSeries[i]} t0={view.r.cur[0]} grain={view.r.grain} fmt={eur0} cur={currency} tz={tz} height={28} /></td>
                       </tr>
                     );
@@ -637,39 +637,39 @@ export default function PerformancePage() {
           {/* By hour of day */}
           <section>
             <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">By hour of day</h2>
-              <span className="text-[10px] font-mono text-white/25">
+              <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70">By hour of day</h2>
+              <span className="text-xs text-foreground/25">
                 {hourSpanDays <= 1 ? `Each hour of ${spanLabel}` : `Each hour of the day, added up over ${hourSpanDays} days (${spanLabel})`} · {regLabel ?? "all markets"} · {tz ?? "browser time"} — {source === "live" ? "live" : "mock"}
               </span>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+            <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin">
               <table className="w-full text-[12px] tabular-nums">
                 <thead>
-                  <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
-                    <th className="text-left font-normal px-4 py-3 sticky left-0 bg-[#0D0F12]">Hour</th>
+                  <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
+                    <th className="text-left font-normal px-4 py-3 sticky left-0 bg-background">Hour</th>
                     {HOUR_COLS.map((c) => <th key={c.k} title={c.hint} className="text-right font-normal px-3 py-3 whitespace-nowrap cursor-help">{c.label}</th>)}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
+                <tbody className="divide-y divide-foreground/[0.04]">
                   {view.hourRows.map((m, h) => {
                     const later = nowHour != null && h > nowHour; // today: hours still to come
                     const empty = m.spend === 0 && m.ncOrders + m.rcOrders === 0;
                     return (
-                      <tr key={h} className={later ? "opacity-30" : empty ? "opacity-50" : "hover:bg-white/[0.02]"}>
-                        <td className="px-4 py-1.5 whitespace-nowrap sticky left-0 bg-[#0D0F12] font-mono text-white/70">
+                      <tr key={h} className={later ? "opacity-30" : empty ? "opacity-50" : "hover:bg-foreground/[0.02]"}>
+                        <td className="px-4 py-1.5 whitespace-nowrap sticky left-0 bg-background text-foreground/70">
                           {String(h).padStart(2, "0")}:00
-                          {h === nowHour && <span className="ml-2 text-[9px] uppercase tracking-wider text-cyan-300/60">so far</span>}
+                          {h === nowHour && <span className="ml-2 text-[10px] uppercase tracking-wider text-primary/60">so far</span>}
                         </td>
                         {HOUR_COLS.map((c) => (
-                          <td key={c.k} className="px-3 py-1.5 text-right whitespace-nowrap text-white/80">{later ? "—" : c.fmt(m[c.k as MetricKey] as number | null, currency)}</td>
+                          <td key={c.k} className="px-3 py-1.5 text-right whitespace-nowrap text-foreground/80">{later ? "—" : c.fmt(m[c.k as MetricKey] as number | null, currency)}</td>
                         ))}
                       </tr>
                     );
                   })}
-                  <tr className="bg-white/[0.02] font-semibold">
-                    <td className="px-4 py-2.5 whitespace-nowrap sticky left-0 bg-[#111316] text-white/90">Total</td>
+                  <tr className="bg-foreground/[0.02] font-semibold">
+                    <td className="px-4 py-2.5 whitespace-nowrap sticky left-0 bg-[#111316] text-foreground/90">Total</td>
                     {HOUR_COLS.map((c) => (
-                      <td key={c.k} className="px-3 py-2.5 text-right whitespace-nowrap text-white/90">{c.fmt(view.cur[c.k as MetricKey] as number | null, currency)}</td>
+                      <td key={c.k} className="px-3 py-2.5 text-right whitespace-nowrap text-foreground/90">{c.fmt(view.cur[c.k as MetricKey] as number | null, currency)}</td>
                     ))}
                   </tr>
                 </tbody>
@@ -677,7 +677,7 @@ export default function PerformancePage() {
             </div>
           </section>
 
-          <p className="text-[10px] font-mono text-white/25">
+          <p className="text-xs text-foreground/25">
             Gross margin = (revenue − cost of goods from Shopify) ÷ revenue{view?.cur.grossMargin != null ? ` = ${pct(view.cur.grossMargin)}` : ""} · CM = gross profit − ad spend · NC CM = margin × NC revenue − ad spend · RC CM = margin × RC revenue · currency {currency} (the shop's) · days start at midnight {tz ?? "in your browser's zone"} · dates en-GB
           </p>
         </>

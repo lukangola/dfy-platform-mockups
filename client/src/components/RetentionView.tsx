@@ -56,13 +56,13 @@ interface TipProps { active?: boolean; label?: string | number; payload?: Array<
 
 function TipBox({ title, rows }: { title: string; rows: Array<{ color?: string; dashed?: boolean; label: string; value: string }> }) {
   return (
-    <div className="rounded-md border border-white/[0.1] bg-[#1A1D23] px-2.5 py-2 text-[11px] font-mono shadow-lg">
-      <div className="text-white/45 mb-1">{title}</div>
+    <div className="rounded-md border border-foreground/[0.1] bg-card px-2.5 py-2 text-[13px] shadow-lg">
+      <div className="text-foreground/45 mb-1">{title}</div>
       {rows.map((r) => (
         <div key={r.label} className="flex items-center gap-2 tabular-nums">
           {r.color && <span className={r.dashed ? "inline-block w-3 border-t border-dashed" : "inline-block h-[2px] w-3 rounded"} style={r.dashed ? { borderColor: r.color } : { background: r.color }} />}
-          <span className="text-white/60">{r.label}</span>
-          <span className="ml-auto pl-4 text-white/90">{r.value}</span>
+          <span className="text-foreground/60">{r.label}</span>
+          <span className="ml-auto pl-4 text-foreground/90">{r.value}</span>
         </div>
       ))}
     </div>
@@ -71,12 +71,12 @@ function TipBox({ title, rows }: { title: string; rows: Array<{ color?: string; 
 
 function Card({ label, value, unit, sub, hint }: { label: string; value: string; unit?: string; sub: React.ReactNode; hint: string }) {
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] p-4" title={hint}>
-      <div className="text-[10px] font-mono uppercase tracking-wider text-white/40">{label}</div>
-      <div className="mt-2 text-2xl font-semibold text-white tabular-nums">
-        {value}{unit && <span className="ml-2 text-[10px] font-mono font-normal text-white/40">{unit}</span>}
+    <div className="rounded-xl border border-foreground/[0.07] bg-background p-4" title={hint}>
+      <div className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">{label}</div>
+      <div className="mt-2 text-2xl font-display font-medium tracking-tight text-foreground tabular-nums">
+        {value}{unit && <span className="ml-2 text-xs font-normal text-foreground/40">{unit}</span>}
       </div>
-      <div className="mt-2 text-[11px] font-mono text-white/45 leading-relaxed">{sub}</div>
+      <div className="mt-2 text-[13px] text-foreground/45 leading-relaxed">{sub}</div>
     </div>
   );
 }
@@ -85,8 +85,8 @@ function Head({ id, title, note, children }: { id: string; title: string; note: 
   return (
     <div id={id} className="scroll-mt-16 flex items-end justify-between gap-3 flex-wrap mb-3">
       <div>
-        <h2 className="text-sm font-semibold text-white/85">{title}</h2>
-        <p className="text-[11px] font-mono text-white/40 mt-0.5">{note}</p>
+        <h2 className="text-sm font-medium text-foreground/85">{title}</h2>
+        <p className="text-[13px] text-foreground/40 mt-0.5">{note}</p>
       </div>
       {children}
     </div>
@@ -97,19 +97,19 @@ function Legend({ items }: { items: Array<{ color: string; label: string; value?
   return (
     <div className="flex items-center gap-4 flex-wrap mb-2">
       {items.map((i) => (
-        <span key={i.label} className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/60">
+        <span key={i.label} className="inline-flex items-center gap-1.5 text-[13px] text-foreground/60">
           <span className={i.dashed ? "w-3 border-t border-dashed" : "w-3 h-0.5"} style={i.dashed ? { borderColor: i.color } : { background: i.color }} />
-          {i.label}{i.value != null && <span className="text-white/85"> {i.value}</span>}
+          {i.label}{i.value != null && <span className="text-foreground/85"> {i.value}</span>}
         </span>
       ))}
     </div>
   );
 }
 
-const box = "rounded-xl border border-white/[0.07] bg-[#0D0F12] p-4";
-const foot = "mt-2 text-[10px] font-mono text-white/30 leading-relaxed";
+const box = "rounded-xl border border-foreground/[0.07] bg-background p-4";
+const foot = "mt-2 text-xs text-foreground/30 leading-relaxed";
 const seg = (active: boolean) =>
-  `px-3 py-1.5 rounded-md text-[11px] font-mono ${active ? "bg-cyan-500/15 text-cyan-300 border border-cyan-400/30" : "text-white/45 hover:text-white/75 border border-transparent"}`;
+  `px-3 py-1.5 rounded-md text-[13px] ${active ? "bg-primary/15 text-primary border border-primary/30" : "text-foreground/45 hover:text-foreground/75 border border-transparent"}`;
 
 export default function RetentionView({ brandId, region, currency, tz, syncing, reloadKey }: {
   brandId: string;
@@ -178,13 +178,13 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-mono text-rose-300">
+      <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] text-destructive">
         <AlertTriangle size={13} /> {error}
       </div>
     );
   }
   if (!res || !view) {
-    return <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading retention… the first load reads the whole order history and can take a few seconds.</div>;
+    return <div className="flex items-center gap-2 text-foreground/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading retention… the first load reads the whole order history and can take a few seconds.</div>;
   }
 
   const { summary: s, lineRows, allPlans, planCurves, renewalData, hist, histData, binOf, curve, monthly, value, valueData, base, table, tableMax } = view;
@@ -206,17 +206,17 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
       {/* banners */}
       <div className="space-y-1.5 empty:hidden">
         {!res.history.fullHistory && (
-          <p className="text-[11px] font-mono text-amber-300 flex items-center gap-1.5">
+          <p className="text-[13px] text-warning flex items-center gap-1.5">
             <AlertTriangle size={12} /> Only orders since {res.history.from?.slice(0, 10) ?? "—"} are synced: older customers can look new, and repeat numbers need more history. Performance → Data sources → Re-pull order history (keeps data).
           </p>
         )}
         {res.markersAt == null && (
-          <p className="text-[11px] font-mono text-amber-300 flex items-center gap-1.5">
+          <p className="text-[13px] text-warning flex items-center gap-1.5">
             <AlertTriangle size={12} /> Subscription orders are only marked on recently synced orders. Until the order history is read once more, the subscription numbers are incomplete and renewals of older orders count as repeats: Performance → Data sources → Re-pull order history (keeps data).
           </p>
         )}
         {syncing && (
-          <p className="text-[11px] font-mono text-white/45 flex items-center gap-1.5">
+          <p className="text-[13px] text-foreground/45 flex items-center gap-1.5">
             <Loader2 size={12} className="animate-spin" /> Syncing… the numbers update when it finishes.
           </p>
         )}
@@ -224,8 +224,8 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
 
       {/* controls */}
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
-          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-white/35">Product line</span>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] bg-background p-1">
+          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">Product line</span>
           {res.segments.map((x) => (
             <button key={x.key} type="button" aria-pressed={activeSegment === x.key} className={seg(activeSegment === x.key)} onClick={() => setSegment(x.key)}
               title={x.key === ALL_SEGMENT ? "Every customer" : `Customers whose first order contained ${x.label}. Every later order of theirs counts.`}>
@@ -233,14 +233,14 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
             </button>
           ))}
         </div>
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1" title="Customers by the month of their first order; subscribers by the month their subscription started">
-          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-white/35">First ordered in the last</span>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] bg-background p-1" title="Customers by the month of their first order; subscribers by the month their subscription started">
+          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">First ordered in the last</span>
           {MONTH_CHOICES.map((c) => (
             <button key={c.label} type="button" aria-pressed={months === c.v} className={seg(months === c.v)} onClick={() => setMonths(c.v)}>{c.label}</button>
           ))}
         </div>
-        {loading && <Loader2 size={12} className="animate-spin text-white/40" />}
-        <span className="text-[10px] font-mono text-white/30">
+        {loading && <Loader2 size={12} className="animate-spin text-foreground/40" />}
+        <span className="text-xs text-foreground/30">
           {num(s.customers)} customers · {num(s.otp)} one-time buyers · {num(s.subscribers)} subscribers{res.excludedNoCustomer ? ` · ${num(res.excludedNoCustomer)} orders without a customer left out` : ""}
         </span>
       </div>
@@ -251,7 +251,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
         <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
           <Card label="Natural repeat rate" value={pc(s.repeatBy["365"])} unit="within 12 months"
             hint="One-time buyers who ordered again by themselves within 365 days ÷ all one-time buyers of first-order months that ended at least 365 days ago. Renewals made by the subscription app do not count."
-            sub={<>within 90 days <span className="text-white/80">{pc(s.repeatBy["90"])}</span> · 180 days <span className="text-white/80">{pc(s.repeatBy["180"])}</span><br />in an average month <span className="text-white/80">{pc(s.monthlyRepeat)}</span> (rule of thumb: 5% minimum, 10% good){s.repeatBy["365"] == null && <><br />no first-order month in this range is 12 months old yet</>}</>} />
+            sub={<>within 90 days <span className="text-foreground/80">{pc(s.repeatBy["90"])}</span> · 180 days <span className="text-foreground/80">{pc(s.repeatBy["180"])}</span><br />in an average month <span className="text-foreground/80">{pc(s.monthlyRepeat)}</span> (rule of thumb: 5% minimum, 10% good){s.repeatBy["365"] == null && <><br />no first-order month in this range is 12 months old yet</>}</>} />
           <Card label="Days to 2nd order" value={days(s.median12)} unit="median"
             hint="Median days between a one-time buyer's first and second purchase. This is the customer's natural rhythm. Orders on the same day count as one purchase; gaps up to 365 days."
             sub={<>from {num(s.n12)} second purchases{months != null && <><br />recent months only show their fast returners</>}</>} />
@@ -274,7 +274,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
                 sub={<>{pc(subShare30)} of net sales · all products<br />about {num(res.activeNow)} active subscribers</>} />
             </>
           ) : (
-            <div className={`${box} sm:col-span-2 xl:col-span-3 flex items-center text-[11px] font-mono text-white/45`}>No subscription orders found for this brand.</div>
+            <div className={`${box} sm:col-span-2 xl:col-span-3 flex items-center text-[13px] text-foreground/45`}>No subscription orders found for this brand.</div>
           )}
         </div>
       </section>
@@ -283,10 +283,10 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
       {lineRows.length > 1 && (
         <section className={dim}>
           <Head id="ret-lines" title="By product line" note="A row is the customers whose first order contained that line. Every later order of theirs counts as a repeat. Click a row to see it below." />
-          <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+          <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin">
             <table className="w-full text-[12px] tabular-nums">
               <thead>
-                <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
+                <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
                   <th className="text-left font-normal px-4 py-3">First order contained</th>
                   <th className="text-right font-normal px-3 py-3">One-time buyers</th>
                   <th className="text-right font-normal px-3 py-3" title="Ordered again within 12 months">Repeat rate 12 mo</th>
@@ -298,18 +298,18 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
                   <th className="text-right font-normal px-3 py-3" title="Subscription net sales ÷ net sales of the line's products, last 30 days">Sub. share 30 d</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-foreground/[0.06]">
                 {lineRows.map((r) => (
-                  <tr key={r.key} onClick={() => setSegment(r.key)} className={`cursor-pointer hover:bg-white/[0.03] ${r.key === activeSegment ? "bg-cyan-500/[0.06]" : ""}`}>
-                    <td className={`px-4 py-2.5 ${r.key === activeSegment ? "text-cyan-300" : "text-white/85"}`}>{r.label}</td>
-                    <td className="px-3 py-2.5 text-right text-white/60">{num(r.summary.otp)}</td>
-                    <td className="px-3 py-2.5 text-right text-white/85">{pc(r.summary.repeatBy["365"])}</td>
-                    <td className="px-3 py-2.5 text-right text-white/85">{r.summary.median12 ?? "—"}</td>
-                    <td className="px-3 py-2.5 text-right text-white/85">{r.summary.median23 ?? "—"}</td>
-                    <td className="px-3 py-2.5 text-right text-white/75">{pc(r.summary.takeRate)}</td>
-                    <td className="px-3 py-2.5 text-right text-white/75" title={`${num(r.summary.firstRenewalOf)} subscribers old enough`}>{r.summary.firstRenewalOf >= MIN_BASE ? pc(r.summary.firstRenewal) : "—"}</td>
-                    <td className="px-3 py-2.5 text-right text-white/75" title={`${num(r.summary.retention12Of)} subscribers old enough`}>{r.summary.retention12Of >= MIN_BASE ? pc(r.summary.retention12) : "—"}</td>
-                    <td className="px-3 py-2.5 text-right text-white/75">{pc(r.subShare)}</td>
+                  <tr key={r.key} onClick={() => setSegment(r.key)} className={`cursor-pointer hover:bg-foreground/[0.03] ${r.key === activeSegment ? "bg-primary/[0.06]" : ""}`}>
+                    <td className={`px-4 py-2.5 ${r.key === activeSegment ? "text-primary" : "text-foreground/85"}`}>{r.label}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/60">{num(r.summary.otp)}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/85">{pc(r.summary.repeatBy["365"])}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/85">{r.summary.median12 ?? "—"}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/85">{r.summary.median23 ?? "—"}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/75">{pc(r.summary.takeRate)}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/75" title={`${num(r.summary.firstRenewalOf)} subscribers old enough`}>{r.summary.firstRenewalOf >= MIN_BASE ? pc(r.summary.firstRenewal) : "—"}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/75" title={`${num(r.summary.retention12Of)} subscribers old enough`}>{r.summary.retention12Of >= MIN_BASE ? pc(r.summary.retention12) : "—"}</td>
+                    <td className="px-3 py-2.5 text-right text-foreground/75">{pc(r.subShare)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -325,7 +325,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
           <Head id="ret-subscribers" title={`Subscribers: how long they stay · ${segLabel}`} note="Share of subscribers who received renewal 1, 2, 3 … Each step only counts subscribers whose renewal was due at least 15 days ago." />
           <div className={box}>
             {allPlans.subscribers === 0 ? (
-              <p className="text-[11px] font-mono text-white/35">No subscriptions started in this range.</p>
+              <p className="text-[13px] text-foreground/35">No subscriptions started in this range.</p>
             ) : (
               <>
                 <Legend items={[
@@ -353,16 +353,16 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
                   </ResponsiveContainer>
                 </div>
                 {lost.length > 0 && (
-                  <p className="mt-3 text-[11px] font-mono text-white/50 leading-relaxed">
+                  <p className="mt-3 text-[13px] text-foreground/50 leading-relaxed">
                     Where they are lost, all plans (share of subscribers):{" "}
                     {lost.map((p, i) => (
                       <span key={p.k}>{i > 0 && " · "}
-                        <span className={p.k === allPlans.biggestDrop ? "text-amber-300" : "text-white/80"}>
+                        <span className={p.k === allPlans.biggestDrop ? "text-warning" : "text-foreground/80"}>
                           {p.k === 1 ? "before renewal 1" : `renewal ${p.k - 1} → ${p.k}`}: {pc(p.lost)}
                         </span>
                       </span>
                     ))}
-                    {allPlans.biggestDrop != null && <span className="text-white/35"> · largest in amber</span>}
+                    {allPlans.biggestDrop != null && <span className="text-foreground/35"> · largest in amber</span>}
                   </p>
                 )}
               </>
@@ -379,7 +379,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
       {/* D. one-time buyers */}
       <section className={dim}>
         <Head id="ret-onetime" title={`One-time buyers: when they come back · ${segLabel}`} note="Purchases customers placed themselves. This is the natural rhythm a subscription should ship at.">
-          <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] bg-background p-1">
             <button type="button" aria-pressed={gap === "gap12"} className={seg(gap === "gap12")} onClick={() => setGap("gap12")}>1st → 2nd order</button>
             <button type="button" aria-pressed={gap === "gap23"} className={seg(gap === "gap23")} onClick={() => setGap("gap23")}>2nd → 3rd order</button>
           </div>
@@ -391,7 +391,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
             ...(shownPlans.length ? [{ color: C_SUB, dashed: true, label: "Subscription plans ship every", value: `${shownPlans.join(" / ")} days` }] : []),
           ]} />
           {hist.total === 0 ? (
-            <p className="text-[11px] font-mono text-white/35 py-6">No {gap === "gap12" ? "second" : "third"} purchases in this range yet.</p>
+            <p className="text-[13px] text-foreground/35 py-6">No {gap === "gap12" ? "second" : "third"} purchases in this range yet.</p>
           ) : (
             <div className="h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -422,7 +422,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
 
         <div className="grid gap-3 grid-cols-1 xl:grid-cols-2 mt-3">
           <div className={box}>
-            <h3 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70 mb-2">Bought again by day …</h3>
+            <h3 className="text-[11px] font-mono uppercase tracking-wide text-primary/70 mb-2">Bought again by day …</h3>
             <div className="h-[220px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={curve} margin={{ top: 8, right: 24, bottom: 4, left: 4 }}>
@@ -441,7 +441,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
             <p className={foot}>Share of one-time buyers with a second purchase by that day. Each point uses only first-order months old enough to have reached it.</p>
           </div>
           <div className={box}>
-            <h3 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70 mb-2">Monthly repeat rate</h3>
+            <h3 className="text-[11px] font-mono uppercase tracking-wide text-primary/70 mb-2">Monthly repeat rate</h3>
             <div className="h-[220px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={monthly} margin={{ top: 8, right: 84, bottom: 4, left: 4 }}>
@@ -470,7 +470,7 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
         <Head id="ret-value" title={`Value per customer · ${segLabel}`} note="Gross profit per customer since the first order: does it keep growing, or is it all made in the first weeks?" />
         <div className={box}>
           {!res.marginsSet ? (
-            <p className="text-[11px] font-mono text-amber-300 inline-flex items-center gap-1.5"><AlertTriangle size={12} /> Set a fallback margin per product line and for Other (Performance → Data sources → Advanced) to see gross profit.</p>
+            <p className="text-[13px] text-warning inline-flex items-center gap-1.5"><AlertTriangle size={12} /> Set a fallback margin per product line and for Other (Performance → Data sources → Advanced) to see gross profit.</p>
           ) : (
             <>
               <Legend items={[
@@ -534,18 +534,18 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
                     { label: "From existing customers", value: pc(total > 0 ? (m.renewRev + m.otherRev) / total : null) },
                   ]} />;
                 }} />
-                <Bar dataKey="otherRev" stackId="a" fill={C_OTP} stroke="#0D0F12" strokeWidth={1} isAnimationActive={false} />
-                <Bar dataKey="renewRev" stackId="a" fill={C_SUB} stroke="#0D0F12" strokeWidth={1} isAnimationActive={false} />
-                <Bar dataKey="newRev" stackId="a" fill={C_NEW} stroke="#0D0F12" strokeWidth={1} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="otherRev" stackId="a" fill={C_OTP} stroke="var(--background)" strokeWidth={1} isAnimationActive={false} />
+                <Bar dataKey="renewRev" stackId="a" fill={C_SUB} stroke="var(--background)" strokeWidth={1} isAnimationActive={false} />
+                <Bar dataKey="newRev" stackId="a" fill={C_NEW} stroke="var(--background)" strokeWidth={1} radius={[3, 3, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
         {res.hasSubscriptions && (
-          <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin mt-3">
+          <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin mt-3">
             <table className="w-full text-[12px] tabular-nums">
               <thead>
-                <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
+                <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
                   <th className="text-left font-normal px-4 py-3">Month</th>
                   <th className="text-right font-normal px-3 py-3">Net sales</th>
                   <th className="text-right font-normal px-3 py-3" title="Renewals + other orders by returning customers ÷ net sales">From existing customers</th>
@@ -556,19 +556,19 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
                   <th className="text-right font-normal px-3 py-3" title="Customers whose last subscription order is not older than 1.5 plan intervals at the end of the month. An estimate.">Active subscribers</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-foreground/[0.06]">
                 {[...base].reverse().map((m) => {
                   const total = m.newRev + m.renewRev + m.otherRev;
                   return (
                     <tr key={m.month}>
-                      <td className="px-4 py-2 text-white/80 font-mono">{m.month}</td>
-                      <td className="px-3 py-2 text-right text-white/75">{money(total, 0, cur)}</td>
-                      <td className="px-3 py-2 text-right text-white/75">{pc(total > 0 ? (m.renewRev + m.otherRev) / total : null)}</td>
-                      <td className="px-3 py-2 text-right text-white/60">{num(m.subOrders)}</td>
-                      <td className="px-3 py-2 text-right text-white/85">{money(m.subRev, 0, cur)}</td>
-                      <td className="px-3 py-2 text-right text-white/75">{pc(total > 0 ? m.subRev / total : null)}</td>
-                      <td className="px-3 py-2 text-right text-white/60">{num(m.newSubs)}</td>
-                      <td className="px-3 py-2 text-right text-white/60">{num(m.activeSubs)}</td>
+                      <td className="px-4 py-2 text-foreground/80">{m.month}</td>
+                      <td className="px-3 py-2 text-right text-foreground/75">{money(total, 0, cur)}</td>
+                      <td className="px-3 py-2 text-right text-foreground/75">{pc(total > 0 ? (m.renewRev + m.otherRev) / total : null)}</td>
+                      <td className="px-3 py-2 text-right text-foreground/60">{num(m.subOrders)}</td>
+                      <td className="px-3 py-2 text-right text-foreground/85">{money(m.subRev, 0, cur)}</td>
+                      <td className="px-3 py-2 text-right text-foreground/75">{pc(total > 0 ? m.subRev / total : null)}</td>
+                      <td className="px-3 py-2 text-right text-foreground/60">{num(m.newSubs)}</td>
+                      <td className="px-3 py-2 text-right text-foreground/60">{num(m.activeSubs)}</td>
                     </tr>
                   );
                 })}
@@ -585,28 +585,28 @@ export default function RetentionView({ brandId, region, currency, tz, syncing, 
       {/* G. cohort table */}
       <section className={dim}>
         <Head id="ret-cohorts" title={`Cohorts · ${segLabel}`} note="Share of each first-order month's customers who ordered in month 1, 2, 3 … after their first order.">
-          <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] bg-background p-1">
             <button type="button" aria-pressed={who === "otp"} className={seg(who === "otp")} onClick={() => setWho("otp")} title="Orders they placed themselves">One-time buyers</button>
             {res.hasSubscriptions && <button type="button" aria-pressed={who === "sub"} className={seg(who === "sub")} onClick={() => setWho("sub")} title="Subscribers from day one; renewals count">Subscribers</button>}
             <button type="button" aria-pressed={who === "any"} className={seg(who === "any")} onClick={() => setWho("any")} title="Every customer; renewals count">All customers</button>
           </div>
         </Head>
-        <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+        <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin">
           <table className="w-full text-[12px] tabular-nums">
             <thead>
-              <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
+              <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
                 <th className="text-left font-normal px-4 py-3">First order</th>
                 <th className="text-right font-normal px-3 py-3">Customers</th>
                 {Array.from({ length: PERIODS }, (_, i) => <th key={i} className="text-right font-normal px-2 py-3">M{i + 1}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-foreground/[0.06]">
               {table.map((r) => (
                 <tr key={r.month}>
-                  <td className="px-4 py-2 text-white/80 font-mono">{r.month}</td>
-                  <td className="px-3 py-2 text-right text-white/60">{num(r.customers)}</td>
+                  <td className="px-4 py-2 text-foreground/80">{r.month}</td>
+                  <td className="px-3 py-2 text-right text-foreground/60">{num(r.customers)}</td>
                   {r.cells.map((c, i) => (
-                    <td key={i} className="px-2 py-2 text-right text-white/85"
+                    <td key={i} className="px-2 py-2 text-right text-foreground/85"
                       style={c != null && c > 0 ? { background: `rgba(${who === "sub" ? "217,89,38" : "57,135,229"},${(0.06 + 0.5 * (c / tableMax)).toFixed(3)})` } : undefined}>
                       {c == null ? "" : pc(c)}
                     </td>

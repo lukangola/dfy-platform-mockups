@@ -516,19 +516,19 @@ export default function AdConsolePage() {
     <div className="min-h-screen lg:h-screen lg:flex lg:flex-col lg:overflow-hidden">
       {/* Header */}
       <div
-        className="border-b border-white/[0.06] px-6 py-5 sticky top-0 z-20 lg:shrink-0"
-        style={{ background: "#0D0F12" }}
+        className="border-b border-foreground/[0.06] px-6 py-5 sticky top-0 z-20 lg:shrink-0"
+        style={{ background: "var(--background)" }}
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-lg font-semibold text-white/90 flex items-center gap-2">
-              <Radar size={18} className="text-cyan-400" />
+            <h1 className="text-lg font-medium text-foreground/90 flex items-center gap-2">
+              <Radar size={18} className="text-primary" />
               Ad Inspo Console
             </h1>
-            <p className="text-xs text-white/30 mt-1 font-mono flex items-center gap-2 flex-wrap">
+            <p className="text-[13px] text-foreground/30 mt-1 flex items-center gap-2 flex-wrap">
               <span>{activeBrand ? activeBrand.name : "No brand selected"}</span>
               {nicheLabel && (
-                <span className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300/80 border border-cyan-500/20 uppercase tracking-wider text-[10px]">
+                <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary/80 border border-primary/20 uppercase tracking-wider text-[10px]">
                   {nicheLabel}
                 </span>
               )}
@@ -541,7 +541,7 @@ export default function AdConsolePage() {
               <button
                 onClick={() => void handleGenerateIdeas()}
                 disabled={generatingIdeas}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono tracking-wide border border-violet-500/30 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20 transition-all disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-2 rounded-full text-xs border border-border bg-muted text-muted-foreground hover:bg-muted transition-all disabled:opacity-50"
               >
                 {generatingIdeas ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
                 Generate ideas
@@ -549,7 +549,7 @@ export default function AdConsolePage() {
               <button
                 onClick={() => void handlePullFeed()}
                 disabled={pulling || isRunning(pullRun)}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono tracking-wide border border-cyan-500/40 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 transition-all disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-2 rounded-full text-xs border border-primary bg-primary text-primary-foreground hover:bg-primary/90 transition-all disabled:opacity-50"
               >
                 {pulling || isRunning(pullRun) ? (
                   <Loader2 size={13} className="animate-spin" />
@@ -560,10 +560,10 @@ export default function AdConsolePage() {
               </button>
               <button
                 onClick={() => setSetupOpen((v) => !v)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono tracking-wide border transition-all ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs border transition-all ${
                   setupOpen
-                    ? "border-white/15 bg-white/[0.06] text-white/80"
-                    : "border-white/[0.08] bg-white/[0.02] text-white/40 hover:text-white/70"
+                    ? "border-foreground/15 bg-foreground/[0.06] text-foreground/80"
+                    : "border-foreground/[0.08] bg-foreground/[0.02] text-foreground/40 hover:text-foreground/70"
                 }`}
               >
                 <Settings2 size={13} />
@@ -585,12 +585,12 @@ export default function AdConsolePage() {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className={`mb-4 flex items-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-mono ${
+              className={`mb-4 flex items-center gap-2 rounded-lg border px-4 py-2.5 text-[13px] ${
                 notice.kind === "error"
-                  ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                  ? "border-destructive/30 bg-destructive/10 text-destructive"
                   : notice.kind === "success"
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                    : "border-cyan-500/30 bg-cyan-500/10 text-cyan-200"
+                    ? "border-ok/30 bg-ok/10 text-ok"
+                    : "border-primary/30 bg-primary/10 text-primary"
               }`}
             >
               {notice.kind === "error" ? (
@@ -619,12 +619,12 @@ export default function AdConsolePage() {
             body="Pick a brand from the switcher in the top-left to load its competitor ads, trending posts, and weekly ideas."
           />
         ) : loadError ? (
-          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-mono text-rose-300">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive">
             Failed to load the console: {loadError}
           </div>
         ) : loading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 size={24} className="text-white/20 animate-spin" />
+            <Loader2 size={24} className="text-foreground/20 animate-spin" />
           </div>
         ) : (
           <>
@@ -637,33 +637,33 @@ export default function AdConsolePage() {
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden lg:shrink-0"
                 >
-                  <div className="mb-4 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
-                    <div className="mt-0.5 shrink-0 rounded-lg border border-cyan-500/20 bg-cyan-500/10 p-1.5">
-                      <Sparkles size={14} className="text-cyan-300" />
+                  <div className="mb-4 flex items-start gap-3 rounded-xl border border-foreground/[0.07] bg-foreground/[0.02] px-4 py-3">
+                    <div className="mt-0.5 shrink-0 rounded-lg border border-primary/20 bg-primary/10 p-1.5">
+                      <Sparkles size={14} className="text-primary" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs leading-relaxed text-white/55">
+                      <p className="text-xs leading-relaxed text-foreground/55">
                         This is{" "}
-                        <span className="font-medium text-white/80">
+                        <span className="font-medium text-foreground/80">
                           {activeBrand ? activeBrand.name : "your brand"}
                         </span>
                         ’s personalized inspiration feed — more than a competitor watch. We pull{" "}
-                        <span className="text-indigo-300">competitor ads</span> and research new ads
+                        <span className="text-muted-foreground">competitor ads</span> and research new ads
                         around the main angles you’re targeting, then{" "}
-                        <span className="font-medium text-white/80">rank every one by relevance</span>{" "}
-                        to your brand. <span className="text-cyan-300">Viral organic videos</span> are
+                        <span className="font-medium text-foreground/80">rank every one by relevance</span>{" "}
+                        to your brand. <span className="text-primary">Viral organic videos</span> are
                         surfaced and ranked the same way — so the most on-message ideas rise to the top,
                         ready to recreate.
                       </p>
                       {feedKeywords.length > 0 && (
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-white/30">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/30">
                             Searched for
                           </span>
                           {feedKeywords.map((kw) => (
                             <span
                               key={kw}
-                              className="rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-mono text-white/50"
+                              className="rounded border border-foreground/[0.08] bg-foreground/[0.04] px-1.5 py-0.5 text-xs text-foreground/50"
                             >
                               {kw}
                             </span>
@@ -674,7 +674,7 @@ export default function AdConsolePage() {
                     <button
                       onClick={dismissExplainer}
                       aria-label="Dismiss"
-                      className="-mr-1 -mt-0.5 shrink-0 rounded-md p-1 text-white/25 transition-colors hover:bg-white/[0.05] hover:text-white/60"
+                      className="-mr-1 -mt-0.5 shrink-0 rounded-full p-1 text-foreground/25 transition-colors hover:bg-foreground/[0.05] hover:text-foreground/60"
                     >
                       <X size={14} />
                     </button>
@@ -739,10 +739,10 @@ export default function AdConsolePage() {
                           aria-pressed={on}
                           onClick={() => setShownFormats((f) => ({ ...f, [kind]: !f[kind] }))}
                           title={`${on ? "Hide" : "Show"} ${kind === "video" ? "video" : "static"} creatives`}
-                          className={`inline-flex select-none items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-mono tracking-wide transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-violet-400/40 ${
+                          className={`inline-flex select-none items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-border ${
                             on
-                              ? "border-violet-400/40 bg-violet-500/20 text-violet-100"
-                              : "border-white/[0.1] text-white/40 hover:border-white/[0.2] hover:text-white/70"
+                              ? "border-border bg-muted text-muted-foreground"
+                              : "border-foreground/[0.1] text-foreground/40 hover:border-foreground/[0.2] hover:text-foreground/70"
                           }`}
                         >
                           <Icon size={11} />
@@ -847,23 +847,23 @@ function PullProgress({ run }: { run: AdConsoleFeedPullRun }) {
         return (
           <div key={key} className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider">
             {s === "complete" ? (
-              <CheckCircle2 size={12} className="text-emerald-400" />
+              <CheckCircle2 size={12} className="text-ok" />
             ) : s === "failed" ? (
-              <AlertTriangle size={12} className="text-rose-400" />
+              <AlertTriangle size={12} className="text-destructive" />
             ) : s === "running" || active ? (
-              <Loader2 size={12} className="text-cyan-400 animate-spin" />
+              <Loader2 size={12} className="text-primary animate-spin" />
             ) : (
-              <Clock size={12} className="text-white/20" />
+              <Clock size={12} className="text-foreground/20" />
             )}
             <span
               className={
                 s === "complete"
-                  ? "text-emerald-300/80"
+                  ? "text-ok/80"
                   : s === "failed"
-                    ? "text-rose-300/80"
+                    ? "text-destructive/80"
                     : s === "running"
-                      ? "text-cyan-300/80"
-                      : "text-white/30"
+                      ? "text-primary/80"
+                      : "text-foreground/30"
               }
             >
               {label}
@@ -883,28 +883,28 @@ type Accent = "indigo" | "cyan" | "violet";
 
 const ACCENT: Record<Accent, { text: string; chip: string; ring: string; dot: string }> = {
   indigo: {
-    text: "text-indigo-300",
-    chip: "bg-indigo-500/10 text-indigo-300 border-indigo-500/20",
-    ring: "border-indigo-500/20",
-    dot: "bg-indigo-400",
+    text: "text-muted-foreground",
+    chip: "bg-muted text-muted-foreground border-border",
+    ring: "border-border",
+    dot: "bg-secondary",
   },
   cyan: {
-    text: "text-cyan-300",
-    chip: "bg-cyan-500/10 text-cyan-300 border-cyan-500/20",
-    ring: "border-cyan-500/20",
-    dot: "bg-cyan-400",
+    text: "text-primary",
+    chip: "bg-primary/10 text-primary border-primary/20",
+    ring: "border-primary/20",
+    dot: "bg-primary",
   },
   violet: {
-    text: "text-violet-300",
-    chip: "bg-violet-500/10 text-violet-300 border-violet-500/20",
-    ring: "border-violet-500/20",
-    dot: "bg-violet-400",
+    text: "text-muted-foreground",
+    chip: "bg-muted text-muted-foreground border-border",
+    ring: "border-border",
+    dot: "bg-secondary",
   },
 };
 
 // The primary card action ("Make it mine" / "Save idea") is ONE consistent color
 // across every rail — not the per-rail accent — to match the reference card.
-const PRIMARY_ACTION_BTN = "bg-violet-500/15 text-violet-200 border-violet-500/30";
+const PRIMARY_ACTION_BTN = "bg-muted text-muted-foreground border-border";
 
 function Rail({
   icon: Icon,
@@ -931,29 +931,29 @@ function Rail({
   const a = ACCENT[accent];
   return (
     <section
-      className={`rounded-xl border ${a.ring} bg-white/[0.02] ${hero ? "lg:bg-white/[0.03]" : ""} flex flex-col lg:h-full lg:min-h-0 lg:overflow-hidden`}
+      className={`rounded-xl border ${a.ring} bg-foreground/[0.02] ${hero ? "lg:bg-foreground/[0.03]" : ""} flex flex-col lg:h-full lg:min-h-0 lg:overflow-hidden`}
     >
       {/* Rail header */}
-      <header className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-2.5 lg:shrink-0">
-        <div className={`w-7 h-7 rounded-lg border ${a.ring} bg-white/[0.03] flex items-center justify-center shrink-0`}>
+      <header className="px-4 py-3 border-b border-foreground/[0.06] flex items-center gap-2.5 lg:shrink-0">
+        <div className={`w-7 h-7 rounded-lg border ${a.ring} bg-foreground/[0.03] flex items-center justify-center shrink-0`}>
           <Icon size={14} className={a.text} />
         </div>
         <div className="flex-1 min-w-0">
-          <h2 className="text-sm font-semibold text-white/85 flex items-center gap-2">
+          <h2 className="text-sm font-medium text-foreground/85 flex items-center gap-2">
             {title}
-            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${a.chip}`}>{count}</span>
+            <span className={`text-xs px-1.5 py-0.5 rounded border ${a.chip}`}>{count}</span>
           </h2>
-          <p className="text-[10px] text-white/30 font-mono truncate">{subtitle}</p>
+          <p className="text-xs text-foreground/30 truncate">{subtitle}</p>
         </div>
       </header>
 
       {/* Optional control strip (filters) — fixed directly under the header */}
-      {controls && <div className="px-4 py-2 border-b border-white/[0.06] lg:shrink-0">{controls}</div>}
+      {controls && <div className="px-4 py-2 border-b border-foreground/[0.06] lg:shrink-0">{controls}</div>}
 
       {/* Cards — scroll within the column on desktop */}
       <div className="p-3 space-y-3 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
         {count === 0 ? (
-          <div className="px-3 py-10 text-center text-[11px] text-white/30 font-mono leading-relaxed">{empty}</div>
+          <div className="px-3 py-10 text-center text-[13px] text-foreground/30 leading-relaxed">{empty}</div>
         ) : (
           <AnimatePresence initial={false}>{children}</AnimatePresence>
         )}
@@ -1069,7 +1069,7 @@ function FeedCardView({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -40, transition: { duration: 0.18 } }}
-      className="rounded-lg border border-white/[0.07] bg-[#0D0F12] overflow-hidden group"
+      className="rounded-lg border border-foreground/[0.07] bg-background overflow-hidden group"
     >
       {/* Media — organic posts are CLICK-TO-LOAD: cover thumbnail + play button
           in a vertical 9:16 frame; the platform player (TikTok/IG iframe or IG
@@ -1110,16 +1110,16 @@ function FeedCardView({
               // be recovered. The caption bar sits BELOW the centered play button
               // so it's never hidden. The clip still plays via the embed on click.
               <div className="absolute inset-0 bg-gradient-to-br from-[#1b2331] via-[#141a24] to-[#0d1014]">
-                <Flame size={56} className="absolute left-1/2 top-[28%] -translate-x-1/2 -translate-y-1/2 text-white/[0.06]" />
+                <Flame size={56} className="absolute left-1/2 top-[28%] -translate-x-1/2 -translate-y-1/2 text-foreground/[0.06]" />
                 <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 via-black/20 to-transparent">
-                  <div className="text-[10px] font-mono uppercase tracking-wide text-cyan-300/55">{platformLabel}</div>
-                  <div className="truncate text-sm font-medium text-white/85">{handle ?? advertiser}</div>
+                  <div className="text-[10px] font-mono uppercase tracking-wide text-primary/55">{platformLabel}</div>
+                  <div className="truncate text-sm font-medium text-foreground/85">{handle ?? advertiser}</div>
                 </div>
               </div>
             )}
             <div className="absolute inset-0 flex items-center justify-center bg-black/15 group-hover/play:bg-black/30 transition-colors">
-              <span className="flex items-center justify-center w-14 h-14 rounded-full bg-black/55 backdrop-blur border border-white/25 group-hover/play:scale-105 transition-transform">
-                <Play size={22} className="text-white translate-x-0.5" fill="currentColor" />
+              <span className="flex items-center justify-center w-14 h-14 rounded-full bg-black/55 backdrop-blur border border-foreground/25 group-hover/play:scale-105 transition-transform">
+                <Play size={22} className="text-foreground translate-x-0.5" fill="currentColor" />
               </span>
             </div>
           </button>
@@ -1164,16 +1164,16 @@ function FeedCardView({
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             {card.item.itemType === "ad" ? (
-              <Megaphone size={22} className="text-white/15" />
+              <Megaphone size={22} className="text-foreground/15" />
             ) : (
-              <Flame size={22} className="text-white/15" />
+              <Flame size={22} className="text-foreground/15" />
             )}
           </div>
         )}
         {/* format + traction chips */}
         <div className="absolute top-2 left-2 flex items-center gap-1.5 pointer-events-none">
           {format && (
-            <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/60 text-white/70 backdrop-blur">
+            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/60 text-foreground/70 backdrop-blur">
               {format}
             </span>
           )}
@@ -1187,7 +1187,7 @@ function FeedCardView({
               return (
                 <span
                   key={i}
-                  className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/60 text-white/75 backdrop-blur"
+                  className="flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-black/60 text-foreground/75 backdrop-blur"
                 >
                   <TIcon size={9} /> {t.label}
                 </span>
@@ -1201,15 +1201,15 @@ function FeedCardView({
       <div className="p-3 space-y-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${a.dot}`} />
-          <span className="text-[11px] font-medium text-white/75 truncate">{advertiser}</span>
-          {handle && <span className="text-[10px] font-mono text-white/30 truncate">{handle}</span>}
+          <span className="text-[11px] font-medium text-foreground/75 truncate">{advertiser}</span>
+          {handle && <span className="text-xs text-foreground/30 truncate">{handle}</span>}
           <div className="ml-auto shrink-0 flex items-center gap-2">
             {adLink && (
               <a
                 href={adLink}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1 text-[9px] font-mono text-white/30 hover:text-cyan-300 transition-colors"
+                className="flex items-center gap-1 text-[11px] text-foreground/30 hover:text-primary transition-colors"
                 title="View the original ad"
               >
                 <ExternalLink size={11} /> Original ad
@@ -1220,7 +1220,7 @@ function FeedCardView({
                 href={organic.postUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1 text-[9px] font-mono text-white/30 hover:text-cyan-300 transition-colors"
+                className="flex items-center gap-1 text-[11px] text-foreground/30 hover:text-primary transition-colors"
                 title={`View original post on ${platformLabel}`}
               >
                 <ExternalLink size={11} /> {platformLabel}
@@ -1230,7 +1230,7 @@ function FeedCardView({
                 href={sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-white/25 hover:text-white/60 transition-colors"
+                className="text-foreground/25 hover:text-foreground/60 transition-colors"
                 title="Open source"
               >
                 <ArrowUpRight size={13} />
@@ -1239,15 +1239,15 @@ function FeedCardView({
           </div>
         </div>
 
-        {hook && <p className="text-[12px] leading-snug text-white/90 font-medium line-clamp-3">{hook}</p>}
-        {body && <p className="text-[11px] leading-snug text-white/45 line-clamp-3">{body}</p>}
+        {hook && <p className="text-[12px] leading-snug text-foreground/90 font-medium line-clamp-3">{hook}</p>}
+        {body && <p className="text-[11px] leading-snug text-foreground/45 line-clamp-3">{body}</p>}
 
         {item.matchedKeywords && item.matchedKeywords.length > 0 && (
           <div className="flex flex-wrap gap-1 pt-0.5">
             {item.matchedKeywords.slice(0, 4).map((kw, i) => (
               <span
                 key={i}
-                className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.06]"
+                className="text-[11px] px-1.5 py-0.5 rounded bg-foreground/[0.04] text-foreground/40 border border-foreground/[0.06]"
               >
                 {kw}
               </span>
@@ -1260,7 +1260,7 @@ function FeedCardView({
           <button
             onClick={onMakeItMine}
             disabled={disabled}
-            className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-lg text-[11px] font-mono tracking-wide border ${PRIMARY_ACTION_BTN} hover:brightness-125 transition-all disabled:opacity-40`}
+            className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-full text-xs border ${PRIMARY_ACTION_BTN} hover:brightness-125 transition-all disabled:opacity-40`}
           >
             {busy ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={12} />}
             Make it mine
@@ -1268,7 +1268,7 @@ function FeedCardView({
           <button
             onClick={onSkip}
             disabled={disabled}
-            className="w-full flex items-center justify-center px-2.5 py-2 rounded-lg text-[11px] font-mono tracking-wide border border-white/[0.08] bg-white/[0.02] text-white/40 hover:text-white/70 hover:bg-white/[0.05] transition-all disabled:opacity-40"
+            className="w-full flex items-center justify-center px-2.5 py-2 rounded-full text-xs border border-foreground/[0.08] bg-foreground/[0.02] text-foreground/40 hover:text-foreground/70 hover:bg-foreground/[0.05] transition-all disabled:opacity-40"
           >
             Skip
           </button>
@@ -1302,32 +1302,32 @@ function IdeaCardView({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: 40, transition: { duration: 0.18 } }}
-      className="rounded-lg border border-violet-500/15 bg-[#0D0F12] overflow-hidden"
+      className="rounded-lg border border-border bg-background overflow-hidden"
     >
       <div className="p-3 space-y-2">
         <div className="flex items-center gap-2 flex-wrap">
           {idea.format && (
-            <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20">
+            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
               {idea.format}
             </span>
           )}
           {idea.angle && (
-            <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.06]">
+            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-foreground/[0.04] text-foreground/40 border border-foreground/[0.06]">
               {idea.angle}
             </span>
           )}
         </div>
 
-        {idea.title && <h3 className="text-[12px] font-semibold text-white/85">{idea.title}</h3>}
+        {idea.title && <h3 className="text-[12px] font-medium text-foreground/85">{idea.title}</h3>}
         {idea.hook && (
-          <p className="text-[12px] leading-snug text-white/90 font-medium italic">“{idea.hook}”</p>
+          <p className="text-[12px] leading-snug text-foreground/90 font-medium italic">“{idea.hook}”</p>
         )}
-        {idea.concept && <p className="text-[11px] leading-snug text-white/50 line-clamp-4">{idea.concept}</p>}
+        {idea.concept && <p className="text-[11px] leading-snug text-foreground/50 line-clamp-4">{idea.concept}</p>}
 
         {idea.rationale && (
           <div className="flex items-start gap-1.5 pt-0.5">
-            <Lightbulb size={11} className="text-violet-300/60 shrink-0 mt-0.5" />
-            <p className="text-[10px] leading-snug text-white/35 font-mono line-clamp-3">{idea.rationale}</p>
+            <Lightbulb size={11} className="text-muted-foreground shrink-0 mt-0.5" />
+            <p className="text-xs leading-snug text-foreground/35 line-clamp-3">{idea.rationale}</p>
           </div>
         )}
 
@@ -1336,7 +1336,7 @@ function IdeaCardView({
             {idea.sourceRefs.slice(0, 3).map((ref, i) => (
               <span
                 key={i}
-                className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.06]"
+                className="text-[11px] px-1.5 py-0.5 rounded bg-foreground/[0.04] text-foreground/40 border border-foreground/[0.06]"
                 title={ref.note ?? undefined}
               >
                 {ref.ref ?? ref.type ?? "source"}
@@ -1350,7 +1350,7 @@ function IdeaCardView({
           <button
             onClick={onSave}
             disabled={disabled}
-            className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-lg text-[11px] font-mono tracking-wide border ${PRIMARY_ACTION_BTN} hover:brightness-125 transition-all disabled:opacity-40`}
+            className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-full text-xs border ${PRIMARY_ACTION_BTN} hover:brightness-125 transition-all disabled:opacity-40`}
           >
             {busy ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
             Save idea
@@ -1358,7 +1358,7 @@ function IdeaCardView({
           <button
             onClick={onSkip}
             disabled={disabled}
-            className="w-full flex items-center justify-center px-2.5 py-2 rounded-lg text-[11px] font-mono tracking-wide border border-white/[0.08] bg-white/[0.02] text-white/40 hover:text-white/70 hover:bg-white/[0.05] transition-all disabled:opacity-40"
+            className="w-full flex items-center justify-center px-2.5 py-2 rounded-full text-xs border border-foreground/[0.08] bg-foreground/[0.02] text-foreground/40 hover:text-foreground/70 hover:bg-foreground/[0.05] transition-all disabled:opacity-40"
           >
             Skip
           </button>
@@ -1458,15 +1458,15 @@ function BriefModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 10 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-xl border border-white/10 bg-[#0D0F12] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-xl border border-foreground/10 bg-background shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-foreground/[0.06] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Wand2 size={16} className="text-cyan-400" />
-            <h3 className="text-sm font-semibold text-white/90">Creative Brief</h3>
+            <Wand2 size={16} className="text-primary" />
+            <h3 className="text-sm font-medium text-foreground/90">Creative Brief</h3>
           </div>
-          <button onClick={onClose} className="text-white/30 hover:text-white/70 transition-colors">
+          <button onClick={onClose} className="text-foreground/30 hover:text-foreground/70 transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -1474,43 +1474,43 @@ function BriefModal({
         <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
           <div className="flex gap-4">
             {thumb && (
-              <div className="w-24 h-24 rounded-lg overflow-hidden bg-white/[0.03] border border-white/[0.06] shrink-0">
+              <div className="w-24 h-24 rounded-lg overflow-hidden bg-foreground/[0.03] border border-foreground/[0.06] shrink-0">
                 <img src={thumb} alt={brief.advertiserName ?? "reference"} className="w-full h-full object-cover" />
               </div>
             )}
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.05] text-white/60 border border-white/[0.08]">
+                <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-foreground/[0.05] text-foreground/60 border border-foreground/[0.08]">
                   {brief.format}
                 </span>
                 {brief.tractionBadge && (
-                  <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                  <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-ok/10 text-ok border border-ok/20">
                     {brief.tractionBadge}
                   </span>
                 )}
               </div>
               {brief.advertiserName && (
-                <p className="text-[12px] text-white/70 truncate">{brief.advertiserName}</p>
+                <p className="text-[12px] text-foreground/70 truncate">{brief.advertiserName}</p>
               )}
-              {brief.hook && <p className="text-[13px] text-white/90 font-medium leading-snug">{brief.hook}</p>}
+              {brief.hook && <p className="text-[13px] text-foreground/90 font-medium leading-snug">{brief.hook}</p>}
             </div>
           </div>
 
           {body && (
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/30 mb-1">Reference copy</p>
-              <p className="text-[12px] text-white/60 leading-relaxed whitespace-pre-wrap line-clamp-[8]">{body}</p>
+              <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/30 mb-1">Reference copy</p>
+              <p className="text-[12px] text-foreground/60 leading-relaxed whitespace-pre-wrap line-clamp-[8]">{body}</p>
             </div>
           )}
 
           {brief.matchedKeywords.length > 0 && (
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/30 mb-1.5">Matched keywords</p>
+              <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/30 mb-1.5">Matched keywords</p>
               <div className="flex flex-wrap gap-1">
                 {brief.matchedKeywords.slice(0, 8).map((kw, i) => (
                   <span
                     key={i}
-                    className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300/80 border border-cyan-500/20"
+                    className="text-[11px] px-1.5 py-0.5 rounded bg-primary/10 text-primary/80 border border-primary/20"
                   >
                     {kw}
                   </span>
@@ -1519,29 +1519,29 @@ function BriefModal({
             </div>
           )}
 
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 flex items-center gap-2">
-            <ExternalLink size={13} className="text-cyan-400 shrink-0" />
-            <p className="text-[11px] font-mono text-white/50">
-              Recreates in <span className="text-white/80">{isStatic ? "Static Ads Recreator" : "Copy Engine"}</span>
+          <div className="rounded-lg border border-foreground/[0.06] bg-foreground/[0.02] px-3 py-2.5 flex items-center gap-2">
+            <ExternalLink size={13} className="text-primary shrink-0" />
+            <p className="text-[13px] text-foreground/50">
+              Recreates in <span className="text-foreground/80">{isStatic ? "Static Ads Recreator" : "Copy Engine"}</span>
             </p>
           </div>
         </div>
 
         {/* Footer — Add to pipeline vs Recreate now (collects product + angle) */}
-        <div className="px-5 py-4 border-t border-white/[0.06] space-y-3">
+        <div className="px-5 py-4 border-t border-foreground/[0.06] space-y-3">
           {!recreateOpen ? (
             <div className="flex gap-3">
               <button
                 disabled={busy}
                 onClick={addToPipeline}
-                className="flex-1 rounded-lg border border-white/10 py-2.5 text-sm text-white/80 hover:bg-white/5 disabled:opacity-50"
+                className="flex-1 rounded-full border border-foreground/10 py-2.5 text-sm text-foreground/80 hover:bg-foreground/5 disabled:opacity-50"
               >
                 Add to pipeline
               </button>
               <button
                 disabled={busy}
                 onClick={() => setRecreateOpen(true)}
-                className="flex-1 rounded-lg bg-cyan-500 py-2.5 text-sm font-semibold text-black hover:bg-cyan-400 disabled:opacity-50"
+                className="flex-1 rounded-full bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary disabled:opacity-50"
               >
                 Recreate now
               </button>
@@ -1551,7 +1551,7 @@ function BriefModal({
               <select
                 value={productId}
                 onChange={(e) => { setProductId(e.target.value); setAngleName(""); }}
-                className="w-full rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-sm text-white/90"
+                className="w-full rounded-lg bg-black/40 border border-foreground/10 px-3 py-2 text-sm text-foreground/90"
               >
                 <option value="">Select product…</option>
                 {researched.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -1560,7 +1560,7 @@ function BriefModal({
                 value={angleName}
                 onChange={(e) => setAngleName(e.target.value)}
                 disabled={!productId}
-                className="w-full rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-sm text-white/90 disabled:opacity-50"
+                className="w-full rounded-lg bg-black/40 border border-foreground/10 px-3 py-2 text-sm text-foreground/90 disabled:opacity-50"
               >
                 <option value="">Select angle…</option>
                 {angles.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
@@ -1568,7 +1568,7 @@ function BriefModal({
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-sm text-white/90"
+                className="w-full rounded-lg bg-black/40 border border-foreground/10 px-3 py-2 text-sm text-foreground/90"
               >
                 {LANGUAGES.map((lang) => (
                   <option key={lang.code} value={lang.code}>{lang.flag} {lang.label}</option>
@@ -1577,7 +1577,7 @@ function BriefModal({
               <button
                 disabled={busy || !productId || !angleName}
                 onClick={recreateNow}
-                className="w-full rounded-lg bg-cyan-500 py-2.5 text-sm font-semibold text-black hover:bg-cyan-400 disabled:opacity-50"
+                className="w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary disabled:opacity-50"
               >
                 {isStatic ? "Open Static Ads Recreator" : "Open Copy Engine"}
               </button>
@@ -1623,23 +1623,23 @@ function KeywordLane({
 }) {
   return (
     <div className="space-y-1.5">
-      <span className="text-[9px] font-mono uppercase tracking-wider text-white/30">
-        {label} <span className="text-white/20">({items.length})</span>
+      <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/30">
+        {label} <span className="text-foreground/20">({items.length})</span>
       </span>
       <div className="flex flex-wrap gap-1">
-        {items.length === 0 && <span className="text-[10px] font-mono text-white/20 italic">none</span>}
+        {items.length === 0 && <span className="text-xs text-foreground/20 italic">none</span>}
         {items.map((kw) => {
           const isRemoving = removing === `${lane}:${kw}`;
           return (
             <span
               key={kw}
-              className="group flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.04] border border-white/[0.06] text-white/70"
+              className="group flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md text-xs bg-foreground/[0.04] border border-foreground/[0.06] text-foreground/70"
             >
               {kw}
               <button
                 onClick={() => onRemove(kw)}
                 disabled={isRemoving}
-                className="text-white/30 hover:text-rose-300 disabled:opacity-50"
+                className="text-foreground/30 hover:text-destructive disabled:opacity-50"
                 aria-label={`Remove ${kw}`}
               >
                 {isRemoving ? <Loader2 size={10} className="animate-spin" /> : <X size={11} />}
@@ -1660,12 +1660,12 @@ function KeywordLane({
           }}
           placeholder={`Add ${lane} keyword…`}
           disabled={busyLane === lane}
-          className="flex-1 bg-[#0D0F12] border border-white/[0.08] rounded-md px-2 py-1 text-[10px] font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50"
+          className="flex-1 bg-background border border-foreground/[0.08] rounded-lg px-2 py-1 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50"
         />
         <button
           onClick={onAdd}
           disabled={busyLane === lane || !input.trim()}
-          className="flex items-center justify-center w-6 h-6 rounded-md border border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/80 disabled:opacity-40"
+          className="flex items-center justify-center w-6 h-6 rounded-full border border-foreground/[0.08] bg-foreground/[0.02] text-foreground/50 hover:text-foreground/80 disabled:opacity-40"
           aria-label={`Add ${lane} keyword`}
         >
           {busyLane === lane ? <Loader2 size={11} className="animate-spin" /> : <Plus size={12} />}
@@ -1776,17 +1776,17 @@ function KeywordManager({ brandId, onNotice }: { brandId: string; onNotice: (n: 
   const total = (terms?.ad.length ?? 0) + (terms?.organic.length ?? 0);
 
   return (
-    <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 space-y-3">
+    <div className="rounded-lg border border-foreground/[0.06] bg-foreground/[0.02] p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">Search keywords</span>
+        <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">Search keywords</span>
         <div className="flex items-center gap-2">
-          {!loading && <span className="text-[10px] font-mono text-white/25">{total} term{total === 1 ? "" : "s"}</span>}
+          {!loading && <span className="text-xs text-foreground/25">{total} term{total === 1 ? "" : "s"}</span>}
           {!loading && total > 0 && !confirmRegen && (
             <button
               onClick={() => setConfirmRegen(true)}
               disabled={regenerating}
               title="Re-extract all keywords with the latest prompt (discards manual edits)"
-              className="flex items-center gap-1 text-[10px] font-mono text-white/40 hover:text-white/70 disabled:opacity-50"
+              className="flex items-center gap-1 text-xs text-foreground/40 hover:text-foreground/70 disabled:opacity-50"
             >
               {regenerating ? <Loader2 size={10} className="animate-spin" /> : <RefreshCw size={10} />}
               Regenerate
@@ -1795,18 +1795,18 @@ function KeywordManager({ brandId, onNotice }: { brandId: string; onNotice: (n: 
         </div>
       </div>
       {confirmRegen && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/20 bg-amber-500/[0.06] px-2 py-1.5">
-          <span className="text-[10px] font-mono text-amber-200/80">Replace all keywords with a fresh extraction?</span>
+        <div className="flex items-center justify-between gap-2 rounded-md border border-warning/20 bg-warning/[0.06] px-2 py-1.5">
+          <span className="text-xs text-warning/80">Replace all keywords with a fresh extraction?</span>
           <div className="flex items-center gap-1">
             <button
               onClick={() => void handleRegenerate()}
-              className="px-2 py-0.5 rounded text-[10px] font-mono text-amber-100 bg-amber-500/15 hover:bg-amber-500/25"
+              className="px-2 py-0.5 rounded-full text-xs text-warning bg-warning/15 hover:bg-warning/25"
             >
               Yes
             </button>
             <button
               onClick={() => setConfirmRegen(false)}
-              className="px-2 py-0.5 rounded text-[10px] font-mono text-white/50 hover:text-white/80"
+              className="px-2 py-0.5 rounded-full text-xs text-foreground/50 hover:text-foreground/80"
             >
               Cancel
             </button>
@@ -1815,24 +1815,24 @@ function KeywordManager({ brandId, onNotice }: { brandId: string; onNotice: (n: 
       )}
 
       {loading ? (
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-white/30">
+        <div className="flex items-center gap-1.5 text-xs text-foreground/30">
           <Loader2 size={11} className="animate-spin" /> Loading…
         </div>
       ) : total === 0 && !terms?.hasKeywordSets && !generating ? (
         <div className="space-y-2">
-          <p className="text-[10px] text-white/30 font-mono leading-relaxed">
+          <p className="text-xs text-foreground/30 leading-relaxed">
             No keywords yet. Generate them from this brand's angles — LLM only, no ad credits used.
           </p>
           <button
             onClick={() => void handleGenerate()}
             disabled={generating}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono tracking-wide border border-cyan-500/20 bg-cyan-500/[0.06] text-cyan-200/80 hover:text-cyan-100 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs border border-primary/20 bg-primary/[0.06] text-primary/80 hover:text-primary transition-all disabled:opacity-50"
           >
             <Sparkles size={12} /> Generate keywords
           </button>
         </div>
       ) : generating && total === 0 ? (
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-cyan-300/80">
+        <div className="flex items-center gap-1.5 text-xs text-primary/80">
           <Loader2 size={11} className="animate-spin" /> Generating keywords from angles…
         </div>
       ) : (
@@ -1859,7 +1859,7 @@ function KeywordManager({ brandId, onNotice }: { brandId: string; onNotice: (n: 
             busyLane={busyLane}
             removing={removing}
           />
-          <p className="text-[9px] text-white/20 font-mono leading-relaxed">
+          <p className="text-[11px] text-foreground/20 leading-relaxed">
             These are the exact terms the next pull searches. Edits persist and survive re-extraction.
           </p>
         </>
@@ -1985,24 +1985,24 @@ function SetupPanel({
   }
 
   return (
-    <div className="mb-5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 grid gap-5 md:grid-cols-2">
+    <div className="mb-5 rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] p-4 grid gap-5 md:grid-cols-2">
       {/* Niche + signal */}
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <Radar size={13} className="text-cyan-400" />
-          <h3 className="text-[11px] font-mono uppercase tracking-wider text-white/50">Niche &amp; signal</h3>
+          <Radar size={13} className="text-primary" />
+          <h3 className="text-[11px] font-mono uppercase tracking-wider text-foreground/50">Niche &amp; signal</h3>
         </div>
-        <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 space-y-1.5">
+        <div className="rounded-lg border border-foreground/[0.06] bg-foreground/[0.02] px-3 py-2.5 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-white/40 font-mono">Niche</span>
-            <span className="text-[12px] text-white/80 flex items-center gap-1.5">
+            <span className="text-[13px] text-foreground/40">Niche</span>
+            <span className="text-[12px] text-foreground/80 flex items-center gap-1.5">
               {nicheLabel ? (
                 <>
                   {nicheLabel}
-                  {niche?.seeded && <span className="text-[9px] text-emerald-400/70 font-mono">seeded</span>}
+                  {niche?.seeded && <span className="text-[11px] text-ok/70">seeded</span>}
                 </>
               ) : bootstrapping ? (
-                <span className="flex items-center gap-1.5 text-cyan-300/80">
+                <span className="flex items-center gap-1.5 text-primary/80">
                   <Loader2 size={11} className="animate-spin" /> Auto-detecting…
                 </span>
               ) : (
@@ -2011,8 +2011,8 @@ function SetupPanel({
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-white/40 font-mono">Keyword sets</span>
-            <span className="text-[12px] text-white/80">{keywordSetCount ?? 0} angle{keywordSetCount === 1 ? "" : "s"}</span>
+            <span className="text-[13px] text-foreground/40">Keyword sets</span>
+            <span className="text-[12px] text-foreground/80">{keywordSetCount ?? 0} angle{keywordSetCount === 1 ? "" : "s"}</span>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -2020,7 +2020,7 @@ function SetupPanel({
             onClick={() => void onGenerateSetup()}
             disabled={bootstrapping}
             title="Auto-generate niche, competitors and angle keywords in one go — ready to tweak, then pull"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono tracking-wide border border-cyan-500/40 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs border border-primary bg-primary text-primary-foreground hover:bg-primary/90 transition-all disabled:opacity-50"
           >
             {bootstrapping ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
             {bootstrapping ? "Generating setup…" : "Generate setup"}
@@ -2028,7 +2028,7 @@ function SetupPanel({
           <button
             onClick={() => void handleRank()}
             disabled={ranking}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono tracking-wide border border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/80 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs border border-foreground/[0.08] bg-foreground/[0.02] text-foreground/50 hover:text-foreground/80 transition-all disabled:opacity-50"
           >
             {ranking ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
             Re-rank feed
@@ -2037,14 +2037,14 @@ function SetupPanel({
             onClick={() => void handleRedetect()}
             disabled={redetecting}
             title="Re-classify this brand's niche from its products & research"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono tracking-wide border border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/80 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs border border-foreground/[0.08] bg-foreground/[0.02] text-foreground/50 hover:text-foreground/80 transition-all disabled:opacity-50"
           >
             {redetecting ? <Loader2 size={12} className="animate-spin" /> : <Radar size={12} />}
             Re-detect niche
           </button>
         </div>
-        <p className="text-[10px] text-white/25 font-mono leading-relaxed">
-          Hit <span className="text-cyan-300/70">Generate setup</span> to auto-fill niche, competitors &amp; angle keywords, then tweak them below — they sharpen which ads &amp; posts rank into your feed.
+        <p className="text-xs text-foreground/25 leading-relaxed">
+          Hit <span className="text-primary/70">Generate setup</span> to auto-fill niche, competitors &amp; angle keywords, then tweak them below — they sharpen which ads &amp; posts rank into your feed.
         </p>
 
         <KeywordManager brandId={brandId} onNotice={onNotice} />
@@ -2054,14 +2054,14 @@ function SetupPanel({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Megaphone size={13} className="text-indigo-300" />
-            <h3 className="text-[11px] font-mono uppercase tracking-wider text-white/50">
+            <Megaphone size={13} className="text-muted-foreground" />
+            <h3 className="text-[11px] font-mono uppercase tracking-wider text-foreground/50">
               Competitor watchlist
-              <span className="ml-1.5 text-white/30">({active.length})</span>
+              <span className="ml-1.5 text-foreground/30">({active.length})</span>
             </h3>
           </div>
           {bootstrapping && (
-            <span className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-mono tracking-wide border border-indigo-500/20 bg-indigo-500/[0.06] text-indigo-200/80">
+            <span className="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs border border-border bg-muted text-muted-foreground">
               <Loader2 size={11} className="animate-spin" /> Auto-researching…
             </span>
           )}
@@ -2076,7 +2076,7 @@ function SetupPanel({
               if (e.key === "Enter") void handleAdd();
             }}
             placeholder="Competitor name"
-            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.08] text-[11px] text-white/80 placeholder:text-white/25 focus:outline-none focus:border-cyan-500/40"
+            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-foreground/[0.03] border border-foreground/[0.08] text-xs text-foreground/80 placeholder:text-foreground/25 focus:outline-none focus:border-primary/40"
           />
           <input
             value={newFb}
@@ -2085,12 +2085,12 @@ function SetupPanel({
               if (e.key === "Enter") void handleAdd();
             }}
             placeholder="FB page URL (optional)"
-            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.08] text-[11px] text-white/80 placeholder:text-white/25 focus:outline-none focus:border-cyan-500/40"
+            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-foreground/[0.03] border border-foreground/[0.08] text-xs text-foreground/80 placeholder:text-foreground/25 focus:outline-none focus:border-primary/40"
           />
           <button
             onClick={() => void handleAdd()}
             disabled={adding || !newName.trim()}
-            className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 transition-all disabled:opacity-40"
+            className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-all disabled:opacity-40"
             title="Add competitor"
           >
             {adding ? <Loader2 size={13} className="animate-spin" /> : <Plus size={14} />}
@@ -2100,7 +2100,7 @@ function SetupPanel({
         {/* List */}
         <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
           {active.length === 0 && archived.length === 0 ? (
-            <p className="text-[11px] text-white/30 font-mono py-3 text-center">
+            <p className="text-[13px] text-foreground/30 py-3 text-center">
               {bootstrapping ? "Auto-researching competitors…" : "No competitors yet — add one above."}
             </p>
           ) : (
@@ -2116,7 +2116,7 @@ function SetupPanel({
               ))}
               {archived.length > 0 && (
                 <>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-white/20 px-1 pt-2 flex items-center gap-1">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-foreground/20 px-1 pt-2 flex items-center gap-1">
                     <ChevronDown size={10} /> Archived ({archived.length})
                   </div>
                   {archived.map((c) => (
@@ -2152,20 +2152,20 @@ function CompetitorRow({
   const dimmed = c.status !== "active";
   return (
     <div
-      className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-white/[0.05] bg-white/[0.02] ${
+      className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-foreground/[0.05] bg-foreground/[0.02] ${
         dimmed ? "opacity-50" : ""
       }`}
     >
-      <span className="text-[11px] text-white/75 truncate flex-1 min-w-0">{c.name}</span>
+      <span className="text-[11px] text-foreground/75 truncate flex-1 min-w-0">{c.name}</span>
       {c.source === "auto" && (
-        <span className="text-[8px] font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-indigo-500/10 text-indigo-300/70 border border-indigo-500/20 shrink-0">
+        <span className="text-[8px] font-mono uppercase tracking-wider px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">
           auto
         </span>
       )}
       <button
         onClick={onArchive}
         disabled={busy}
-        className="shrink-0 text-white/25 hover:text-amber-300 transition-colors disabled:opacity-40"
+        className="shrink-0 text-foreground/25 hover:text-warning transition-colors disabled:opacity-40"
         title={dimmed ? "Reactivate" : "Archive"}
       >
         {busy ? <Loader2 size={12} className="animate-spin" /> : <Archive size={12} />}
@@ -2173,7 +2173,7 @@ function CompetitorRow({
       <button
         onClick={onDelete}
         disabled={busy}
-        className="shrink-0 text-white/25 hover:text-rose-400 transition-colors disabled:opacity-40"
+        className="shrink-0 text-foreground/25 hover:text-destructive transition-colors disabled:opacity-40"
         title="Delete"
       >
         <Trash2 size={12} />
@@ -2196,12 +2196,12 @@ function GuardPanel({
   body: string;
 }) {
   return (
-    <div className="max-w-xl mx-auto mt-10 rounded-xl border border-white/[0.06] bg-white/[0.02] px-6 py-8 text-center">
-      <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-4">
-        <Icon size={20} className="text-white/30" />
+    <div className="max-w-xl mx-auto mt-10 rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] px-6 py-8 text-center">
+      <div className="w-12 h-12 rounded-xl bg-foreground/[0.03] border border-foreground/[0.06] flex items-center justify-center mx-auto mb-4">
+        <Icon size={20} className="text-foreground/30" />
       </div>
-      <h2 className="text-sm font-semibold text-white/80">{title}</h2>
-      <p className="text-xs text-white/40 mt-2 leading-relaxed font-mono">{body}</p>
+      <h2 className="text-sm font-medium text-foreground/80">{title}</h2>
+      <p className="text-[13px] text-foreground/40 mt-2 leading-relaxed">{body}</p>
     </div>
   );
 }

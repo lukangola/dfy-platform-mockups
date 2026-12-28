@@ -55,28 +55,28 @@ function Donut({ title, slices, tax, dim, products }: { title: string; slices: A
   const color = (v: string) => colorOf(tax, dim, v, products);
   return (
     <div className={`${cardCls} p-3`}>
-      <div className="text-[11px] font-mono text-white/70 mb-1">{title}</div>
+      <div className="text-[13px] text-foreground/70 mb-1">{title}</div>
       <div className="relative h-36">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={slices} dataKey="count" nameKey="value" innerRadius={42} outerRadius={62} stroke="#0D0F12" strokeWidth={2} isAnimationActive={false}>
+            <Pie data={slices} dataKey="count" nameKey="value" innerRadius={42} outerRadius={62} stroke="var(--background)" strokeWidth={2} isAnimationActive={false}>
               {slices.map((s) => <Cell key={s.value} fill={color(s.value)} />)}
             </Pie>
             <Tooltip content={({ active, payload }) => {
               const p = active && payload?.[0] ? (payload[0].payload as { value: string; count: number }) : null;
-              return p ? <div className="rounded-md border border-white/[0.1] bg-[#1A1D23] px-2.5 py-1.5 text-[11px] font-mono text-white/80">{label(p.value)}: {p.count} ({pc(total ? p.count / total : 0)})</div> : null;
+              return p ? <div className="rounded-md border border-foreground/[0.1] bg-card px-2.5 py-1.5 text-[13px] text-foreground/80">{label(p.value)}: {p.count} ({pc(total ? p.count / total : 0)})</div> : null;
             }} />
           </PieChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <div className="text-lg font-semibold text-white/85">{total}</div><div className="text-[9px] font-mono text-white/35">total</div>
+          <div className="text-lg font-display font-medium tracking-tight text-foreground/85">{total}</div><div className="text-[11px] text-foreground/35">total</div>
         </div>
       </div>
       <div className="mt-2 space-y-0.5">
         {slices.map((s) => (
-          <div key={s.value} className="flex items-center gap-1.5 text-[10px] font-mono text-white/60">
+          <div key={s.value} className="flex items-center gap-1.5 text-xs text-foreground/60">
             <span className="inline-block h-2 w-2 rounded-sm" style={{ background: color(s.value) }} />
-            <span className="truncate">{label(s.value)}</span><span className="ml-auto text-white/40">{s.count}</span>
+            <span className="truncate">{label(s.value)}</span><span className="ml-auto text-foreground/40">{s.count}</span>
           </div>
         ))}
       </div>
@@ -89,13 +89,13 @@ function LaunchMixView({ list, tax, products, from }: { list: TaggedCreative[]; 
   const [week, setWeek] = useState<string>("");
   const w = weeks.includes(week) ? week : weeks[0] ?? "";
   const mix = useMemo(() => (w ? launchMix(list, w) : null), [list, w]);
-  if (!mix) return <p className="text-xs font-mono text-white/45">No creative had its first spend in the selected date range.</p>;
+  if (!mix) return <p className="text-[13px] text-foreground/45">No creative had its first spend in the selected date range.</p>;
   return (
     <div className="space-y-3">
-      <label className="inline-flex items-center gap-2 text-[11px] font-mono text-white/55">
+      <label className="inline-flex items-center gap-2 text-[13px] text-foreground/55">
         Week of
         <select className={selectCls} value={w} onChange={(e) => setWeek(e.target.value)}>{weeks.map((x) => <option key={x} value={x}>{x}</option>)}</select>
-        <span className="text-white/40">{mix.launched} creatives launched (counted, not weighted by spend)</span>
+        <span className="text-foreground/40">{mix.launched} creatives launched (counted, not weighted by spend)</span>
       </label>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {LAUNCH_DIMS.map((d) => <Donut key={d} title={dimLabel(d)} slices={mix.slices[d]} tax={tax} dim={d} products={products} />)}
@@ -112,22 +112,22 @@ function Names({ list, tax }: { list: TaggedCreative[]; tax: Taxonomy }) {
   const sheet = useMemo(() => renameSheet(list, (pl) => productCodeOf(tax, pl)), [list, tax]);
   return (
     <div className={`${cardCls} p-4 space-y-3`}>
-      <p className="text-[11px] font-mono text-white/60">
-        Pattern: <span className="text-white/80">ID_PRODUCT_ANGLE-SUBANGLE_PROFILE_LEVEL_STRUCTURE_FORMAT_CREATOR_STRATEGIST-EDITOR_HOOK_ORIGIN</span>. X means unknown. This is a preview: strategist, editor and the renaming itself come in the next phases.
+      <p className="text-[13px] text-foreground/60">
+        Pattern: <span className="text-foreground/80">ID_PRODUCT_ANGLE-SUBANGLE_PROFILE_LEVEL_STRUCTURE_FORMAT_CREATOR_STRATEGIST-EDITOR_HOOK_ORIGIN</span>. X means unknown. This is a preview: strategist, editor and the renaming itself come in the next phases.
       </p>
-      {!sheet.length ? <p className="text-[11px] font-mono text-white/40">No analysed, active ad in this selection yet.</p> : (
-        <div className="overflow-x-auto max-h-80 overflow-y-auto border border-white/[0.06] rounded">
+      {!sheet.length ? <p className="text-[13px] text-foreground/40">No analysed, active ad in this selection yet.</p> : (
+        <div className="overflow-x-auto max-h-80 overflow-y-auto border border-foreground/[0.06] rounded">
           <table className="w-full text-left">
-            <thead><tr className="border-b border-white/[0.06]"><th className={thCls}>Current name</th><th className={thCls}>New name</th></tr></thead>
+            <thead><tr className="border-b border-foreground/[0.06]"><th className={thCls}>Current name</th><th className={thCls}>New name</th></tr></thead>
             <tbody className={bodyCls}>
               {sheet.slice(0, NAMES_SHOWN).map((r) => (
-                <tr key={r.adId} className="border-b border-white/[0.04]"><td className={`${tdCls} text-white/55`}>{r.oldName}</td><td className={`${tdCls} text-white/85`}>{r.newName}</td></tr>
+                <tr key={r.adId} className="border-b border-foreground/[0.04]"><td className={`${tdCls} text-foreground/55`}>{r.oldName}</td><td className={`${tdCls} text-foreground/85`}>{r.newName}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      {sheet.length > NAMES_SHOWN && <p className="text-[11px] font-mono text-white/40">The first {NAMES_SHOWN} of {num(sheet.length)} active ads.</p>}
+      {sheet.length > NAMES_SHOWN && <p className="text-[13px] text-foreground/40">The first {NAMES_SHOWN} of {num(sheet.length)} active ads.</p>}
     </div>
   );
 }

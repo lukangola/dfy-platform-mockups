@@ -89,11 +89,11 @@ const STEPS = ["Product & Angle", "Select References", "Review Recreations", "Ex
 
 function StatusBadge({ status }: { status: "generating" | "failed" | UserStatus }) {
   const styles: Record<string, string> = {
-    approved: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-    pending: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-    rejected: "bg-rose-500/15 text-rose-400 border-rose-500/30",
-    generating: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
-    failed: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+    approved: "bg-ok/15 text-ok border-ok/30",
+    pending: "bg-primary/15 text-primary border-primary/30",
+    rejected: "bg-destructive/15 text-destructive border-destructive/30",
+    generating: "bg-primary/15 text-primary border-primary/30",
+    failed: "bg-destructive/15 text-destructive border-destructive/30",
   };
   const label = status === "generating" ? "Generating..." : status;
   return (
@@ -976,21 +976,21 @@ export default function StaticAdsAppPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ color: "#E2E8F0" }}>
+    <div className="min-h-screen flex flex-col" style={{ color: "var(--foreground)" }}>
       {/* Top Bar */}
-      <header className="h-12 border-b border-white/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "#0D0F12" }}>
+      <header className="h-12 border-b border-foreground/[0.06] flex items-center px-4 gap-4 shrink-0" style={{ background: "var(--background)" }}>
         <Link href="/workspace/apps">
-          <button className="flex items-center gap-2 text-white/40 hover:text-cyan-400 transition-colors text-sm">
+          <button className="flex items-center gap-2 text-foreground/40 hover:text-primary transition-colors text-sm">
             <ArrowLeft size={14} />
-            <span className="font-mono text-xs">APPS</span>
+            <span className=" text-[13px]">APPS</span>
           </button>
         </Link>
-        <div className="w-px h-5 bg-white/10" />
+        <div className="w-px h-5 bg-foreground/10" />
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded bg-amber-500/20 flex items-center justify-center">
-            <ImagePlus size={12} className="text-amber-400" />
+          <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center">
+            <ImagePlus size={12} className="text-primary" />
           </div>
-          <span className="font-mono text-xs text-white/60 tracking-wider">STATIC ADS RECREATOR</span>
+          <span className=" text-[13px] text-foreground/60">STATIC ADS RECREATOR</span>
         </div>
 
         {/* Step Indicator */}
@@ -1002,25 +1002,25 @@ export default function StaticAdsAppPage() {
               className="flex items-center gap-1.5 group"
             >
               <div
-                className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-mono font-bold transition-all ${
+                className={`w-6 h-6 rounded flex items-center justify-center text-xs font-semibold transition-all ${
                   i === currentStep
-                    ? "bg-amber-500/20 text-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.3)]"
+                    ? "bg-primary/20 text-primary shadow-[0_0_12px_rgba(200,242,90,0.3)]"
                     : i < currentStep
-                    ? "bg-emerald-500/15 text-emerald-400"
-                    : "bg-white/5 text-white/30"
+                    ? "bg-ok/15 text-ok"
+                    : "bg-foreground/5 text-foreground/30"
                 }`}
               >
                 {i < currentStep ? <Check size={10} /> : i + 1}
               </div>
               <span
-                className={`text-[10px] font-mono tracking-wider hidden md:block ${
-                  i === currentStep ? "text-amber-400" : "text-white/30"
+                className={`text-xs hidden md:block ${
+                  i === currentStep ? "text-primary" : "text-foreground/30"
                 }`}
               >
                 {step}
               </span>
               {i < STEPS.length - 1 && (
-                <ChevronRight size={10} className="text-white/10 mx-1" />
+                <ChevronRight size={10} className="text-foreground/10 mx-1" />
               )}
             </button>
           ))}
@@ -1035,7 +1035,7 @@ export default function StaticAdsAppPage() {
               Not a single <button> because the dismiss X needs its own
               button (nested buttons are invalid HTML). */}
           {resumableJob && activeJobIds.length === 0 && (
-            <div className="mb-4 w-full rounded-md border border-cyan-400/30 bg-cyan-400/10 flex items-stretch">
+            <div className="mb-4 w-full rounded-md border border-primary/30 bg-primary/10 flex items-stretch">
               <button
                 type="button"
                 onClick={() => {
@@ -1047,11 +1047,11 @@ export default function StaticAdsAppPage() {
                     );
                   }
                 }}
-                className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-cyan-400/15 transition-colors rounded-l-md"
+                className="flex-1 min-w-0 p-3 flex items-start gap-2 text-left hover:bg-primary/15 transition-colors rounded-l-md"
               >
-                <RotateCcw size={14} className="text-cyan-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] font-mono text-cyan-200/80 break-words">
-                  <span className="font-medium text-cyan-200">A generation is still running: {resumableJob.title}</span>
+                <RotateCcw size={14} className="text-primary shrink-0 mt-0.5" />
+                <p className="text-[13px] text-primary/80 break-words">
+                  <span className="font-medium text-primary">A generation is still running: {resumableJob.title}</span>
                   {" "}— click to resume this session.
                 </p>
               </button>
@@ -1060,14 +1060,14 @@ export default function StaticAdsAppPage() {
                 aria-label="Dismiss"
                 title="Dismiss"
                 onClick={() => setResumableJob(null)}
-                className="px-3 flex items-center justify-center text-cyan-400/60 hover:text-cyan-200 hover:bg-cyan-400/15 transition-colors rounded-r-md shrink-0"
+                className="px-3 flex items-center justify-center text-primary/60 hover:text-primary hover:bg-primary/15 transition-colors rounded-r-md shrink-0"
               >
                 <X size={14} />
               </button>
             </div>
           )}
           {jobError && (
-            <div className="mb-4 rounded-md border border-rose-500/30 bg-rose-500/5 px-4 py-3 text-[11px] font-mono text-rose-400">
+            <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] text-destructive">
               {jobError}
             </div>
           )}
@@ -1078,62 +1078,62 @@ export default function StaticAdsAppPage() {
             {/* ============================================ */}
             {currentStep === 0 && (
               <motion.div key="product-angle" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="max-w-2xl mx-auto py-12">
-                <h2 className="text-xl font-bold font-mono text-amber-400 mb-2 flex items-center gap-2">
+                <h2 className="text-xl font-medium text-primary mb-2 flex items-center gap-2">
                   <Sparkles size={18} />
                   SELECT PRODUCT & ANGLE
                 </h2>
-                <p className="text-xs text-white/30 mb-8 font-mono">Choose a product, content angle, and language for your static ad recreations.</p>
+                <p className="text-[13px] text-foreground/30 mb-8">Choose a product, content angle, and language for your static ad recreations.</p>
 
                 <div className="space-y-5">
                   {/* Product Selection */}
-                  <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5">
-                    <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3">
+                  <div className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5">
+                    <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3">
                       Select Product
                     </label>
                     <div className="relative">
                       <button
                         onClick={() => setProductDropdownOpen(!productDropdownOpen)}
-                        className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 hover:border-white/[0.15] transition-all text-left"
+                        className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-4 py-3 hover:border-foreground/[0.15] transition-all text-left"
                       >
                         {selectedProduct ? (
                           <>
-                            <div className="w-10 h-10 rounded-lg overflow-hidden border border-white/[0.08] shrink-0 bg-white/[0.02]">
+                            <div className="w-10 h-10 rounded-lg overflow-hidden border border-foreground/[0.08] shrink-0 bg-foreground/[0.02]">
                               {selectedProduct.productImageUrl ? (
                                 <img src={selectedProduct.productImageUrl} alt={selectedProduct.name} className="w-full h-full object-contain" />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">
-                                  <Package size={14} className="text-white/20" />
+                                  <Package size={14} className="text-foreground/20" />
                                 </div>
                               )}
                             </div>
                             <div className="flex-1">
-                              <div className="text-sm text-white/80">{selectedProduct.name}</div>
-                              <div className="text-[10px] font-mono text-white/30">{selectedProduct.category}</div>
+                              <div className="text-sm text-foreground/80">{selectedProduct.name}</div>
+                              <div className="text-xs text-foreground/30">{selectedProduct.category}</div>
                             </div>
                           </>
                         ) : (
                           <>
-                            <div className="w-10 h-10 rounded-lg border border-dashed border-white/[0.12] flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-lg border border-dashed border-foreground/[0.12] flex items-center justify-center shrink-0">
                               {productsLoading ? (
-                                <Loader2 size={14} className="text-white/30 animate-spin" />
+                                <Loader2 size={14} className="text-foreground/30 animate-spin" />
                               ) : (
-                                <Package size={16} className="text-white/20" />
+                                <Package size={16} className="text-foreground/20" />
                               )}
                             </div>
                             <div className="flex-1">
-                              <div className="text-sm text-white/30">
+                              <div className="text-sm text-foreground/30">
                                 {productsLoading ? "Loading products..." :
                                   productsError ? "Failed to load products" :
                                   researchedProducts.length === 0 ? "No researched products yet" :
                                   "Choose a product..."}
                               </div>
-                              <div className="text-[10px] font-mono text-white/15">
+                              <div className="text-xs text-foreground/15">
                                 {productsError ?? "Only researched products available"}
                               </div>
                             </div>
                           </>
                         )}
-                        <ChevronDown size={16} className={`text-white/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`} />
+                        <ChevronDown size={16} className={`text-foreground/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
 
                       <AnimatePresence>
@@ -1142,12 +1142,12 @@ export default function StaticAdsAppPage() {
                             initial={{ opacity: 0, y: -4 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -4 }}
-                            className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-20"
-                            style={{ background: "#1A1D28" }}
+                            className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-20"
+                            style={{ background: "var(--card)" }}
                           >
                             <div className="p-1.5 max-h-64 overflow-auto">
                               {researchedProducts.length === 0 && (
-                                <div className="px-3 py-6 text-center text-[11px] font-mono text-white/30">
+                                <div className="px-3 py-6 text-center text-[13px] text-foreground/30">
                                   No researched products. Add one from the Products page first.
                                 </div>
                               )}
@@ -1157,25 +1157,25 @@ export default function StaticAdsAppPage() {
                                   onClick={() => handleProductSelect(product.id)}
                                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-all ${
                                     selectedProductId === product.id
-                                      ? "bg-amber-500/10 border border-amber-500/20"
-                                      : "hover:bg-white/[0.04] border border-transparent"
+                                      ? "bg-primary/10 border border-primary/20"
+                                      : "hover:bg-foreground/[0.04] border border-transparent"
                                   }`}
                                 >
-                                  <div className="w-9 h-9 rounded-lg overflow-hidden border border-white/[0.06] shrink-0 bg-white/[0.02]">
+                                  <div className="w-9 h-9 rounded-lg overflow-hidden border border-foreground/[0.06] shrink-0 bg-foreground/[0.02]">
                                     {product.productImageUrl ? (
                                       <img src={product.productImageUrl} alt={product.name} className="w-full h-full object-contain" />
                                     ) : (
                                       <div className="w-full h-full flex items-center justify-center">
-                                        <Package size={12} className="text-white/20" />
+                                        <Package size={12} className="text-foreground/20" />
                                       </div>
                                     )}
                                   </div>
                                   <div className="flex-1 min-w-0">
-                                    <div className="text-xs text-white/80 truncate">{product.name}</div>
-                                    <div className="text-[10px] font-mono text-white/30 truncate">{product.category}</div>
+                                    <div className="text-xs text-foreground/80 truncate">{product.name}</div>
+                                    <div className="text-xs text-foreground/30 truncate">{product.category}</div>
                                   </div>
                                   {selectedProductId === product.id && (
-                                    <Check size={14} className="text-amber-400 shrink-0" />
+                                    <Check size={14} className="text-primary shrink-0" />
                                   )}
                                 </button>
                               ))}
@@ -1191,19 +1191,19 @@ export default function StaticAdsAppPage() {
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
-                      className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5"
+                      className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5"
                     >
-                      <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3">
+                      <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3">
                         Content Angle
                       </label>
 
                       <div className="flex gap-2 mb-4">
                         <button
                           onClick={() => setAngleMode("select")}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider transition-all ${
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all ${
                             angleMode === "select"
-                              ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
-                              : "bg-white/[0.03] text-white/30 border border-white/[0.06] hover:text-white/50"
+                              ? "bg-primary/15 text-primary border border-primary/30"
+                              : "bg-foreground/[0.03] text-foreground/30 border border-foreground/[0.06] hover:text-foreground/50"
                           }`}
                         >
                           <Layers size={10} />
@@ -1211,10 +1211,10 @@ export default function StaticAdsAppPage() {
                         </button>
                         <button
                           onClick={() => setAngleMode("custom")}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider transition-all ${
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all ${
                             angleMode === "custom"
-                              ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
-                              : "bg-white/[0.03] text-white/30 border border-white/[0.06] hover:text-white/50"
+                              ? "bg-primary/15 text-primary border border-primary/30"
+                              : "bg-foreground/[0.03] text-foreground/30 border border-foreground/[0.06] hover:text-foreground/50"
                           }`}
                         >
                           <PenLine size={10} />
@@ -1226,13 +1226,13 @@ export default function StaticAdsAppPage() {
                         <div className="relative">
                           <button
                             onClick={() => setAngleDropdownOpen(!angleDropdownOpen)}
-                            className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 hover:border-white/[0.15] transition-all text-left"
+                            className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-4 py-3 hover:border-foreground/[0.15] transition-all text-left"
                           >
-                            <Layers size={14} className="text-white/30 shrink-0" />
-                            <span className={`text-sm flex-1 ${selectedAngle ? "text-white/80" : "text-white/30"}`}>
+                            <Layers size={14} className="text-foreground/30 shrink-0" />
+                            <span className={`text-sm flex-1 ${selectedAngle ? "text-foreground/80" : "text-foreground/30"}`}>
                               {selectedAngle || "Select an angle from product research..."}
                             </span>
-                            <ChevronDown size={16} className={`text-white/30 transition-transform ${angleDropdownOpen ? "rotate-180" : ""}`} />
+                            <ChevronDown size={16} className={`text-foreground/30 transition-transform ${angleDropdownOpen ? "rotate-180" : ""}`} />
                           </button>
 
                           <AnimatePresence>
@@ -1241,12 +1241,12 @@ export default function StaticAdsAppPage() {
                                 initial={{ opacity: 0, y: -4 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -4 }}
-                                className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-20"
-                                style={{ background: "#1A1D28" }}
+                                className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-20"
+                                style={{ background: "var(--card)" }}
                               >
                                 <div className="p-1.5 max-h-64 overflow-auto">
                                   {contentAngles.length === 0 && (
-                                    <div className="px-3 py-6 text-center text-[11px] font-mono text-white/30">
+                                    <div className="px-3 py-6 text-center text-[13px] text-foreground/30">
                                       No angles extracted for this product yet.
                                     </div>
                                   )}
@@ -1256,15 +1256,15 @@ export default function StaticAdsAppPage() {
                                       onClick={() => { setSelectedAngle(angle.name); setAngleDropdownOpen(false); }}
                                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-all ${
                                         selectedAngle === angle.name
-                                          ? "bg-amber-500/10 border border-amber-500/20"
-                                          : "hover:bg-white/[0.04] border border-transparent"
+                                          ? "bg-primary/10 border border-primary/20"
+                                          : "hover:bg-foreground/[0.04] border border-transparent"
                                       }`}
                                     >
-                                      <div className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-mono font-bold bg-white/[0.05] text-white/30 shrink-0">
+                                      <div className="w-5 h-5 rounded flex items-center justify-center text-xs font-semibold bg-foreground/[0.05] text-foreground/30 shrink-0">
                                         {i + 1}
                                       </div>
-                                      <span className="text-xs text-white/70 flex-1">{angle.name}</span>
-                                      {selectedAngle === angle.name && <Check size={12} className="text-amber-400 shrink-0 ml-auto" />}
+                                      <span className="text-xs text-foreground/70 flex-1">{angle.name}</span>
+                                      {selectedAngle === angle.name && <Check size={12} className="text-primary shrink-0 ml-auto" />}
                                     </button>
                                   ))}
                                 </div>
@@ -1273,14 +1273,14 @@ export default function StaticAdsAppPage() {
                           </AnimatePresence>
                         </div>
                       ) : (
-                        <div className="flex items-start gap-2 bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3">
-                          <PenLine size={14} className="text-white/30 mt-0.5 shrink-0" />
+                        <div className="flex items-start gap-2 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-4 py-3">
+                          <PenLine size={14} className="text-foreground/30 mt-0.5 shrink-0" />
                           <textarea
                             rows={2}
                             value={customAngle}
                             onChange={(e) => setCustomAngle(e.target.value)}
                             placeholder="Describe your specific angle, e.g. 'Focus on the 24K gold ingredient as a luxury differentiator against drugstore alternatives'"
-                            className="bg-transparent text-sm text-white/80 placeholder:text-white/20 outline-none flex-1 resize-none text-xs leading-relaxed"
+                            className="bg-transparent text-sm text-foreground/80 placeholder:text-foreground/20 outline-none flex-1 resize-none text-xs leading-relaxed"
                           />
                         </div>
                       )}
@@ -1292,23 +1292,23 @@ export default function StaticAdsAppPage() {
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
-                      className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5"
+                      className="rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] p-5"
                     >
-                      <label className="text-[10px] font-mono text-white/40 uppercase tracking-widest block mb-3 flex items-center gap-1.5">
+                      <label className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest block mb-3 flex items-center gap-1.5">
                         <Globe size={10} />
                         Output Language
                       </label>
                       <div className="relative">
                         <button
                           onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                          className="w-full flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 hover:border-white/[0.15] transition-all text-left"
+                          className="w-full flex items-center gap-3 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-4 py-3 hover:border-foreground/[0.15] transition-all text-left"
                         >
                           <span className="text-lg shrink-0">{selectedLang?.flag}</span>
                           <div className="flex-1">
-                            <div className="text-sm text-white/80">{selectedLang?.label}</div>
-                            <div className="text-[10px] font-mono text-white/30">Text overlays and copy will be generated in this language</div>
+                            <div className="text-sm text-foreground/80">{selectedLang?.label}</div>
+                            <div className="text-xs text-foreground/30">Text overlays and copy will be generated in this language</div>
                           </div>
-                          <ChevronDown size={16} className={`text-white/30 transition-transform ${langDropdownOpen ? "rotate-180" : ""}`} />
+                          <ChevronDown size={16} className={`text-foreground/30 transition-transform ${langDropdownOpen ? "rotate-180" : ""}`} />
                         </button>
 
                         <AnimatePresence>
@@ -1317,8 +1317,8 @@ export default function StaticAdsAppPage() {
                               initial={{ opacity: 0, y: -4 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -4 }}
-                              className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-20"
-                              style={{ background: "#1A1D28" }}
+                              className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-20"
+                              style={{ background: "var(--card)" }}
                             >
                               <div className="p-1.5 max-h-64 overflow-auto">
                                 {LANGUAGES.map((lang) => (
@@ -1327,13 +1327,13 @@ export default function StaticAdsAppPage() {
                                     onClick={() => { setSelectedLanguage(lang.code); setLangDropdownOpen(false); }}
                                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-all ${
                                       selectedLanguage === lang.code
-                                        ? "bg-amber-500/10 border border-amber-500/20"
-                                        : "hover:bg-white/[0.04] border border-transparent"
+                                        ? "bg-primary/10 border border-primary/20"
+                                        : "hover:bg-foreground/[0.04] border border-transparent"
                                     }`}
                                   >
                                     <span className="text-base shrink-0">{lang.flag}</span>
-                                    <span className="text-xs text-white/70 flex-1">{lang.label}</span>
-                                    {selectedLanguage === lang.code && <Check size={12} className="text-amber-400 shrink-0" />}
+                                    <span className="text-xs text-foreground/70 flex-1">{lang.label}</span>
+                                    {selectedLanguage === lang.code && <Check size={12} className="text-primary shrink-0" />}
                                   </button>
                                 ))}
                               </div>
@@ -1348,15 +1348,15 @@ export default function StaticAdsAppPage() {
                   <button
                     onClick={() => selectedProductId && activeAngle && setCurrentStep(1)}
                     disabled={!selectedProductId || !activeAngle}
-                    className={`w-full py-3.5 rounded-lg font-mono text-sm font-bold tracking-wider uppercase transition-all ${
+                    className={`w-full py-3.5 rounded-lg text-sm font-medium transition-all ${
                       selectedProductId && activeAngle ? "cursor-pointer" : "opacity-40 cursor-not-allowed"
                     }`}
                     style={{
                       background: selectedProductId && activeAngle
-                        ? "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)"
+                        ? "linear-gradient(135deg, var(--primary) 0%, #D97706 100%)"
                         : "rgba(255,255,255,0.05)",
-                      color: selectedProductId && activeAngle ? "#0D0F12" : "rgba(255,255,255,0.3)",
-                      boxShadow: selectedProductId && activeAngle ? "0 0 20px rgba(245,158,11,0.3)" : "none",
+                      color: selectedProductId && activeAngle ? "var(--background)" : "rgba(255,255,255,0.3)",
+                      boxShadow: selectedProductId && activeAngle ? "none" : "none",
                     }}
                   >
                     Next: Select References
@@ -1372,21 +1372,21 @@ export default function StaticAdsAppPage() {
               <motion.div key="references" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="max-w-5xl mx-auto py-8">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h2 className="text-lg font-bold font-mono text-amber-400 flex items-center gap-2">
+                    <h2 className="text-lg font-medium text-primary flex items-center gap-2">
                       <Eye size={16} />
                       SELECT REFERENCES
                     </h2>
-                    <p className="text-xs text-white/30 mt-1 font-mono">
-                      Choose from the library or upload your own ad references to recreate. {selectedRefs.size > 0 && <span className="text-amber-400">{selectedRefs.size} selected</span>}
+                    <p className="text-[13px] text-foreground/30 mt-1">
+                      Choose from the library or upload your own ad references to recreate. {selectedRefs.size > 0 && <span className="text-primary">{selectedRefs.size} selected</span>}
                     </p>
                   </div>
                   <button
                     onClick={handleRecreate}
                     disabled={selectedRefs.size === 0 || activeJobIds.length > 0}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs transition-all ${
                       selectedRefs.size > 0 && activeJobIds.length === 0
-                        ? "bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer"
-                        : "bg-white/[0.03] text-white/20 border border-white/[0.06] cursor-not-allowed"
+                        ? "bg-primary text-primary-foreground border border-primary hover:bg-primary/90 cursor-pointer"
+                        : "bg-foreground/[0.03] text-foreground/20 border border-foreground/[0.06] cursor-not-allowed"
                     }`}
                   >
                     <Sparkles size={12} />
@@ -1395,14 +1395,14 @@ export default function StaticAdsAppPage() {
                 </div>
 
                 {/* Config Summary */}
-                <div className="mb-6 flex items-center gap-3 text-[10px] font-mono text-white/30">
-                  <span className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded px-2.5 py-1.5">
+                <div className="mb-6 flex items-center gap-3 text-xs text-foreground/30">
+                  <span className="flex items-center gap-1.5 bg-foreground/[0.03] border border-foreground/[0.06] rounded px-2.5 py-1.5">
                     <Package size={10} /> {selectedProduct?.name}
                   </span>
-                  <span className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded px-2.5 py-1.5">
+                  <span className="flex items-center gap-1.5 bg-foreground/[0.03] border border-foreground/[0.06] rounded px-2.5 py-1.5">
                     <Layers size={10} /> {activeAngle.length > 40 ? activeAngle.slice(0, 40) + "..." : activeAngle}
                   </span>
-                  <span className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded px-2.5 py-1.5">
+                  <span className="flex items-center gap-1.5 bg-foreground/[0.03] border border-foreground/[0.06] rounded px-2.5 py-1.5">
                     <span className="text-xs">{selectedLang?.flag}</span> {selectedLang?.label}
                   </span>
                 </div>
@@ -1434,18 +1434,18 @@ export default function StaticAdsAppPage() {
                     }}
                     className={`rounded-lg border-2 border-dashed p-6 flex flex-col items-center gap-3 transition-colors cursor-pointer group ${
                       isDraggingOver
-                        ? "border-amber-500/60 bg-amber-500/[0.04]"
-                        : "border-white/[0.08] hover:border-amber-500/30"
+                        ? "border-primary/60 bg-primary/[0.04]"
+                        : "border-foreground/[0.08] hover:border-primary/30"
                     }`}
                     style={{ background: isDraggingOver ? undefined : "rgba(255,255,255,0.01)" }}
                   >
-                    <div className="w-12 h-12 rounded-xl bg-white/[0.04] flex items-center justify-center group-hover:bg-amber-500/10 transition-colors">
-                      <Upload size={20} className="text-white/20 group-hover:text-amber-400 transition-colors" />
+                    <div className="w-12 h-12 rounded-xl bg-foreground/[0.04] flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+                      <Upload size={20} className="text-foreground/20 group-hover:text-primary transition-colors" />
                     </div>
-                    <div className="text-xs font-mono text-white/40 group-hover:text-white/60 transition-colors">
+                    <div className="text-[13px] text-foreground/40 group-hover:text-foreground/60 transition-colors">
                       Drop your own ad references here or click to upload
                     </div>
-                    <div className="text-[10px] font-mono text-white/20">
+                    <div className="text-xs text-foreground/20">
                       PNG, JPG, WEBP · Uploaded refs are deconstructed and saved to the library
                     </div>
                   </div>
@@ -1458,12 +1458,12 @@ export default function StaticAdsAppPage() {
                           key={upload.tempId}
                           className={`rounded-xl border overflow-hidden relative ${
                             upload.status === "failed"
-                              ? "border-rose-500/40"
-                              : "border-amber-500/30"
+                              ? "border-destructive/40"
+                              : "border-primary/30"
                           }`}
-                          style={{ background: "#13161F" }}
+                          style={{ background: "var(--card)" }}
                         >
-                          <div className="aspect-square overflow-hidden bg-white/[0.02]">
+                          <div className="aspect-square overflow-hidden bg-foreground/[0.02]">
                             <img
                               src={upload.previewUrl}
                               alt={upload.filename}
@@ -1473,30 +1473,30 @@ export default function StaticAdsAppPage() {
                           <div className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center gap-2 p-3">
                             {upload.status === "uploading" ? (
                               <>
-                                <Loader2 size={22} className="text-amber-400 animate-spin" />
-                                <div className="text-[10px] font-mono text-amber-300 uppercase tracking-widest">
+                                <Loader2 size={22} className="text-primary animate-spin" />
+                                <div className="text-[10px] font-mono text-primary uppercase tracking-widest">
                                   Uploading…
                                 </div>
                               </>
                             ) : (
                               <>
-                                <X size={20} className="text-rose-400" />
-                                <div className="text-[10px] font-mono text-rose-300 uppercase tracking-widest">
+                                <X size={20} className="text-destructive" />
+                                <div className="text-[10px] font-mono text-destructive uppercase tracking-widest">
                                   Upload Failed
                                 </div>
-                                <div className="text-[9px] font-mono text-white/50 text-center line-clamp-3">
+                                <div className="text-[11px] text-foreground/50 text-center line-clamp-3">
                                   {upload.error}
                                 </div>
                                 <button
                                   onClick={() => dismissPendingUpload(upload.tempId)}
-                                  className="mt-1 text-[9px] font-mono text-white/40 hover:text-white/70 underline"
+                                  className="mt-1 text-xs text-foreground/40 hover:text-foreground/70 underline"
                                 >
                                   Dismiss
                                 </button>
                               </>
                             )}
                           </div>
-                          <div className="px-2 py-1.5 text-[10px] font-mono text-white/40 truncate">
+                          <div className="px-2 py-1.5 text-xs text-foreground/40 truncate">
                             {upload.filename}
                           </div>
                         </div>
@@ -1508,12 +1508,12 @@ export default function StaticAdsAppPage() {
                 {/* Library Grid */}
                 <div className="mb-4">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-2 h-2 rounded-full bg-amber-400" style={{ boxShadow: "0 0 8px rgba(245,158,11,0.5)" }} />
-                    <span className="text-xs font-mono text-white/40 uppercase tracking-widest">Reference Library</span>
-                    <span className="text-[10px] font-mono text-white/25">
+                    <div className="w-2 h-2 rounded-full bg-primary" style={{ boxShadow: "none" }} />
+                    <span className="text-xs font-mono text-foreground/40 uppercase tracking-widest">Reference Library</span>
+                    <span className="text-xs text-foreground/25">
                       ({filteredReferences.length}{filteredReferences.length !== references.length ? ` / ${references.length}` : ""})
                     </span>
-                    <div className="flex-1 h-px bg-white/[0.06]" />
+                    <div className="flex-1 h-px bg-foreground/[0.06]" />
                     <button
                       onClick={() => {
                         const visibleIds = filteredReferences.map((r) => r.id);
@@ -1530,7 +1530,7 @@ export default function StaticAdsAppPage() {
                         });
                       }}
                       disabled={filteredReferences.length === 0}
-                      className="text-[10px] font-mono text-white/30 hover:text-amber-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-white/30"
+                      className="text-xs text-foreground/30 hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-foreground/30"
                     >
                       {filteredReferences.length > 0 && filteredReferences.every((r) => selectedRefs.has(r.id))
                         ? "Deselect All"
@@ -1541,15 +1541,15 @@ export default function StaticAdsAppPage() {
                   {/* Niche Filter Chips */}
                   {availableNiches.length > 0 && (
                     <div className="mb-4 flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest mr-1">
+                      <span className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mr-1">
                         Filter
                       </span>
                       <button
                         onClick={() => setNicheFilter(new Set())}
-                        className={`text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded border transition-all ${
+                        className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
                           nicheFilter.size === 0
-                            ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                            : "bg-white/[0.03] text-white/40 border-white/[0.06] hover:text-white/60 hover:border-white/[0.12]"
+                            ? "bg-primary/15 text-primary border-primary/30"
+                            : "bg-foreground/[0.03] text-foreground/40 border-foreground/[0.06] hover:text-foreground/60 hover:border-foreground/[0.12]"
                         }`}
                       >
                         All ({references.length})
@@ -1561,10 +1561,10 @@ export default function StaticAdsAppPage() {
                           <button
                             key={niche}
                             onClick={() => toggleNicheFilter(niche)}
-                            className={`text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded border transition-all ${
+                            className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
                               active
-                                ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                                : "bg-white/[0.03] text-white/40 border-white/[0.06] hover:text-white/60 hover:border-white/[0.12]"
+                                ? "bg-primary/15 text-primary border-primary/30"
+                                : "bg-foreground/[0.03] text-foreground/40 border-foreground/[0.06] hover:text-foreground/60 hover:border-foreground/[0.12]"
                             }`}
                           >
                             {formatNicheLabel(niche)} ({count})
@@ -1575,28 +1575,28 @@ export default function StaticAdsAppPage() {
                   )}
 
                   {referencesLoading ? (
-                    <div className="flex items-center justify-center py-16 text-white/30">
+                    <div className="flex items-center justify-center py-16 text-foreground/30">
                       <Loader2 size={18} className="animate-spin mr-2" />
-                      <span className="text-xs font-mono">Loading references...</span>
+                      <span className="text-[13px]">Loading references...</span>
                     </div>
                   ) : referencesError ? (
-                    <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-6 text-center">
-                      <div className="text-xs font-mono text-rose-400">Failed to load references</div>
-                      <div className="text-[10px] font-mono text-white/30 mt-1">{referencesError}</div>
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center">
+                      <div className="text-[13px] text-destructive">Failed to load references</div>
+                      <div className="text-xs text-foreground/30 mt-1">{referencesError}</div>
                     </div>
                   ) : references.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-white/[0.08] p-10 text-center">
-                      <div className="text-xs font-mono text-white/40">No references in the library yet</div>
-                      <div className="text-[10px] font-mono text-white/25 mt-1">
-                        Drop images into <span className="text-white/40">client/public/static-ads/library/</span> and restart the server, or POST to /api/static-ad-references
+                    <div className="rounded-lg border border-dashed border-foreground/[0.08] p-10 text-center">
+                      <div className="text-[13px] text-foreground/40">No references in the library yet</div>
+                      <div className="text-xs text-foreground/25 mt-1">
+                        Drop images into <span className="text-foreground/40">client/public/static-ads/library/</span> and restart the server, or POST to /api/static-ad-references
                       </div>
                     </div>
                   ) : filteredReferences.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-white/[0.08] p-10 text-center">
-                      <div className="text-xs font-mono text-white/40">No references match the current filter</div>
+                    <div className="rounded-lg border border-dashed border-foreground/[0.08] p-10 text-center">
+                      <div className="text-[13px] text-foreground/40">No references match the current filter</div>
                       <button
                         onClick={() => setNicheFilter(new Set())}
-                        className="mt-2 text-[10px] font-mono text-amber-400 hover:text-amber-300 underline"
+                        className="mt-2 text-xs text-primary hover:text-primary underline"
                       >
                         Clear filter
                       </button>
@@ -1611,10 +1611,10 @@ export default function StaticAdsAppPage() {
                           ref.deconstructionStatus === "failed" ? "failed" :
                           "pending";
                         const statusClass =
-                          ref.deconstructionStatus === "complete" ? "text-emerald-400/70" :
-                          ref.deconstructionStatus === "running" ? "text-cyan-400/70" :
-                          ref.deconstructionStatus === "failed" ? "text-rose-400/70" :
-                          "text-white/30";
+                          ref.deconstructionStatus === "complete" ? "text-ok/70" :
+                          ref.deconstructionStatus === "running" ? "text-primary/70" :
+                          ref.deconstructionStatus === "failed" ? "text-destructive/70" :
+                          "text-foreground/30";
                         return (
                           <motion.div
                             key={ref.id}
@@ -1623,20 +1623,20 @@ export default function StaticAdsAppPage() {
                             onClick={() => toggleRef(ref.id)}
                             className={`rounded-xl border overflow-hidden cursor-pointer group transition-all relative ${
                               isSelected
-                                ? "border-amber-500/50 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
-                                : "border-white/[0.06] hover:border-white/[0.12]"
+                                ? "border-primary/50 shadow-[0_0_20px_rgba(200,242,90,0.15)]"
+                                : "border-foreground/[0.06] hover:border-foreground/[0.12]"
                             }`}
-                            style={{ background: "#13161F" }}
+                            style={{ background: "var(--card)" }}
                           >
                             <div className={`absolute top-3 right-3 z-10 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                               isSelected
-                                ? "bg-amber-500 text-black"
-                                : "bg-black/40 backdrop-blur-sm border border-white/20 text-white/40"
+                                ? "bg-primary text-background"
+                                : "bg-black/40 backdrop-blur-sm border border-foreground/20 text-foreground/40"
                             }`}>
                               {isSelected ? <Check size={14} /> : <span className="text-[10px]">+</span>}
                             </div>
 
-                            <div className="aspect-square overflow-hidden bg-white/[0.02]">
+                            <div className="aspect-square overflow-hidden bg-foreground/[0.02]">
                               <img
                                 // Use the small webp thumbnail when the
                                 // server has generated one — it's ~10x
@@ -1651,10 +1651,10 @@ export default function StaticAdsAppPage() {
                               />
                             </div>
                             <div className="p-3">
-                              <div className="text-xs font-medium text-white/80 truncate">{ref.title}</div>
-                              <div className="text-[10px] font-mono mt-0.5 flex items-center gap-1.5 truncate">
-                                <span className="text-white/30 uppercase tracking-wider">{formatNicheLabel(ref.niche)}</span>
-                                <span className="text-white/10">·</span>
+                              <div className="text-xs font-medium text-foreground/80 truncate">{ref.title}</div>
+                              <div className="text-xs mt-0.5 flex items-center gap-1.5 truncate">
+                                <span className="text-foreground/30 uppercase tracking-wider">{formatNicheLabel(ref.niche)}</span>
+                                <span className="text-foreground/10">·</span>
                                 <span className={statusClass}>{statusLabel}</span>
                               </div>
                             </div>
@@ -1674,11 +1674,11 @@ export default function StaticAdsAppPage() {
               <motion.div key="review" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-sm font-mono text-white/60 uppercase tracking-widest flex items-center gap-2">
-                      <ImagePlus size={14} className="text-amber-400" />
-                      Recreated Ads <span className="text-amber-400">({recreations.length})</span>
+                    <h2 className="text-sm text-foreground/60 font-mono uppercase tracking-widest flex items-center gap-2">
+                      <ImagePlus size={14} className="text-primary" />
+                      Recreated Ads <span className="text-primary">({recreations.length})</span>
                     </h2>
-                    <p className="text-[10px] text-white/25 font-mono mt-1">
+                    <p className="text-xs text-foreground/25 mt-1">
                       Review, approve, regenerate, or leave feedback on each recreation.
                     </p>
                   </div>
@@ -1686,14 +1686,14 @@ export default function StaticAdsAppPage() {
                     <button
                       onClick={approveAll}
                       disabled={recreations.every((r) => r.status !== "complete")}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-ok/15 text-ok border border-ok/30 hover:bg-ok/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <CheckCircle2 size={10} /> Approve All
                     </button>
                     <button
                       onClick={handleDownloadAndSave}
                       disabled={approvedRecreations.length === 0 || saving}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {saving ? (
                         <>
@@ -1717,29 +1717,29 @@ export default function StaticAdsAppPage() {
 
                 {/* Progress bar — shown while any recreation is still generating */}
                 {recreations.length > 0 && (
-                  <div className="mb-4 rounded-lg border border-white/[0.06] bg-white/[0.02] px-4 py-3">
+                  <div className="mb-4 rounded-lg border border-foreground/[0.06] bg-foreground/[0.02] px-4 py-3">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest flex items-center gap-1.5">
+                      <span className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest flex items-center gap-1.5">
                         {allDone ? (
                           <>
-                            <CheckCircle2 size={10} className="text-emerald-400" />
-                            <span className="text-emerald-400">All Recreations Complete</span>
+                            <CheckCircle2 size={10} className="text-ok" />
+                            <span className="text-ok">All Recreations Complete</span>
                           </>
                         ) : (
                           <>
-                            <RefreshCw size={10} className="animate-spin text-amber-400" />
+                            <RefreshCw size={10} className="animate-spin text-primary" />
                             <span>Generating Ads</span>
                           </>
                         )}
                       </span>
-                      <span className="text-[10px] font-mono text-white/60">
+                      <span className="text-xs text-foreground/60">
                         {resolvedCount} / {recreations.length}
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-foreground/[0.04] overflow-hidden">
                       <motion.div
-                        className={`h-full ${allDone ? "bg-emerald-400" : "bg-amber-400"}`}
-                        style={{ boxShadow: allDone ? "0 0 8px rgba(16,185,129,0.5)" : "0 0 8px rgba(245,158,11,0.5)" }}
+                        className={`h-full ${allDone ? "bg-ok" : "bg-primary"}`}
+                        style={{ boxShadow: allDone ? "none" : "none" }}
                         initial={{ width: 0 }}
                         animate={{ width: `${Math.round(progress * 100)}%` }}
                         transition={{ duration: 0.4, ease: "easeOut" }}
@@ -1749,20 +1749,20 @@ export default function StaticAdsAppPage() {
                 )}
 
                 {saveError && (
-                  <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/5 px-4 py-3 text-[11px] font-mono text-rose-400">
+                  <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] text-destructive">
                     Save failed: {saveError}
                   </div>
                 )}
 
                 {/* Config Summary */}
-                <div className="mb-4 flex items-center gap-3 text-[10px] font-mono text-white/30">
-                  <span className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded px-2.5 py-1.5">
+                <div className="mb-4 flex items-center gap-3 text-xs text-foreground/30">
+                  <span className="flex items-center gap-1.5 bg-foreground/[0.03] border border-foreground/[0.06] rounded px-2.5 py-1.5">
                     <Package size={10} /> {selectedProduct?.name}
                   </span>
-                  <span className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded px-2.5 py-1.5">
+                  <span className="flex items-center gap-1.5 bg-foreground/[0.03] border border-foreground/[0.06] rounded px-2.5 py-1.5">
                     <Layers size={10} /> {activeAngle.length > 40 ? activeAngle.slice(0, 40) + "..." : activeAngle}
                   </span>
-                  <span className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.06] rounded px-2.5 py-1.5">
+                  <span className="flex items-center gap-1.5 bg-foreground/[0.03] border border-foreground/[0.06] rounded px-2.5 py-1.5">
                     <span className="text-xs">{selectedLang?.flag}</span> {selectedLang?.label}
                   </span>
                 </div>
@@ -1782,16 +1782,16 @@ export default function StaticAdsAppPage() {
                         key={rec.referenceId}
                         className={`rounded-xl border overflow-hidden transition-all ${
                           isSelected
-                            ? "border-amber-500/50 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+                            ? "border-primary/50 shadow-[0_0_20px_rgba(200,242,90,0.15)]"
                             : isApproved
-                            ? "border-emerald-500/30"
-                            : "border-white/[0.06]"
+                            ? "border-ok/30"
+                            : "border-foreground/[0.06]"
                         }`}
-                        style={{ background: "#13161F" }}
+                        style={{ background: "var(--card)" }}
                       >
                         {/* Image */}
                         <div
-                          className="relative aspect-square overflow-hidden bg-white/[0.02] cursor-pointer"
+                          className="relative aspect-square overflow-hidden bg-foreground/[0.02] cursor-pointer"
                           onClick={() => setSelectedRecreationId(rec.referenceId)}
                         >
                           {isComplete && rec.url ? (
@@ -1801,21 +1801,21 @@ export default function StaticAdsAppPage() {
                           )}
                           {isGenerating && (
                             <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2">
-                              <RefreshCw size={24} className="text-amber-400 animate-spin" />
-                              <div className="text-[10px] font-mono text-white/50 uppercase tracking-widest">Generating…</div>
+                              <RefreshCw size={24} className="text-primary animate-spin" />
+                              <div className="text-[10px] font-mono text-foreground/50 uppercase tracking-widest">Generating…</div>
                             </div>
                           )}
                           {isFailed && (
                             <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center gap-2 p-4">
-                              <X size={22} className="text-rose-400" />
-                              <div className="text-[10px] font-mono text-rose-400 uppercase tracking-widest">
+                              <X size={22} className="text-destructive" />
+                              <div className="text-[10px] font-mono text-destructive uppercase tracking-widest">
                                 {errorLabel(rec.errorCode)}
                               </div>
-                              <div className="text-[10px] font-mono text-white/60 text-center line-clamp-5 leading-relaxed">
+                              <div className="text-xs text-foreground/60 text-center line-clamp-5 leading-relaxed">
                                 {rec.error}
                               </div>
                               {rec.errorRetryable === false && (
-                                <div className="text-[9px] font-mono text-amber-400/80 uppercase tracking-widest mt-1">
+                                <div className="text-[10px] font-mono text-primary/80 uppercase tracking-widest mt-1">
                                   Retry won't help
                                 </div>
                               )}
@@ -1826,14 +1826,14 @@ export default function StaticAdsAppPage() {
 
                         {/* Title / niche */}
                         <div className="px-3 pt-3">
-                          <div className="text-xs font-medium text-white/80 truncate">{rec.reference.title}</div>
-                          <div className="text-[10px] text-white/30 font-mono mt-0.5 truncate uppercase tracking-wider">{rec.reference.niche}</div>
+                          <div className="text-xs font-medium text-foreground/80 truncate">{rec.reference.title}</div>
+                          <div className="text-[10px] text-foreground/30 font-mono mt-0.5 truncate uppercase tracking-wider">{rec.reference.niche}</div>
                         </div>
 
                         {/* Actions below image */}
                         <div className="p-3">
                           {isGenerating && (
-                            <div className="flex items-center justify-center gap-1.5 py-2 text-[10px] font-mono text-white/30">
+                            <div className="flex items-center justify-center gap-1.5 py-2 text-xs text-foreground/30">
                               <RefreshCw size={10} className="animate-spin" />
                               Waiting for nano-banana-pro…
                             </div>
@@ -1843,14 +1843,14 @@ export default function StaticAdsAppPage() {
                             rec.errorRetryable === false ? (
                               <div
                                 title={rec.error ?? undefined}
-                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/30 border border-white/[0.06] cursor-not-allowed select-none"
+                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-foreground/[0.03] text-foreground/30 border border-foreground/[0.06] cursor-not-allowed select-none"
                               >
                                 <X size={10} /> Pick another reference
                               </div>
                             ) : (
                               <button
                                 onClick={() => handleRegenerate(rec.referenceId)}
-                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all"
+                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all"
                               >
                                 <RefreshCw size={10} /> Retry
                               </button>
@@ -1861,23 +1861,23 @@ export default function StaticAdsAppPage() {
                             <div className="grid grid-cols-3 gap-1.5">
                               <button
                                 onClick={() => setUserStatus(rec.referenceId, isApproved ? "pending" : "approved")}
-                                className={`flex items-center justify-center gap-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider border transition-all ${
+                                className={`flex items-center justify-center gap-1 py-2 rounded-full text-xs border transition-all ${
                                   isApproved
-                                    ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/40"
-                                    : "bg-emerald-500/10 text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20"
+                                    ? "bg-ok/25 text-ok border-ok/40"
+                                    : "bg-ok/10 text-ok border-ok/25 hover:bg-ok/20"
                                 }`}
                               >
                                 <Check size={10} /> {isApproved ? "Approved" : "Approve"}
                               </button>
                               <button
                                 onClick={() => handleRegenerate(rec.referenceId)}
-                                className="flex items-center justify-center gap-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/25 hover:bg-amber-500/20 transition-all"
+                                className="flex items-center justify-center gap-1 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all"
                               >
                                 <RefreshCw size={10} /> Regenerate
                               </button>
                               <button
                                 onClick={() => toggleFeedback(rec.referenceId)}
-                                className="flex items-center justify-center gap-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.04] text-white/60 border border-white/[0.08] hover:bg-white/[0.08] transition-all"
+                                className="flex items-center justify-center gap-1 py-2 rounded-full text-xs bg-foreground/[0.04] text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.08] transition-all"
                               >
                                 <MessageSquare size={10} /> Feedback
                               </button>
@@ -1891,7 +1891,7 @@ export default function StaticAdsAppPage() {
                                 onChange={(e) => setFeedbackDraft(rec.referenceId, e.target.value)}
                                 rows={3}
                                 placeholder="What should change? e.g. 'Make the headline shorter', 'Use the warmer gold from the brand palette'..."
-                                className="w-full bg-white/[0.03] border border-white/[0.08] rounded px-3 py-2 text-[11px] text-white/80 placeholder:text-white/25 outline-none resize-none font-mono focus:border-amber-500/30"
+                                className="w-full bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/25 outline-none resize-none focus:border-primary/30"
                                 autoFocus
                               />
                               <div className="flex gap-1.5">
@@ -1901,13 +1901,13 @@ export default function StaticAdsAppPage() {
                                     if (text) handleRegenerate(rec.referenceId, text);
                                   }}
                                   disabled={!draft.trim()}
-                                  className="flex-1 flex items-center justify-center gap-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                   <RefreshCw size={10} /> Regenerate with Feedback
                                 </button>
                                 <button
                                   onClick={() => toggleFeedback(rec.referenceId)}
-                                  className="px-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/50 border border-white/[0.08] hover:bg-white/[0.06] transition-all"
+                                  className="px-3 py-2 rounded-full text-xs bg-foreground/[0.03] text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.06] transition-all"
                                 >
                                   Cancel
                                 </button>
@@ -1916,7 +1916,7 @@ export default function StaticAdsAppPage() {
                           )}
 
                           {isRejected && (
-                            <div className="mt-1.5 text-center text-[10px] font-mono text-rose-400/70 uppercase tracking-wider">
+                            <div className="mt-1.5 text-center text-[10px] font-mono text-destructive/70 uppercase tracking-wider">
                               Rejected
                             </div>
                           )}
@@ -1939,36 +1939,36 @@ export default function StaticAdsAppPage() {
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                    className="w-20 h-20 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-5"
-                    style={{ boxShadow: "0 0 40px rgba(16,185,129,0.2)" }}
+                    className="w-20 h-20 rounded-full bg-ok/15 border border-ok/30 flex items-center justify-center mx-auto mb-5"
+                    style={{ boxShadow: "none" }}
                   >
-                    <CheckCircle2 size={36} className="text-emerald-400" />
+                    <CheckCircle2 size={36} className="text-ok" />
                   </motion.div>
-                  <h2 className="text-xl font-bold font-mono text-emerald-400 mb-2">
+                  <h2 className="text-xl font-medium text-ok mb-2">
                     SUCCESSFULLY ADDED TO BRAND ASSETS
                   </h2>
-                  <p className="text-xs text-white/40 font-mono">
+                  <p className="text-[13px] text-foreground/40">
                     {savedCount} {savedCount === 1 ? "ad was" : "ads were"} downloaded and saved to your brand workspace assets.
                   </p>
                 </div>
 
                 {/* Saved Summary Card */}
-                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.03] p-5 mb-8">
+                <div className="rounded-lg border border-ok/20 bg-ok/[0.03] p-5 mb-8">
                   <div className="flex items-center gap-3 mb-3">
-                    <FolderOpen size={16} className="text-emerald-400" />
-                    <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest">Saved to Assets</span>
+                    <FolderOpen size={16} className="text-ok" />
+                    <span className="text-xs font-mono text-ok uppercase tracking-widest">Saved to Assets</span>
                   </div>
                   <div className="grid grid-cols-5 gap-2 mb-3">
                     {approvedRecreations.map((rec) => (
-                      <div key={rec.referenceId} className="aspect-square rounded-lg overflow-hidden border border-emerald-500/20">
+                      <div key={rec.referenceId} className="aspect-square rounded-lg overflow-hidden border border-ok/20">
                         {rec.url && <img src={rec.url} alt={rec.reference.title} className="w-full h-full object-cover" />}
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-white/30">
+                  <div className="flex items-center justify-between text-xs text-foreground/30">
                     <span>{selectedProduct?.name} · {selectedLang?.flag} {selectedLang?.label}</span>
                     <Link href="/workspace/assets">
-                      <span className="text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer flex items-center gap-1">
+                      <span className="text-primary hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
                         View in Assets <ArrowRight size={10} />
                       </span>
                     </Link>
@@ -1978,9 +1978,9 @@ export default function StaticAdsAppPage() {
                 {/* What's Next */}
                 <div className="mb-6">
                   <div className="flex items-center gap-2 mb-5">
-                    <div className="w-2 h-2 rounded-full bg-amber-400" style={{ boxShadow: "0 0 8px rgba(245,158,11,0.5)" }} />
-                    <span className="text-xs font-mono text-white/40 uppercase tracking-widest">What's Next?</span>
-                    <div className="flex-1 h-px bg-white/[0.06]" />
+                    <div className="w-2 h-2 rounded-full bg-primary" style={{ boxShadow: "none" }} />
+                    <span className="text-xs font-mono text-foreground/40 uppercase tracking-widest">What's Next?</span>
+                    <div className="flex-1 h-px bg-foreground/[0.06]" />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1989,16 +1989,16 @@ export default function StaticAdsAppPage() {
                       whileHover={{ scale: 1.02, y: -2 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={handleRecreateMore}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-left hover:border-emerald-500/30 transition-all group"
+                      className="rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] p-6 text-left hover:border-ok/30 transition-all group"
                     >
-                      <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4 group-hover:bg-emerald-500/20 transition-colors">
-                        <Sparkles size={20} className="text-emerald-400" />
+                      <div className="w-12 h-12 rounded-xl bg-ok/10 border border-ok/20 flex items-center justify-center mb-4 group-hover:bg-ok/20 transition-colors">
+                        <Sparkles size={20} className="text-ok" />
                       </div>
-                      <h3 className="text-sm font-bold text-white/80 mb-1 font-mono">Recreate More Static Ads</h3>
-                      <p className="text-[11px] text-white/30 leading-relaxed">
+                      <h3 className="text-sm font-medium text-foreground/80 mb-1">Recreate More Static Ads</h3>
+                      <p className="text-[11px] text-foreground/30 leading-relaxed">
                         Pick new references for the same product and angle. Everything else stays the same.
                       </p>
-                      <div className="mt-4 flex items-center gap-1.5 text-emerald-400 text-[10px] font-mono uppercase tracking-wider group-hover:gap-2.5 transition-all">
+                      <div className="mt-4 flex items-center gap-1.5 text-ok text-[10px] font-mono uppercase tracking-wider group-hover:gap-2.5 transition-all">
                         Pick References <ArrowRight size={12} />
                       </div>
                     </motion.button>
@@ -2008,16 +2008,16 @@ export default function StaticAdsAppPage() {
                       whileHover={{ scale: 1.02, y: -2 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={handleRestartWithNewAngle}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-left hover:border-amber-500/30 transition-all group"
+                      className="rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] p-6 text-left hover:border-primary/30 transition-all group"
                     >
-                      <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4 group-hover:bg-amber-500/20 transition-colors">
-                        <RotateCcw size={20} className="text-amber-400" />
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                        <RotateCcw size={20} className="text-primary" />
                       </div>
-                      <h3 className="text-sm font-bold text-white/80 mb-1 font-mono">Try Another Angle</h3>
-                      <p className="text-[11px] text-white/30 leading-relaxed">
+                      <h3 className="text-sm font-medium text-foreground/80 mb-1">Try Another Angle</h3>
+                      <p className="text-[11px] text-foreground/30 leading-relaxed">
                         Same product, different content angle. Your language ({selectedLang?.label}) is preserved.
                       </p>
-                      <div className="mt-4 flex items-center gap-1.5 text-amber-400 text-[10px] font-mono uppercase tracking-wider group-hover:gap-2.5 transition-all">
+                      <div className="mt-4 flex items-center gap-1.5 text-primary text-[10px] font-mono uppercase tracking-wider group-hover:gap-2.5 transition-all">
                         Change Angle <ArrowRight size={12} />
                       </div>
                     </motion.button>
@@ -2027,16 +2027,16 @@ export default function StaticAdsAppPage() {
                       whileHover={{ scale: 1.02, y: -2 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={handleRestartWithNewLanguage}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-left hover:border-cyan-500/30 transition-all group"
+                      className="rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] p-6 text-left hover:border-primary/30 transition-all group"
                     >
-                      <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-4 group-hover:bg-cyan-500/20 transition-colors">
-                        <Languages size={20} className="text-cyan-400" />
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                        <Languages size={20} className="text-primary" />
                       </div>
-                      <h3 className="text-sm font-bold text-white/80 mb-1 font-mono">Try Another Language</h3>
-                      <p className="text-[11px] text-white/30 leading-relaxed">
+                      <h3 className="text-sm font-medium text-foreground/80 mb-1">Try Another Language</h3>
+                      <p className="text-[11px] text-foreground/30 leading-relaxed">
                         Same product and angle, translated for a new market. Quick localization workflow.
                       </p>
-                      <div className="mt-4 flex items-center gap-1.5 text-cyan-400 text-[10px] font-mono uppercase tracking-wider group-hover:gap-2.5 transition-all">
+                      <div className="mt-4 flex items-center gap-1.5 text-primary text-[10px] font-mono uppercase tracking-wider group-hover:gap-2.5 transition-all">
                         Change Language <ArrowRight size={12} />
                       </div>
                     </motion.button>
@@ -2045,7 +2045,7 @@ export default function StaticAdsAppPage() {
                   {/* Back to Apps */}
                   <div className="mt-6 text-center">
                     <Link href="/workspace/apps">
-                      <button className="text-[10px] font-mono text-white/25 hover:text-white/50 transition-colors uppercase tracking-widest flex items-center gap-1.5 mx-auto">
+                      <button className="text-xs text-foreground/25 hover:text-foreground/50 transition-colors flex items-center gap-1.5 mx-auto">
                         <ArrowLeft size={10} /> Back to Apps
                       </button>
                     </Link>
@@ -2064,43 +2064,43 @@ export default function StaticAdsAppPage() {
               animate={{ width: 340, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="border-l border-white/[0.06] flex flex-col overflow-hidden shrink-0"
-              style={{ background: "#0D0F12" }}
+              className="border-l border-foreground/[0.06] flex flex-col overflow-hidden shrink-0"
+              style={{ background: "var(--background)" }}
             >
-              <div className="p-3 border-b border-white/[0.06]">
+              <div className="p-3 border-b border-foreground/[0.06]">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Ad Details</span>
-                  <button onClick={() => setSelectedRecreationId(null)} className="text-white/30 hover:text-white/60"><X size={14} /></button>
+                  <span className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest">Ad Details</span>
+                  <button onClick={() => setSelectedRecreationId(null)} className="text-foreground/30 hover:text-foreground/60"><X size={14} /></button>
                 </div>
-                <div className="rounded-lg overflow-hidden border border-white/[0.06] bg-white/[0.02]">
+                <div className="rounded-lg overflow-hidden border border-foreground/[0.06] bg-foreground/[0.02]">
                   {selectedRecreation.status === "complete" && selectedRecreation.url ? (
                     <img src={selectedRecreation.url} alt={selectedRecreation.reference.title} className="w-full aspect-square object-cover" />
                   ) : (
                     <div className="w-full aspect-square flex items-center justify-center">
                       {selectedRecreation.status === "generating" ? (
-                        <RefreshCw size={24} className="text-amber-400 animate-spin" />
+                        <RefreshCw size={24} className="text-primary animate-spin" />
                       ) : (
-                        <X size={24} className="text-rose-400" />
+                        <X size={24} className="text-destructive" />
                       )}
                     </div>
                   )}
                 </div>
                 <div className="mt-3">
-                  <div className="text-sm font-medium text-white/80">{selectedRecreation.reference.title}</div>
-                  <div className="text-[10px] text-white/40 mt-1 uppercase tracking-wider font-mono">{selectedRecreation.reference.niche}</div>
+                  <div className="text-sm font-medium text-foreground/80">{selectedRecreation.reference.title}</div>
+                  <div className="text-[10px] text-foreground/40 mt-1 uppercase tracking-wider font-mono">{selectedRecreation.reference.niche}</div>
                   <div className="flex items-center gap-2 mt-2">
                     <StatusBadge status={displayStatus(selectedRecreation)} />
                   </div>
                   {selectedRecreation.error && (
-                    <div className="mt-2 rounded p-2 border border-rose-500/20 bg-rose-500/5">
-                      <div className="text-[10px] font-mono text-rose-400 uppercase tracking-widest mb-1">
+                    <div className="mt-2 rounded p-2 border border-destructive/20 bg-destructive/5">
+                      <div className="text-[10px] font-mono text-destructive uppercase tracking-widest mb-1">
                         {errorLabel(selectedRecreation.errorCode)}
                       </div>
-                      <div className="text-[10px] text-white/70 font-mono leading-relaxed">
+                      <div className="text-xs text-foreground/70 leading-relaxed">
                         {selectedRecreation.error}
                       </div>
                       {selectedRecreation.errorRetryable === false && (
-                        <div className="mt-2 text-[10px] font-mono text-amber-400/90">
+                        <div className="mt-2 text-xs text-primary/90">
                           Retrying won't change the outcome — this input is being rejected by a deterministic filter. Pick a different reference for this angle.
                         </div>
                       )}
@@ -2111,13 +2111,13 @@ export default function StaticAdsAppPage() {
                   <div className="flex gap-2 mt-3">
                     <button
                       onClick={() => setUserStatus(selectedRecreation.referenceId, "approved")}
-                      className="flex-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 py-2 rounded-full text-xs bg-ok/15 text-ok border border-ok/30 hover:bg-ok/25 transition-all flex items-center justify-center gap-1"
                     >
                       <Check size={10} /> Approve
                     </button>
                     <button
                       onClick={() => handleRegenerate(selectedRecreation.referenceId)}
-                      className="flex-1 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all flex items-center justify-center gap-1"
+                      className="flex-1 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-1"
                     >
                       <RefreshCw size={10} /> Regenerate
                     </button>
@@ -2125,13 +2125,13 @@ export default function StaticAdsAppPage() {
                 )}
                 {selectedRecreation.status === "failed" && (
                   selectedRecreation.errorRetryable === false ? (
-                    <div className="w-full mt-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/30 border border-white/[0.06] flex items-center justify-center gap-1 select-none">
+                    <div className="w-full mt-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-foreground/[0.03] text-foreground/30 border border-foreground/[0.06] flex items-center justify-center gap-1 select-none">
                       <X size={10} /> Pick another reference
                     </div>
                   ) : (
                   <button
                     onClick={() => handleRegenerate(selectedRecreation.referenceId)}
-                    className="w-full mt-3 py-2 rounded text-[10px] font-mono uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-all flex items-center justify-center gap-1"
+                    className="w-full mt-3 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-1"
                   >
                     <RefreshCw size={10} /> Retry
                   </button>
@@ -2140,32 +2140,32 @@ export default function StaticAdsAppPage() {
               </div>
 
               {/* Reference thumbnail */}
-              <div className="p-3 border-b border-white/[0.06]">
-                <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-2">Reference</div>
-                <div className="rounded overflow-hidden border border-white/[0.06] bg-white/[0.02]">
+              <div className="p-3 border-b border-foreground/[0.06]">
+                <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-2">Reference</div>
+                <div className="rounded overflow-hidden border border-foreground/[0.06] bg-foreground/[0.02]">
                   <img src={selectedRecreation.reference.imageUrl} alt={selectedRecreation.reference.title} className="w-full aspect-square object-cover" />
                 </div>
               </div>
 
               {/* Metadata */}
               {selectedRecreation.status === "complete" && (
-                <div className="p-3 border-b border-white/[0.06] space-y-1.5 text-[10px] font-mono">
+                <div className="p-3 border-b border-foreground/[0.06] space-y-1.5 text-xs">
                   {selectedRecreation.model && (
                     <div className="flex items-center justify-between">
-                      <span className="text-white/30 uppercase tracking-wider">Model</span>
-                      <span className="text-white/60 truncate ml-2">{selectedRecreation.model}</span>
+                      <span className="text-foreground/30 uppercase tracking-wider">Model</span>
+                      <span className="text-foreground/60 truncate ml-2">{selectedRecreation.model}</span>
                     </div>
                   )}
                   {selectedRecreation.durationMs !== undefined && (
                     <div className="flex items-center justify-between">
-                      <span className="text-white/30 uppercase tracking-wider">Duration</span>
-                      <span className="text-white/60">{(selectedRecreation.durationMs / 1000).toFixed(1)}s</span>
+                      <span className="text-foreground/30 uppercase tracking-wider">Duration</span>
+                      <span className="text-foreground/60">{(selectedRecreation.durationMs / 1000).toFixed(1)}s</span>
                     </div>
                   )}
                   {selectedRecreation.promptVersion && (
                     <div className="flex items-center justify-between">
-                      <span className="text-white/30 uppercase tracking-wider">Prompt</span>
-                      <span className="text-white/60 truncate ml-2">{selectedRecreation.promptVersion.slice(0, 10)}</span>
+                      <span className="text-foreground/30 uppercase tracking-wider">Prompt</span>
+                      <span className="text-foreground/60 truncate ml-2">{selectedRecreation.promptVersion.slice(0, 10)}</span>
                     </div>
                   )}
                 </div>

@@ -30,15 +30,15 @@ const APP_META: Record<string, { label: string; icon: React.ElementType; path: s
 
 function StatusChip({ job }: { job: Job }) {
   if (job.status === "queued" || job.status === "running") {
-    return <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-cyan-300"><Loader2 size={11} className="animate-spin" /> RUNNING</span>;
+    return <span className="inline-flex items-center gap-1.5 text-[13px] text-primary"><Loader2 size={11} className="animate-spin" /> RUNNING</span>;
   }
   if (job.status === "complete") {
-    return <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400"><CheckCircle2 size={11} /> DONE</span>;
+    return <span className="inline-flex items-center gap-1.5 text-[13px] text-ok"><CheckCircle2 size={11} /> DONE</span>;
   }
   if (job.status === "complete_with_errors") {
-    return <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-amber-400"><AlertTriangle size={11} /> DONE · {job.errorCount} FAILED</span>;
+    return <span className="inline-flex items-center gap-1.5 text-[13px] text-warning"><AlertTriangle size={11} /> DONE · {job.errorCount} FAILED</span>;
   }
-  return <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-rose-400"><AlertTriangle size={11} /> FAILED</span>;
+  return <span className="inline-flex items-center gap-1.5 text-[13px] text-destructive"><AlertTriangle size={11} /> FAILED</span>;
 }
 
 /** "3m ago" style relative time for job rows. */
@@ -126,20 +126,20 @@ function processStage(job: Job): { stages: string[]; current: number; processCom
  */
 function StageStrip({ stages, current, processComplete, running }: { stages: string[]; current: number; processComplete: boolean; running: boolean }) {
   return (
-    <div className="mt-1 flex items-center gap-1 text-[10px] font-mono whitespace-nowrap overflow-hidden">
+    <div className="mt-1 flex items-center gap-1 text-xs whitespace-nowrap overflow-hidden">
       {stages.map((name, i) => {
         const done = processComplete || i < current;
         return (
           <span key={name} className="inline-flex items-center gap-1">
-            {i > 0 && <span className="text-white/20">›</span>}
+            {i > 0 && <span className="text-foreground/20">›</span>}
             {done ? (
-              <span className="inline-flex items-center gap-0.5 text-white/45"><Check size={9} /> {name}</span>
+              <span className="inline-flex items-center gap-0.5 text-foreground/45"><Check size={9} /> {name}</span>
             ) : i === current ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/15 px-1.5 text-cyan-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/15 px-1.5 text-primary">
                 <span className={running ? "animate-pulse" : undefined}>●</span> {name}
               </span>
             ) : (
-              <span className="text-white/25">○ {name}</span>
+              <span className="text-foreground/25">○ {name}</span>
             )}
           </span>
         );
@@ -172,8 +172,8 @@ function progressPct(job: Job): number {
 
 function ProgressBar({ job }: { job: Job }) {
   return (
-    <div className="mt-2 h-1 rounded bg-white/[0.06] overflow-hidden">
-      <div className="h-full bg-cyan-400/70 transition-all" style={{ width: `${progressPct(job)}%` }} />
+    <div className="mt-2 h-1 rounded bg-foreground/[0.06] overflow-hidden">
+      <div className="h-full bg-primary/70 transition-all" style={{ width: `${progressPct(job)}%` }} />
     </div>
   );
 }
@@ -190,22 +190,22 @@ function HeroCard({ job }: { job: Job }) {
   const reviewAndContinue = terminal && stage !== null && !stage.processComplete;
   return (
     <section>
-      <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70 mb-2">Jump back in</h2>
-      <div className="rounded-xl border border-cyan-400/20 bg-[#0D0F12] p-5 flex items-center gap-4">
-        <div className="w-11 h-11 rounded-full bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center shrink-0">
-          <Icon size={20} className="text-cyan-300" />
+      <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70 mb-2">Jump back in</h2>
+      <div className="rounded-xl border border-primary/20 bg-background p-5 flex items-center gap-4">
+        <div className="w-11 h-11 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+          <Icon size={20} className="text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-[11px] font-mono text-white/35">{meta.label}</div>
-          <div className="text-base font-medium text-white/90 truncate">{job.title}</div>
-          <div className="truncate text-[11px] font-mono text-white/40">
+          <div className="text-[13px] text-foreground/35">{meta.label}</div>
+          <div className="text-base font-medium text-foreground/90 truncate">{job.title}</div>
+          <div className="truncate text-[13px] text-foreground/40">
             {[metaLine(job), relTime(job.createdAt)].filter(Boolean).join(" · ")} · <StatusChip job={job} />
           </div>
           {stage && <StageStrip {...stage} running={active} />}
           {active && <ProgressBar job={job} />}
         </div>
         <Link href={jobHref(job)}>
-          <div className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-400/15 px-4 py-2 text-sm text-cyan-200 hover:bg-cyan-400/25 transition-colors cursor-pointer shrink-0">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/15 px-4 py-2 text-sm text-primary hover:bg-primary/25 transition-colors cursor-pointer shrink-0">
             {active ? (<>Continue <ArrowRight size={14} /></>)
               : reviewAndContinue ? (<>Review &amp; Continue <ArrowRight size={14} /></>)
               : "Review"}
@@ -223,23 +223,23 @@ function JobRow({ job }: { job: Job }) {
   const stage = processStage(job);
   return (
     <Link href={jobHref(job)}>
-      <div className="p-4 flex items-center gap-4 hover:bg-white/[0.02] cursor-pointer">
-        <div className="w-9 h-9 rounded-full bg-white/[0.04] border border-white/[0.06] flex items-center justify-center shrink-0">
-          <Icon size={16} className="text-white/40" />
+      <div className="p-4 flex items-center gap-4 hover:bg-foreground/[0.02] cursor-pointer">
+        <div className="w-9 h-9 rounded-full bg-foreground/[0.04] border border-foreground/[0.06] flex items-center justify-center shrink-0">
+          <Icon size={16} className="text-foreground/40" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-[11px] font-mono text-white/35">{meta.label}</div>
-          <div className="text-sm font-medium text-white/85 truncate">{job.title}</div>
-          <div className="truncate text-[11px] font-mono text-white/40">
+          <div className="text-[13px] text-foreground/35">{meta.label}</div>
+          <div className="text-sm font-medium text-foreground/85 truncate">{job.title}</div>
+          <div className="truncate text-[13px] text-foreground/40">
             {metaLine(job)}
-            {job.status === "failed" && job.error && <>{metaLine(job) && " · "}<span className="text-rose-400/80">{job.error}</span></>}
+            {job.status === "failed" && job.error && <>{metaLine(job) && " · "}<span className="text-destructive/80">{job.error}</span></>}
           </div>
           {stage && <StageStrip {...stage} running={active} />}
           {active && <ProgressBar job={job} />}
         </div>
         <div className="text-right shrink-0">
           <StatusChip job={job} />
-          <div className="text-[11px] font-mono text-white/30 mt-1">{relTime(job.createdAt)}</div>
+          <div className="text-[13px] text-foreground/30 mt-1">{relTime(job.createdAt)}</div>
         </div>
       </div>
     </Link>
@@ -270,7 +270,7 @@ export default function DashboardPage() {
   }, [activeBrandId]);
 
   if (!activeBrandId) {
-    return <div className="p-8 text-sm text-white/35">Select a brand to see its jobs.</div>;
+    return <div className="p-8 text-sm text-foreground/35">Select a brand to see its jobs.</div>;
   }
 
   // Server orders running/queued first, then newest — so the first active job
@@ -280,20 +280,20 @@ export default function DashboardPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-lg font-semibold text-white/90 mb-1">Dashboard</h1>
-      <p className="text-xs text-white/40 font-mono mb-6">Generation jobs for this brand — running batches keep going even if you close the tab.</p>
-      {error && <div className="text-xs text-rose-400 font-mono mb-4">{error}</div>}
+      <h1 className="text-lg font-medium text-foreground/90 mb-1">Dashboard</h1>
+      <p className="text-[13px] text-foreground/40 mb-6">Generation jobs for this brand — running batches keep going even if you close the tab.</p>
+      {error && <div className="text-[13px] text-destructive mb-4">{error}</div>}
       {jobs === null ? (
-        <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
+        <div className="flex items-center gap-2 text-foreground/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
       ) : jobs.length === 0 || !hero ? (
-        <div className="py-16 text-center text-sm text-white/35">No jobs yet — start a generation in any app and it will show up here.</div>
+        <div className="py-16 text-center text-sm text-foreground/35">No jobs yet — start a generation in any app and it will show up here.</div>
       ) : (
         <div className="space-y-8">
           <HeroCard job={hero} />
           {rest.length > 0 && (
             <section>
-              <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70 mb-2">Recent</h2>
-              <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] divide-y divide-white/[0.06] overflow-hidden">
+              <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70 mb-2">Recent</h2>
+              <div className="rounded-xl border border-foreground/[0.07] bg-background divide-y divide-foreground/[0.06] overflow-hidden">
                 {rest.map((job) => <JobRow key={job.id} job={job} />)}
               </div>
             </section>

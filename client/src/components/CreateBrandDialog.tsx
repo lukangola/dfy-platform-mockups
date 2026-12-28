@@ -115,24 +115,24 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
       }}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] overflow-hidden max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl rounded-2xl border border-foreground/[0.08] overflow-hidden max-h-[90vh] flex flex-col"
         style={{ background: "#0F1218" }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-foreground/[0.06]">
           <div>
-            <h2 className="text-sm font-semibold text-white/90 flex items-center gap-2">
-              <Plus size={16} className="text-cyan-400" />
+            <h2 className="text-sm font-medium text-foreground/90 flex items-center gap-2">
+              <Plus size={16} className="text-primary" />
               Add new brand
             </h2>
-            <p className="text-xs text-white/40 font-mono mt-1">
+            <p className="text-[13px] text-foreground/40 mt-1">
               Brand info + first product, researched automatically
             </p>
           </div>
           <button
             onClick={resetAndClose}
             disabled={submitting}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white/80 hover:bg-white/[0.06] transition disabled:opacity-30"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-foreground/40 hover:text-foreground/80 hover:bg-foreground/[0.06] transition disabled:opacity-30"
           >
             <X size={14} />
           </button>
@@ -143,14 +143,14 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
           {/* Brand fields */}
           <section className="space-y-3">
             <label className="block">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">Brand URL</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">Brand URL</span>
               <input
                 value={brandUrl}
                 onChange={(e) => setBrandUrl(e.target.value)}
                 placeholder="https://acmeskincare.com"
-                className="mt-1.5 w-full px-3 py-2 rounded-lg border border-white/[0.08] bg-[#13161F] text-sm text-white/90 placeholder:text-white/20 focus:outline-none focus:border-cyan-500/40"
+                className="mt-1.5 w-full px-3 py-2 rounded-lg border border-foreground/[0.08] bg-card text-sm text-foreground/90 placeholder:text-foreground/20 focus:outline-none focus:border-primary/40"
               />
-              <span className="text-[10px] text-white/30 mt-1 block">
+              <span className="text-[10px] text-foreground/30 mt-1 block">
                 Brand name, logo, tone, colors, and fonts are auto-extracted from this URL.
               </span>
             </label>
@@ -159,27 +159,27 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
           {/* Product input — URL vs fact sheet toggle */}
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">First product</span>
-              <div className="flex-1 h-px bg-white/[0.06]" />
+              <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">First product</span>
+              <div className="flex-1 h-px bg-foreground/[0.06]" />
             </div>
 
-            <div className="inline-flex rounded-lg border border-white/[0.08] p-0.5 bg-[#0A0C0F]">
+            <div className="inline-flex rounded-lg border border-foreground/[0.08] p-0.5 bg-background">
               <button
                 onClick={() => setProductInputMode("url")}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+                className={`px-3 py-1.5 rounded-full text-xs transition ${
                   productInputMode === "url"
-                    ? "bg-cyan-500/15 text-cyan-300"
-                    : "text-white/40 hover:text-white/70"
+                    ? "bg-primary/15 text-primary"
+                    : "text-foreground/40 hover:text-foreground/70"
                 }`}
               >
                 Product URL
               </button>
               <button
                 onClick={() => setProductInputMode("factSheet")}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono transition ${
+                className={`px-3 py-1.5 rounded-full text-xs transition ${
                   productInputMode === "factSheet"
-                    ? "bg-cyan-500/15 text-cyan-300"
-                    : "text-white/40 hover:text-white/70"
+                    ? "bg-primary/15 text-primary"
+                    : "text-foreground/40 hover:text-foreground/70"
                 }`}
               >
                 Fact sheet
@@ -191,7 +191,7 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
                 value={productUrl}
                 onChange={(e) => setProductUrl(e.target.value)}
                 placeholder="https://acmeskincare.com/products/glow-serum"
-                className="w-full px-3 py-2 rounded-lg border border-white/[0.08] bg-[#13161F] text-sm text-white/90 placeholder:text-white/20 focus:outline-none focus:border-cyan-500/40"
+                className="w-full px-3 py-2 rounded-lg border border-foreground/[0.08] bg-card text-sm text-foreground/90 placeholder:text-foreground/20 focus:outline-none focus:border-primary/40"
               />
             ) : (
               <textarea
@@ -199,19 +199,19 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
                 onChange={(e) => setFactSheet(e.target.value)}
                 placeholder={`Paste product details here:\n• Name, category\n• Ingredients / contents\n• Claims, benefits, mechanism\n• Target customer, pricing`}
                 rows={8}
-                className="w-full px-3 py-2 rounded-lg border border-white/[0.08] bg-[#13161F] text-sm text-white/90 placeholder:text-white/20 focus:outline-none focus:border-cyan-500/40 font-mono resize-none"
+                className="w-full px-3 py-2 rounded-lg border border-foreground/[0.08] bg-card text-sm text-foreground/90 placeholder:text-foreground/20 focus:outline-none focus:border-primary/40 resize-none"
               />
             )}
 
             <label className="block">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">
-                Product name <span className="text-white/25 normal-case">(optional — auto-detected otherwise)</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">
+                Product name <span className="text-foreground/25 normal-case">(optional — auto-detected otherwise)</span>
               </span>
               <input
                 value={productName}
                 onChange={(e) => setProductName(e.target.value)}
                 placeholder="e.g. Glow Serum"
-                className="mt-1.5 w-full px-3 py-2 rounded-lg border border-white/[0.08] bg-[#13161F] text-sm text-white/90 placeholder:text-white/20 focus:outline-none focus:border-cyan-500/40"
+                className="mt-1.5 w-full px-3 py-2 rounded-lg border border-foreground/[0.08] bg-card text-sm text-foreground/90 placeholder:text-foreground/20 focus:outline-none focus:border-primary/40"
               />
             </label>
           </section>
@@ -219,12 +219,12 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
           {/* Front (required) + Back (optional) product images */}
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">
                 Clean product shots
               </span>
-              <div className="flex-1 h-px bg-white/[0.06]" />
+              <div className="flex-1 h-px bg-foreground/[0.06]" />
             </div>
-            <p className="text-[11px] text-white/40 leading-relaxed">
+            <p className="text-[11px] text-foreground/40 leading-relaxed">
               The front shot is the canonical hero — every downstream image/video generator anchors
               on it. The back shot is optional but improves accuracy when present (extra label
               detail, ingredients, claims).
@@ -247,7 +247,7 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
           </section>
 
           {submitError && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
+            <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
               <AlertCircle size={14} className="shrink-0 mt-0.5" />
               <span>{submitError}</span>
             </div>
@@ -255,19 +255,19 @@ export default function CreateBrandDialog({ open, onClose }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-white/[0.06] bg-[#0A0C0F]">
+        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-foreground/[0.06] bg-background">
           <button
             onClick={resetAndClose}
             disabled={submitting}
-            className="px-3 py-2 rounded-lg text-xs font-mono text-white/50 hover:text-white/80 hover:bg-white/[0.04] transition disabled:opacity-30"
+            className="px-3 py-2 rounded-full text-xs text-foreground/50 hover:text-foreground/80 hover:bg-foreground/[0.04] transition disabled:opacity-30"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="px-4 py-2 rounded-lg text-xs font-mono text-[#0D0F12] font-semibold transition disabled:opacity-30 disabled:cursor-not-allowed"
-            style={{ background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)" }}
+            className="px-4 py-2 rounded-full text-xs text-background font-medium transition disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)" }}
           >
             {submitting ? (
               <span className="flex items-center gap-2">

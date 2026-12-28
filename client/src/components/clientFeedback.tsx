@@ -64,10 +64,10 @@ export function InlineFeedback({
     <div
       className={`rounded-lg border px-3 py-2.5 ${
         resolved
-          ? "border-white/[0.08] bg-white/[0.02]"
+          ? "border-foreground/[0.08] bg-foreground/[0.02]"
           : approved
-          ? "border-emerald-500/30 bg-emerald-500/[0.05]"
-          : "border-amber-500/30 bg-amber-500/[0.05]"
+          ? "border-ok/30 bg-ok/[0.05]"
+          : "border-warning/30 bg-warning/[0.05]"
       }`}
     >
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -75,29 +75,29 @@ export function InlineFeedback({
           <span
             className={`inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border ${
               approved
-                ? "text-emerald-300 border-emerald-500/40 bg-emerald-500/10"
-                : "text-amber-300 border-amber-500/40 bg-amber-500/10"
+                ? "text-ok border-ok/40 bg-ok/10"
+                : "text-warning border-warning/40 bg-warning/10"
             } ${resolved ? "opacity-60" : ""}`}
           >
             {approved ? <ThumbsUp size={10} /> : <AlertCircle size={10} />}
             {approved ? "Looks good" : "Needs changes"}
           </span>
           {fb.clientName && (
-            <span className="text-[10px] font-mono text-white/55 truncate max-w-[12rem]">{fb.clientName}</span>
+            <span className="text-xs text-foreground/55 truncate max-w-[12rem]">{fb.clientName}</span>
           )}
-          <span className="text-[10px] font-mono text-white/30">
+          <span className="text-xs text-foreground/30">
             {new Date(fb.updatedAt).toLocaleString()}
           </span>
           {resolved && (
-            <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-white/40">
-              <CheckCircle2 size={9} className="text-emerald-400/70" /> Resolved
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-foreground/40">
+              <CheckCircle2 size={9} className="text-ok/70" /> Resolved
             </span>
           )}
           {/* An approval is a positive confirmation, not a task — surface it as a
               gentle "no action needed" note rather than a resolve control. */}
           {approved && (
-            <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-emerald-300/60">
-              <CheckCircle2 size={9} className="text-emerald-400/70" /> No action needed
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-ok/60">
+              <CheckCircle2 size={9} className="text-ok/70" /> No action needed
             </span>
           )}
         </div>
@@ -108,10 +108,10 @@ export function InlineFeedback({
           <button
             onClick={() => onResolve(fb)}
             disabled={resolving}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider transition-all disabled:opacity-40 shrink-0 ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all disabled:opacity-40 shrink-0 ${
               resolved
-                ? "text-white/50 border border-white/[0.12] hover:text-white/80 hover:border-white/[0.25]"
-                : "text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/10"
+                ? "text-foreground/50 border border-foreground/[0.12] hover:text-foreground/80 hover:border-foreground/[0.25]"
+                : "text-ok border border-ok/30 hover:bg-ok/10"
             }`}
           >
             {resolving ? (
@@ -126,7 +126,7 @@ export function InlineFeedback({
         )}
       </div>
       {fb.note && (
-        <p className="mt-2 text-[12px] text-white/75 leading-relaxed whitespace-pre-wrap border-l-2 border-white/[0.1] pl-2.5">
+        <p className="mt-2 text-[12px] text-foreground/75 leading-relaxed whitespace-pre-wrap border-l-2 border-foreground/[0.1] pl-2.5">
           {fb.note}
         </p>
       )}
@@ -232,13 +232,13 @@ function DiffSegments({ segs }: { segs: DiffSeg[] }) {
         if (/^\s+$/.test(s.text)) return <span key={idx}>{s.text}</span>;
         if (s.type === "del")
           return (
-            <span key={idx} className="bg-rose-500/20 text-rose-300 line-through rounded-[3px] px-0.5">
+            <span key={idx} className="bg-destructive/20 text-destructive line-through rounded-[3px] px-0.5">
               {s.text}
             </span>
           );
         if (s.type === "add")
           return (
-            <span key={idx} className="bg-emerald-500/20 text-emerald-200 rounded-[3px] px-0.5">
+            <span key={idx} className="bg-ok/20 text-ok rounded-[3px] px-0.5">
               {s.text}
             </span>
           );
@@ -251,32 +251,32 @@ function DiffSegments({ segs }: { segs: DiffSeg[] }) {
 function AppliedRevisionDiff({ before, after }: { before: string; after: string }) {
   const rows = useMemo(() => buildLineDiff(before, after), [before, after]);
   return (
-    <div className="rounded border border-white/[0.08] bg-black/20 px-2.5 py-2 max-h-72 overflow-auto space-y-1">
+    <div className="rounded border border-foreground/[0.08] bg-black/20 px-2.5 py-2 max-h-72 overflow-auto space-y-1">
       {rows.map((row, idx) => {
         if (row.kind === "same")
           return (
-            <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-white/45">
-              <span className="select-none w-3 shrink-0 text-white/15">·</span>
+            <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-foreground/45">
+              <span className="select-none w-3 shrink-0 text-foreground/15">·</span>
               <span className="whitespace-pre-wrap">{row.text}</span>
             </div>
           );
         if (row.kind === "del")
           return (
-            <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-rose-300/80">
-              <span className="select-none w-3 shrink-0 text-rose-400/60">−</span>
+            <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-destructive/80">
+              <span className="select-none w-3 shrink-0 text-destructive/60">−</span>
               <span className="whitespace-pre-wrap line-through">{row.text}</span>
             </div>
           );
         if (row.kind === "add")
           return (
-            <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-emerald-200">
-              <span className="select-none w-3 shrink-0 text-emerald-400/70">+</span>
+            <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-ok">
+              <span className="select-none w-3 shrink-0 text-ok/70">+</span>
               <span className="whitespace-pre-wrap">{row.text}</span>
             </div>
           );
         return (
-          <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-white/80">
-            <span className="select-none w-3 shrink-0 text-amber-400/70">~</span>
+          <div key={idx} className="flex gap-2 text-[11px] leading-relaxed text-foreground/80">
+            <span className="select-none w-3 shrink-0 text-warning/70">~</span>
             <span className="whitespace-pre-wrap"><DiffSegments segs={row.segs} /></span>
           </div>
         );
@@ -302,19 +302,19 @@ export function OperatorSuggestionCard({ fb }: { fb: OperatorFeedback }) {
     const before = (fb.suggestionOriginal ?? "").trim();
     const after = (fb.suggestion ?? "").trim();
     return (
-      <div className="mt-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/[0.05] p-3 space-y-3">
+      <div className="mt-2.5 rounded-lg border border-ok/30 bg-ok/[0.05] p-3 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-ok">
             <Sparkles size={11} /> Client applied this AI revision — it's now live
           </div>
           {before && (
-            <div className="flex items-center gap-3 text-[9px] font-mono uppercase tracking-wider text-white/40">
+            <div className="flex items-center gap-3 text-[10px] font-mono uppercase tracking-wider text-foreground/40">
               <span className="flex items-center gap-1">
-                <span className="inline-block w-2.5 h-2.5 rounded-[2px] bg-rose-500/30 border border-rose-500/40" />
+                <span className="inline-block w-2.5 h-2.5 rounded-[2px] bg-destructive/30 border border-destructive/40" />
                 Removed
               </span>
               <span className="flex items-center gap-1">
-                <span className="inline-block w-2.5 h-2.5 rounded-[2px] bg-emerald-500/30 border border-emerald-500/40" />
+                <span className="inline-block w-2.5 h-2.5 rounded-[2px] bg-ok/30 border border-ok/40" />
                 Added
               </span>
             </div>
@@ -324,13 +324,13 @@ export function OperatorSuggestionCard({ fb }: { fb: OperatorFeedback }) {
           <AppliedRevisionDiff before={before} after={after} />
         ) : (
           <div className="space-y-1">
-            <div className="text-[9px] font-mono uppercase tracking-wider text-emerald-300/70">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-ok/70">
               Now live
             </div>
-            <div className="rounded border border-emerald-500/25 bg-emerald-500/[0.04] px-2.5 py-2 text-[11px] text-white/85 leading-relaxed whitespace-pre-wrap max-h-72 overflow-auto">
+            <div className="rounded border border-ok/25 bg-ok/[0.04] px-2.5 py-2 text-[11px] text-foreground/85 leading-relaxed whitespace-pre-wrap max-h-72 overflow-auto">
               {after || "—"}
             </div>
-            <p className="text-[10px] text-white/35 font-mono">
+            <p className="text-xs text-foreground/35">
               The previous version wasn't captured for this item, so no diff is available.
             </p>
           </div>
@@ -341,7 +341,7 @@ export function OperatorSuggestionCard({ fb }: { fb: OperatorFeedback }) {
 
   if (fb.suggestionStatus === "ready") {
     return (
-      <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-cyan-300/70">
+      <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-primary/70">
         <Loader2 size={10} className="animate-spin" />
         AI revision generated — waiting on the client to accept or decline
       </div>
@@ -350,7 +350,7 @@ export function OperatorSuggestionCard({ fb }: { fb: OperatorFeedback }) {
 
   if (fb.suggestionStatus === "declined") {
     return (
-      <div className="mt-2.5 text-[10px] font-mono text-amber-300/80 border border-amber-500/25 bg-amber-500/[0.05] rounded-lg px-3 py-2 leading-relaxed">
+      <div className="mt-2.5 text-xs text-warning/80 border border-warning/25 bg-warning/[0.05] rounded-lg px-3 py-2 leading-relaxed">
         The client sent the AI revision for manual review and asked your team to handle this note
         by hand. The original copy is unchanged.
       </div>
@@ -359,7 +359,7 @@ export function OperatorSuggestionCard({ fb }: { fb: OperatorFeedback }) {
 
   if (fb.suggestionStatus === "failed") {
     return (
-      <div className="mt-2.5 text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
+      <div className="mt-2.5 text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
         The automatic revision failed{fb.suggestionError ? `: ${fb.suggestionError}` : ""}. Handle
         this note manually.
       </div>
@@ -452,12 +452,12 @@ export function FeedbackInbox({
 
   const renderGroup = (g: FeedbackGroup) => (
     <div key={g.angleId} className="space-y-2">
-      <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400/70">
+      <div className="text-[10px] font-mono uppercase tracking-wider text-primary/70">
         {g.angleName || "Angle"}
       </div>
       {g.items.map((fb) => (
         <div key={fb.id} className="space-y-1">
-          <div className="text-[10px] font-mono text-white/35 pl-0.5">
+          <div className="text-xs text-foreground/35 pl-0.5">
             {FEEDBACK_SECTION_LABEL[fb.sectionKind]}
           </div>
           <InlineFeedback fb={fb} resolving={resolvingId === fb.id} onResolve={onResolve} />
@@ -474,11 +474,11 @@ export function FeedbackInbox({
       defaultOpen={actionableCount > 0}
       badge={
         actionableCount > 0 ? (
-          <span className="text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-amber-500/40 text-amber-300 bg-amber-500/10">
+          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-warning/40 text-warning bg-warning/10">
             {actionableCount} to action
           </span>
         ) : feedback.length > 0 ? (
-          <span className="text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-emerald-500/40 text-emerald-300 bg-emerald-500/10">
+          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-ok/40 text-ok bg-ok/10">
             All clear
           </span>
         ) : null
@@ -490,7 +490,7 @@ export function FeedbackInbox({
             onRefresh();
           }}
           disabled={busy}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all disabled:opacity-40"
+          className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all disabled:opacity-40"
         >
           <RefreshCw size={11} className={busy ? "animate-spin" : ""} />
           Refresh
@@ -498,12 +498,12 @@ export function FeedbackInbox({
       }
     >
       {error && (
-        <div className="mb-3 text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2">
+        <div className="mb-3 text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2">
           {error}
         </div>
       )}
       {feedback.length === 0 ? (
-        <div className="text-xs font-mono text-white/40 italic border border-white/[0.06] bg-white/[0.02] rounded-lg px-4 py-6 text-center">
+        <div className="text-[13px] text-foreground/40 italic border border-foreground/[0.06] bg-foreground/[0.02] rounded-lg px-4 py-6 text-center">
           No client feedback yet. Once the client reviews the shared page, their approvals and
           change-requests appear here.
         </div>
@@ -512,7 +512,7 @@ export function FeedbackInbox({
           {actionableCount > 0 ? (
             actionableGroups.map(renderGroup)
           ) : (
-            <div className="flex items-center justify-center gap-2 text-xs font-mono text-emerald-300/80 border border-emerald-500/20 bg-emerald-500/[0.04] rounded-lg px-4 py-5 text-center">
+            <div className="flex items-center justify-center gap-2 text-[13px] text-ok/80 border border-ok/20 bg-ok/[0.04] rounded-lg px-4 py-5 text-center">
               <CheckCircle2 size={14} />
               No change-requests need your attention.
             </div>
@@ -521,8 +521,8 @@ export function FeedbackInbox({
           {/* Approvals — positive confirmations the client left. Shown for
               reference only; they carry no resolve action. */}
           {approvedCount > 0 && (
-            <div className="pt-1 border-t border-white/[0.06]">
-              <div className="mt-3 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-emerald-300/70">
+            <div className="pt-1 border-t border-foreground/[0.06]">
+              <div className="mt-3 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-ok/70">
                 <ThumbsUp size={11} />
                 {approvedCount === 1 ? "1 client approval" : `${approvedCount} client approvals`}
               </div>
@@ -531,10 +531,10 @@ export function FeedbackInbox({
           )}
 
           {resolvedCount > 0 && (
-            <div className="pt-1 border-t border-white/[0.06]">
+            <div className="pt-1 border-t border-foreground/[0.06]">
               <button
                 onClick={() => setShowResolved((v) => !v)}
-                className="mt-3 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-white/40 hover:text-white/70 transition-all"
+                className="mt-3 flex items-center gap-1.5 text-xs text-foreground/40 hover:text-foreground/70 transition-all"
               >
                 <ChevronRight
                   size={11}
@@ -620,14 +620,14 @@ export function ClientShareCard({
       defaultOpen={Boolean(shareToken)}
       badge={
         shareToken ? (
-          <span className="text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-emerald-500/40 text-emerald-300 bg-emerald-500/10">
+          <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-ok/40 text-ok bg-ok/10">
             Live
           </span>
         ) : null
       }
     >
       {error && (
-        <div className="mb-3 text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2">
+        <div className="mb-3 text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2">
           {error}
         </div>
       )}
@@ -638,20 +638,20 @@ export function ClientShareCard({
               readOnly
               value={shareUrl}
               onFocus={(e) => e.currentTarget.select()}
-              className="flex-1 min-w-0 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-cyan-300/90 focus:outline-none focus:border-cyan-500/40"
+              className="flex-1 min-w-0 bg-foreground/[0.04] border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-primary/90 focus:outline-none focus:border-primary/40"
             />
             <button
               onClick={copy}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all shrink-0"
+              className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all shrink-0"
             >
-              {copied ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+              {copied ? <Check size={11} className="text-ok" /> : <Copy size={11} />}
               {copied ? "Copied" : "Copy"}
             </button>
             <a
               href={shareUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all shrink-0"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all shrink-0"
             >
               <ExternalLink size={11} />
               Open
@@ -661,7 +661,7 @@ export function ClientShareCard({
             <button
               onClick={create}
               disabled={busy}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-amber-300 hover:border-amber-500/40 transition-all disabled:opacity-40"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-warning hover:border-warning/40 transition-all disabled:opacity-40"
             >
               <RefreshCw size={11} className={busy ? "animate-spin" : ""} />
               Regenerate
@@ -669,27 +669,27 @@ export function ClientShareCard({
             <button
               onClick={revoke}
               disabled={busy}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono text-rose-400 border border-rose-500/25 hover:bg-rose-500/10 transition-all disabled:opacity-40"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs text-destructive border border-destructive/25 hover:bg-destructive/10 transition-all disabled:opacity-40"
             >
               <X size={11} />
               Revoke
             </button>
           </div>
-          <p className="text-[10px] font-mono text-white/35">
+          <p className="text-xs text-foreground/35">
             Regenerating issues a new link and immediately breaks the old one. Revoking takes the
             page offline (the client sees an "unavailable" message).
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-[11px] font-mono text-white/40">
+          <p className="text-[13px] text-foreground/40">
             Not shared yet. Create a link to let the client review this research.
           </p>
           <button
             onClick={create}
             disabled={busy}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono uppercase tracking-wider font-semibold transition-all disabled:opacity-40"
-            style={{ background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)", color: "#0D0F12" }}
+            className="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-40"
+            style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)", color: "var(--background)" }}
           >
             {busy ? <Loader2 size={11} className="animate-spin" /> : <Link2 size={11} />}
             {busy ? "Creating…" : "Create share link"}

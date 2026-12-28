@@ -51,20 +51,20 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
 
   return (
     <>
-      <div className="relative h-14 border-b border-white/[0.06] shrink-0">
+      <div className="relative h-14 border-t border-foreground/[0.06] shrink-0">
         <button
           onClick={(e) => {
             e.stopPropagation();
             setOpen((v) => !v);
           }}
-          className="w-full h-full flex items-center px-4 gap-3 hover:bg-white/[0.03] transition"
+          className="w-full h-full flex items-center px-4 gap-3 hover:bg-foreground/[0.03] transition"
         >
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 overflow-hidden"
             style={
               showLogo
                 ? { background: "#FFFFFF" }
-                : { background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)" }
+                : { background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)" }
             }
           >
             {showLogo ? (
@@ -75,7 +75,7 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
                 onError={() => setLogoBroken(true)}
               />
             ) : (
-              <Sparkles size={16} className="text-[#0D0F12]" />
+              <Sparkles size={16} className="text-background" />
             )}
           </div>
           <AnimatePresence>
@@ -87,14 +87,14 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
                 className="overflow-hidden whitespace-nowrap flex-1 min-w-0 text-left"
               >
                 <div
-                  className="text-sm font-semibold text-white/90 truncate max-w-[130px]"
+                  className="text-sm font-semibold text-foreground/90 truncate max-w-[130px]"
                   title={workspaceName}
                 >
                   {workspaceName}
                 </div>
-                <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-wider flex items-center gap-1.5">
                   {activeBrand?.researchStatus === "researching" && (
-                    <Loader2 size={8} className="animate-spin text-cyan-400" />
+                    <Loader2 size={8} className="animate-spin text-primary" />
                   )}
                   <span>
                     {activeBrand?.researchStatus === "researching"
@@ -107,22 +107,22 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
               </motion.div>
             )}
           </AnimatePresence>
-          {!collapsed && <ChevronDown size={14} className="text-white/30 shrink-0" />}
+          {!collapsed && <ChevronDown size={14} className="text-foreground/30 shrink-0 rotate-180" />}
         </button>
 
         <AnimatePresence>
           {open && (
             <motion.div
-              initial={{ opacity: 0, y: -4 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              exit={{ opacity: 0, y: 4 }}
               transition={{ duration: 0.12 }}
               onClick={(e) => e.stopPropagation()}
-              className="absolute left-2 right-2 top-full mt-1 z-50 rounded-lg border border-white/[0.08] overflow-hidden shadow-2xl"
-              style={{ background: "#13161F" }}
+              className="absolute left-2 right-2 bottom-full mb-1 z-50 rounded-lg border border-foreground/[0.08] overflow-hidden shadow-2xl"
+              style={{ background: "var(--card)" }}
             >
               <div className="px-3 pt-2.5 pb-1.5">
-                <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest">
+                <span className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">
                   Switch brand
                 </span>
               </div>
@@ -135,12 +135,12 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
                   // is case (a); for a member, it's most likely case (b).
                   // Different copy makes the next action obvious for each.
                   canCreateWorkspace ? (
-                    <div className="px-3 py-4 text-xs text-white/30 italic">No brands yet.</div>
+                    <div className="px-3 py-4 text-xs text-foreground/30 italic">No brands yet.</div>
                   ) : (
-                    <div className="px-3 py-4 text-xs text-white/50 leading-relaxed">
+                    <div className="px-3 py-4 text-xs text-foreground/50 leading-relaxed">
                       No workspaces assigned to your account yet.
                       <br />
-                      <span className="text-white/30 italic">Ask your admin to grant access.</span>
+                      <span className="text-foreground/30 italic">Ask your admin to grant access.</span>
                     </div>
                   )
                 ) : (
@@ -154,7 +154,7 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
                           setOpen(false);
                         }}
                         className={`w-full flex items-center gap-3 px-3 py-2 text-left transition ${
-                          isActive ? "bg-cyan-500/10" : "hover:bg-white/[0.04]"
+                          isActive ? "bg-primary/10" : "hover:bg-foreground/[0.04]"
                         }`}
                       >
                         <div
@@ -162,7 +162,7 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
                           style={
                             b.logoUrl
                               ? { background: "#FFFFFF" }
-                              : { background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)" }
+                              : { background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)" }
                           }
                         >
                           {b.logoUrl ? (
@@ -172,33 +172,33 @@ export default function BrandSwitcher({ collapsed }: { collapsed: boolean }) {
                               className="max-w-[85%] max-h-[85%] object-contain"
                             />
                           ) : (
-                            <Sparkles size={11} className="text-[#0D0F12]" />
+                            <Sparkles size={11} className="text-background" />
                           )}
                         </div>
                         <span
-                          className={`flex-1 truncate text-xs font-mono ${
-                            isActive ? "text-cyan-300" : "text-white/70"
+                          className={`flex-1 truncate text-[13px] ${
+                            isActive ? "text-primary" : "text-foreground/70"
                           }`}
                         >
                           {b.name}
                         </span>
                         {b.researchStatus === "researching" && (
-                          <Loader2 size={10} className="animate-spin text-cyan-400 shrink-0" />
+                          <Loader2 size={10} className="animate-spin text-primary shrink-0" />
                         )}
-                        {isActive && <Check size={12} className="text-cyan-300 shrink-0" />}
+                        {isActive && <Check size={12} className="text-primary shrink-0" />}
                       </button>
                     );
                   })
                 )}
               </div>
               {canCreateWorkspace && (
-                <div className="border-t border-white/[0.06]">
+                <div className="border-t border-foreground/[0.06]">
                   <button
                     onClick={() => {
                       setShowCreate(true);
                       setOpen(false);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-xs font-mono text-cyan-300 hover:bg-cyan-500/10 transition"
+                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-xs text-primary hover:bg-primary/10 transition"
                   >
                     <Plus size={12} />
                     Add new brand

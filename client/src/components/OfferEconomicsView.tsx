@@ -138,13 +138,13 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs font-mono text-rose-300">
+      <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[13px] text-destructive">
         <AlertTriangle size={13} /> {error}
       </div>
     );
   }
   if (!res || !view) {
-    return <div className="flex items-center gap-2 text-white/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading cohorts…</div>;
+    return <div className="flex items-center gap-2 text-foreground/40 text-sm"><Loader2 size={14} className="animate-spin" /> Loading cohorts…</div>;
   }
 
   const { totalCustomers, visibleGroups, all, curves, cac, chartData, reference } = view;
@@ -152,27 +152,27 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
   const dim = loading ? "opacity-50 transition-opacity" : "transition-opacity";
   const gp = (v: number | null | undefined) => (v == null ? "—" : money(v, 0, currency));
   const seg = (active: boolean) =>
-    `px-3 py-1.5 rounded-md text-[11px] font-mono ${active ? "bg-cyan-500/15 text-cyan-300 border border-cyan-400/30" : "text-white/45 hover:text-white/75 border border-transparent"}`;
+    `px-3 py-1.5 rounded-md text-[13px] ${active ? "bg-primary/15 text-primary border border-primary/30" : "text-foreground/45 hover:text-foreground/75 border border-transparent"}`;
 
   const tip = ({ active, label, payload }: TipProps) => {
     if (!active || !payload?.length) return null;
     return (
-      <div className="rounded-md border border-white/[0.1] bg-[#1A1D23] px-2.5 py-2 text-[11px] font-mono shadow-lg">
-        <div className="text-white/45 mb-1">Day {label} after first order</div>
+      <div className="rounded-md border border-foreground/[0.1] bg-card px-2.5 py-2 text-[13px] shadow-lg">
+        <div className="text-foreground/45 mb-1">Day {label} after first order</div>
         {curves.map((g) => {
           const hit = payload.find((p) => p.dataKey === g.key);
           return (
             <div key={g.key} className="flex items-center gap-2 tabular-nums">
               <span className="inline-block h-[2px] w-3 rounded" style={{ background: g.color }} />
-              <span className="text-white/60">{g.label}</span>
-              <span className="ml-auto pl-4 text-white/90">{typeof hit?.value === "number" ? money(hit.value, 0, currency) : "—"}</span>
+              <span className="text-foreground/60">{g.label}</span>
+              <span className="ml-auto pl-4 text-foreground/90">{typeof hit?.value === "number" ? money(hit.value, 0, currency) : "—"}</span>
             </div>
           );
         })}
         <div className="flex items-center gap-2 tabular-nums">
-          <span className="inline-block w-3 border-t border-dashed border-white/60" />
-          <span className="text-white/60">{cacLabel}</span>
-          <span className="ml-auto pl-4 text-white/90">{cac == null ? "—" : money(cac, 0, currency)}</span>
+          <span className="inline-block w-3 border-t border-dashed border-foreground/60" />
+          <span className="text-foreground/60">{cacLabel}</span>
+          <span className="ml-auto pl-4 text-foreground/90">{cac == null ? "—" : money(cac, 0, currency)}</span>
         </div>
       </div>
     );
@@ -181,30 +181,30 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
   return (
     <div className="space-y-6">
       {!res.history.fullHistory && (
-        <p className="text-[11px] font-mono text-amber-300 inline-flex items-center gap-1.5">
+        <p className="text-[13px] text-warning inline-flex items-center gap-1.5">
           <AlertTriangle size={12} /> Only orders since {res.history.from?.slice(0, 10) ?? "—"} are synced: older customers can look new and earlier cohorts are missing. Data sources → Re-pull order history (keeps data).
         </p>
       )}
       {syncing && (
-        <p className="text-[11px] font-mono text-white/45 inline-flex items-center gap-1.5">
+        <p className="text-[13px] text-foreground/45 inline-flex items-center gap-1.5">
           <Loader2 size={12} className="animate-spin" /> Syncing… the numbers update when it finishes.
         </p>
       )}
       {!res.marginsSet && (
-        <p className="text-[11px] font-mono text-amber-300 inline-flex items-center gap-1.5">
+        <p className="text-[13px] text-warning inline-flex items-center gap-1.5">
           <AlertTriangle size={12} /> Set a fallback margin per product line and for Other (Data sources → Advanced) to see gross profit, LTV:CAC and payback.
         </p>
       )}
 
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
-          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-white/35">Cohorts</span>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] bg-background p-1">
+          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">Cohorts</span>
           {MONTH_CHOICES.map((c) => (
             <button key={c.label} type="button" aria-pressed={months === c.v} className={seg(months === c.v)} onClick={() => setMonths(c.v)}>{c.label}</button>
           ))}
         </div>
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0D0F12] p-1">
-          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-white/35">LTV after</span>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-foreground/[0.07] bg-background p-1">
+          <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">LTV after</span>
           {PICKABLE.map((m) => (
             <button
               key={m}
@@ -219,49 +219,49 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
             </button>
           ))}
         </div>
-        {loading && <Loader2 size={12} className="animate-spin text-white/40" />}
-        <span className="text-[10px] font-mono text-white/30">
+        {loading && <Loader2 size={12} className="animate-spin text-foreground/40" />}
+        <span className="text-xs text-foreground/30">
           {num(totalCustomers)} new customers · {cacLabel} {cac == null ? "—" : money(cac, 0, currency)} · {res.excludedNoCustomer ? `${num(res.excludedNoCustomer)} orders without a customer left out · ` : ""}Shopify only
         </span>
       </div>
 
       {totalCustomers === 0 ? (
-        <p className="text-[11px] font-mono text-white/35 rounded-xl border border-white/[0.07] bg-[#0D0F12] px-4 py-3">No new customers in this range.</p>
+        <p className="text-[13px] text-foreground/35 rounded-xl border border-foreground/[0.07] bg-background px-4 py-3">No new customers in this range.</p>
       ) : (
         <>
           <section className={`grid gap-3 grid-cols-1 md:grid-cols-2 xl:grid-cols-4 ${dim}`}>
             {visibleGroups.map((g) => (
-              <div key={g.key} className="rounded-xl border border-white/[0.07] bg-[#0D0F12] p-4">
-                <div className="flex items-center gap-2 text-[12px] text-white/80">
+              <div key={g.key} className="rounded-xl border border-foreground/[0.07] bg-background p-4">
+                <div className="flex items-center gap-2 text-[12px] text-foreground/80">
                   <span className="w-2 h-2 rounded-full" style={{ background: g.color }} />{g.label}
                 </div>
-                <div className="mt-2 text-2xl font-semibold text-white tabular-nums">
+                <div className="mt-2 text-2xl font-display font-medium tracking-tight text-foreground tabular-nums">
                   {res.marginsSet && milestone != null ? ratio(g.summary.ltvCac) : "—"}
-                  <span className="ml-2 text-[10px] font-mono font-normal text-white/40">LTV:CAC {summaryAt} d</span>
+                  <span className="ml-2 text-xs font-normal text-foreground/40">LTV:CAC {summaryAt} d</span>
                 </div>
-                <dl className="mt-3 space-y-1 text-[11px] font-mono">
+                <dl className="mt-3 space-y-1 text-[13px]">
                   <div className="flex justify-between">
-                    <dt className="text-white/45">New customers</dt>
-                    <dd className="text-white/80">{num(g.summary.customers)} ({pct(g.summary.customers / Math.max(1, totalCustomers))})</dd>
+                    <dt className="text-foreground/45">New customers</dt>
+                    <dd className="text-foreground/80">{num(g.summary.customers)} ({pct(g.summary.customers / Math.max(1, totalCustomers))})</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-white/45">GP per customer 90 d</dt>
-                    <dd className="text-white/80">{res.marginsSet ? gp(g.summary.gpPerCustomer["90"]) : "—"}</dd>
+                    <dt className="text-foreground/45">GP per customer 90 d</dt>
+                    <dd className="text-foreground/80">{res.marginsSet ? gp(g.summary.gpPerCustomer["90"]) : "—"}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-white/45">GP per customer 365 d</dt>
-                    <dd className="text-white/80">{res.marginsSet ? gp(g.summary.gpPerCustomer["365"]) : "—"}</dd>
+                    <dt className="text-foreground/45">GP per customer 365 d</dt>
+                    <dd className="text-foreground/80">{res.marginsSet ? gp(g.summary.gpPerCustomer["365"]) : "—"}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-white/45">Payback</dt>
-                    <dd className="text-white/80">{res.marginsSet ? paybackText(g.summary) : "—"}</dd>
+                    <dt className="text-foreground/45">Payback</dt>
+                    <dd className="text-foreground/80">{res.marginsSet ? paybackText(g.summary) : "—"}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-white/45">Estimated cost</dt>
-                    <dd className="text-white/60">{pct(g.summary.estimatedShare)} of net sales</dd>
+                    <dt className="text-foreground/45">Estimated cost</dt>
+                    <dd className="text-foreground/60">{pct(g.summary.estimatedShare)} of net sales</dd>
                   </div>
                 </dl>
-                <p className="mt-2 text-[10px] font-mono text-white/30">
+                <p className="mt-2 text-xs text-foreground/30">
                   {g.summary.months.length
                     ? `cohorts ${g.summary.months[0]} – ${g.summary.months[g.summary.months.length - 1]}`
                     : `no cohort is ${summaryAt} days old yet`}
@@ -271,28 +271,28 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
           </section>
 
           {reference.lines.length > 0 && (
-            <p className="text-[11px] font-mono text-white/45">
+            <p className="text-[13px] text-foreground/45">
               Reference, NCPA per offer {reference.from ? `from ${reference.from}` : "(Daily view, same months)"}:{" "}
               {reference.lines.map((r, i) => (
-                <span key={r.key}>{i > 0 && " · "}{r.label} <span className="text-white/80">{r.ncpa == null ? "—" : money(r.ncpa, 2, currency)}</span></span>
+                <span key={r.key}>{i > 0 && " · "}{r.label} <span className="text-foreground/80">{r.ncpa == null ? "—" : money(r.ncpa, 2, currency)}</span></span>
               ))}
-              {" "}· {cacLabel} <span className="text-white/80">{cac == null ? "—" : money(cac, 2, currency)}</span>
+              {" "}· {cacLabel} <span className="text-foreground/80">{cac == null ? "—" : money(cac, 2, currency)}</span>
             </p>
           )}
 
           {res.marginsSet && chartData.length > 0 && (
-            <section className={`rounded-xl border border-white/[0.07] bg-[#0D0F12] p-4 ${dim}`}>
+            <section className={`rounded-xl border border-foreground/[0.07] bg-background p-4 ${dim}`}>
               <div className="flex items-center gap-4 flex-wrap mb-2">
-                <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">Gross profit per customer since first order</h2>
+                <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70">Gross profit per customer since first order</h2>
                 {curves.map((g) => (
-                  <span key={g.key} className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/60">
+                  <span key={g.key} className="inline-flex items-center gap-1.5 text-[13px] text-foreground/60">
                     <span className="w-3 h-0.5" style={{ background: g.color }} />{g.label}{" "}
-                    <span className="text-white/85">{g.last ? `${gp(g.last.value)} @ ${g.last.day} d` : "—"}</span>
+                    <span className="text-foreground/85">{g.last ? `${gp(g.last.value)} @ ${g.last.day} d` : "—"}</span>
                   </span>
                 ))}
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/60">
-                  <span className="w-3 border-t border-dashed border-white/60" />{cacLabel}{" "}
-                  <span className="text-white/85">{cac == null ? "—" : money(cac, 0, currency)}</span>
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-foreground/60">
+                  <span className="w-3 border-t border-dashed border-foreground/60" />{cacLabel}{" "}
+                  <span className="text-foreground/85">{cac == null ? "—" : money(cac, 0, currency)}</span>
                 </span>
               </div>
               <div className="h-[280px]">
@@ -314,7 +314,7 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-1 text-[10px] font-mono text-white/30">Later days use only cohorts old enough to have them.</p>
+              <p className="mt-1 text-xs text-foreground/30">Later days use only cohorts old enough to have them.</p>
             </section>
           )}
 
@@ -334,7 +334,7 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
 
           <section className={dim}>
             <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <h2 className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70">Cohorts · LTV:CAC by days since first order</h2>
+              <h2 className="text-[11px] font-mono uppercase tracking-wide text-primary/70">Cohorts · LTV:CAC by days since first order</h2>
               <div className="inline-flex items-center gap-1">
                 <button type="button" aria-pressed={activeTableGroup === null} className={seg(activeTableGroup === null)} onClick={() => setTableGroup(null)}>All groups</button>
                 {visibleGroups.map((g) => (
@@ -342,27 +342,27 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
                 ))}
               </div>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-[#0D0F12] overflow-x-auto scrollbar-thin">
+            <div className="rounded-xl border border-foreground/[0.07] bg-background overflow-x-auto scrollbar-thin">
               <table className="w-full text-[12px] tabular-nums">
                 <thead>
-                  <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
+                  <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
                     <th className="text-left font-normal px-4 py-3">Cohort</th>
                     <th className="text-right font-normal px-3 py-3">New</th>
                     <th className="text-right font-normal px-3 py-3">CAC</th>
                     {MILESTONES.map((m) => <th key={m} className="text-right font-normal px-3 py-3">{m} d</th>)}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-foreground/[0.06]">
                   {tableRows.map((t) => (
                     <tr key={t.month}>
-                      <td className="px-4 py-2 text-white/80 font-mono">{t.month}</td>
-                      <td className="px-3 py-2 text-right text-white/60">{num(t.customers)}</td>
-                      <td className="px-3 py-2 text-right text-white/60">{t.cac == null ? "—" : money(t.cac, 0, currency)}</td>
+                      <td className="px-4 py-2 text-foreground/80">{t.month}</td>
+                      <td className="px-3 py-2 text-right text-foreground/60">{num(t.customers)}</td>
+                      <td className="px-3 py-2 text-right text-foreground/60">{t.cac == null ? "—" : money(t.cac, 0, currency)}</td>
                       {MILESTONES.map((m) => {
                         // blank = the cohort is not that old yet; "—" = old enough but no margins or no CAC
                         if (!t.old[String(m)]) return <td key={m} className="px-3 py-2" />;
                         const v = res.marginsSet ? t.ratios[String(m)] : null;
-                        const tone = v == null ? "text-white/30" : v >= 1 ? "text-emerald-300" : "text-white/75";
+                        const tone = v == null ? "text-foreground/30" : v >= 1 ? "text-ok" : "text-foreground/75";
                         return <td key={m} className={`px-3 py-2 text-right ${tone}`}>{v == null ? "—" : ratio(v)}</td>;
                       })}
                     </tr>
@@ -370,7 +370,7 @@ export default function OfferEconomicsView({ brandId, region, currency, tz, data
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-[10px] font-mono text-white/25">
+            <p className="mt-2 text-xs text-foreground/25">
               Cohort = month of a customer's first order ({res.timezone}). Group = product lines in that first order.
               GP = net sales after discounts and refunds − cost of goods (Shopify cost, else the fallback margin).
               CAC = all ad spend in the {region ? "country" : "shop"} that month ÷ its new customers, the same for every group.

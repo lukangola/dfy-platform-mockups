@@ -82,24 +82,24 @@ const ENTRIES: Entry[] = [
 
 export default function DocsIndexPage() {
   return (
-    <div className="min-h-screen text-white/85" style={{ background: "#0A0B0E" }}>
-      <div className="border-b border-white/[0.06]" style={{ background: "#0D0F12" }}>
+    <div className="min-h-screen text-foreground/85" style={{ background: "var(--background)" }}>
+      <div className="border-b border-foreground/[0.06]" style={{ background: "var(--background)" }}>
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center gap-3">
-          <div className="w-7 h-7 rounded-md bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
-            <Sparkles size={13} className="text-cyan-300" />
+          <div className="w-7 h-7 rounded-md bg-primary/15 border border-primary/30 flex items-center justify-center">
+            <Sparkles size={13} className="text-primary" />
           </div>
           <div>
-            <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Inana</div>
-            <div className="text-sm font-medium text-white/90">Documentation</div>
+            <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Inana</div>
+            <div className="text-sm font-medium text-foreground/90">Documentation</div>
           </div>
         </div>
       </div>
 
       <div className="max-w-3xl mx-auto px-6 py-10">
-        <h1 className="text-3xl font-semibold text-white/95 leading-tight mb-3">
+        <h1 className="text-3xl font-medium text-foreground/95 leading-tight mb-3">
           App walkthroughs
         </h1>
-        <p className="text-[15px] text-white/65 leading-relaxed mb-10">
+        <p className="text-[15px] text-foreground/65 leading-relaxed mb-10">
           Scroll-once references for every app in the Inana workspace. No login required.
           Each walkthrough shows the step-by-step flow with screenshots so you can decide
           if the app fits a workflow before opening it.
@@ -113,30 +113,30 @@ export default function DocsIndexPage() {
               <div
                 className={`rounded-lg border p-5 transition-all h-full ${
                   live
-                    ? "border-white/[0.08] bg-white/[0.02] hover:border-cyan-500/40 hover:bg-white/[0.04] cursor-pointer"
-                    : "border-white/[0.05] bg-white/[0.015] opacity-60"
+                    ? "border-foreground/[0.08] bg-foreground/[0.02] hover:border-primary/40 hover:bg-foreground/[0.04] cursor-pointer"
+                    : "border-foreground/[0.05] bg-foreground/[0.015] opacity-60"
                 }`}
               >
                 <div className="flex items-start gap-3 mb-2">
                   <div className={`w-9 h-9 rounded flex items-center justify-center shrink-0 ${
-                    live ? "bg-cyan-500/15 border border-cyan-500/30" : "bg-white/[0.03] border border-white/[0.05]"
+                    live ? "bg-primary/15 border border-primary/30" : "bg-foreground/[0.03] border border-foreground/[0.05]"
                   }`}>
-                    <Icon size={16} className={live ? "text-cyan-400" : "text-white/40"} />
+                    <Icon size={16} className={live ? "text-primary" : "text-foreground/40"} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm text-white/90 font-medium">{e.name}</span>
+                      <span className="text-sm text-foreground/90 font-medium">{e.name}</span>
                       {!live && (
-                        <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded text-white/40 bg-white/[0.04] border border-white/[0.08]">
+                        <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded text-foreground/40 bg-foreground/[0.04] border border-foreground/[0.08]">
                           Coming
                         </span>
                       )}
                     </div>
                   </div>
                 </div>
-                <p className="text-[12px] text-white/55 leading-relaxed">{e.blurb}</p>
+                <p className="text-[12px] text-foreground/55 leading-relaxed">{e.blurb}</p>
                 {live && (
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-cyan-400 mt-3 uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-primary mt-3 uppercase tracking-wider">
                     Read walkthrough <ArrowRight size={11} />
                   </div>
                 )}
@@ -153,9 +153,9 @@ export default function DocsIndexPage() {
         </div>
       </div>
 
-      <footer className="border-t border-white/[0.06] py-6 text-center">
-        <div className="text-[11px] font-mono text-white/30">
-          Inana · <a href="https://app.inana.ai" className="hover:text-white/60 transition">app.inana.ai</a>
+      <footer className="border-t border-foreground/[0.06] py-6 text-center">
+        <div className="text-[13px] text-foreground/30">
+          Inana · <a href="https://app.inana.ai" className="hover:text-foreground/60 transition">app.inana.ai</a>
         </div>
       </footer>
     </div>

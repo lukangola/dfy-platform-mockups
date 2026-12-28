@@ -178,10 +178,10 @@ export default function AssetsPage() {
   };
 
   const KIND_INFO: Record<"image" | "video" | "document" | "landing_page", { label: string; color: string; Icon: typeof ImageIcon }> = {
-    image: { label: "Image", color: "#00D4FF", Icon: ImageIcon },
-    video: { label: "Video", color: "#8B5CF6", Icon: Video },
-    document: { label: "Document", color: "#F43F5E", Icon: FileText },
-    landing_page: { label: "Landing Page", color: "#F59E0B", Icon: Globe },
+    image: { label: "Image", color: "var(--muted-foreground)", Icon: ImageIcon },
+    video: { label: "Video", color: "var(--muted-foreground)", Icon: Video },
+    document: { label: "Document", color: "var(--muted-foreground)", Icon: FileText },
+    landing_page: { label: "Landing Page", color: "var(--muted-foreground)", Icon: Globe },
   };
 
   // Side-panel state — opens when the user clicks a landing_page asset
@@ -200,30 +200,30 @@ export default function AssetsPage() {
   };
 
   return (
-    <div className="min-h-screen p-6" style={{ color: "#E2E8F0" }}>
+    <div className="min-h-screen p-6" style={{ color: "var(--foreground)" }}>
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold font-mono text-white/90 flex items-center gap-3">
+          <h1 className="text-2xl font-medium text-foreground/90 flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center"
               style={{
-                background: "linear-gradient(135deg, #00D4FF20, #00D4FF05)",
-                border: "1px solid rgba(0,212,255,0.15)",
+                background: "linear-gradient(135deg, color-mix(in srgb, var(--primary) 13%, transparent), color-mix(in srgb, var(--primary) 2%, transparent))",
+                border: "1px solid rgba(200,242,90,0.15)",
               }}
             >
-              <FolderOpen size={20} className="text-cyan-400" />
+              <FolderOpen size={20} className="text-primary" />
             </div>
             Brand Assets
           </h1>
-          <p className="text-xs text-white/30 mt-2 font-mono ml-[52px]">
+          <p className="text-[13px] text-foreground/30 mt-2 ml-[52px]">
             Approved outputs saved from B-Roll, Message Testing, Static Ads, and more.
           </p>
         </div>
         <button
           onClick={downloadAllFiltered}
           disabled={filteredAssets.length === 0}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-4 py-2 rounded-full text-xs bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <Download size={14} />
           Download All ({filteredAssets.length})
@@ -231,9 +231,9 @@ export default function AssetsPage() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-md border border-rose-500/30 bg-rose-500/5 p-3 flex items-start gap-2">
-          <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-rose-300 font-mono break-words">{error}</p>
+        <div className="mb-6 rounded-md border border-destructive/30 bg-destructive/5 p-3 flex items-start gap-2">
+          <AlertTriangle size={14} className="text-destructive shrink-0 mt-0.5" />
+          <p className="text-[13px] text-destructive break-words">{error}</p>
         </div>
       )}
 
@@ -243,7 +243,7 @@ export default function AssetsPage() {
           const isActive = kindFilter === kind;
           const info =
             kind === "all"
-              ? { label: "All Assets", color: "#00D4FF" }
+              ? { label: "All Assets", color: "var(--primary)" }
               : KIND_INFO[kind];
           return (
             <button
@@ -251,24 +251,24 @@ export default function AssetsPage() {
               onClick={() => setKindFilter(kind)}
               className={`rounded-lg border p-4 text-left transition-all ${
                 isActive
-                  ? "border-white/[0.12] bg-white/[0.04]"
-                  : "border-white/[0.06] bg-white/[0.01] hover:bg-white/[0.03]"
+                  ? "border-foreground/[0.12] bg-foreground/[0.04]"
+                  : "border-foreground/[0.06] bg-foreground/[0.01] hover:bg-foreground/[0.03]"
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
+                <span className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest">
                   {info.label}
                 </span>
                 <div
                   className="w-2 h-2 rounded-full"
                   style={{
                     background: info.color,
-                    boxShadow: isActive ? `0 0 8px ${info.color}60` : "none",
+                    boxShadow: isActive ? "none" : "none",
                   }}
                 />
               </div>
               <div
-                className="text-2xl font-bold font-mono"
+                className="text-2xl font-display font-medium tracking-tight"
                 style={{ color: isActive ? info.color : "rgba(255,255,255,0.5)" }}
               >
                 {kindCounts[kind]}
@@ -280,34 +280,34 @@ export default function AssetsPage() {
 
       {/* Filters */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2 flex-1 max-w-xs">
-          <Search size={14} className="text-white/20" />
+        <div className="flex items-center gap-2 bg-foreground/[0.03] border border-foreground/[0.08] rounded-lg px-3 py-2 flex-1 max-w-xs">
+          <Search size={14} className="text-foreground/20" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search assets..."
-            className="bg-transparent text-xs text-white/80 placeholder:text-white/20 outline-none flex-1 font-mono"
+            className="bg-transparent text-xs text-foreground/80 placeholder:text-foreground/20 outline-none flex-1"
           />
         </div>
 
         <div className="relative">
           <button
             onClick={() => setProductDropdownOpen(!productDropdownOpen)}
-            className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2 hover:border-white/[0.15] transition-all"
+            className="flex items-center gap-2 bg-foreground/[0.03] border border-foreground/[0.08] rounded-full px-3 py-2 hover:border-foreground/[0.15] transition-all"
           >
-            <Package size={12} className="text-white/30" />
-            <span className="text-xs font-mono text-white/60">{selectedProductName}</span>
+            <Package size={12} className="text-foreground/30" />
+            <span className="text-[13px] text-foreground/60">{selectedProductName}</span>
             <ChevronDown
               size={12}
-              className={`text-white/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`}
+              className={`text-foreground/30 transition-transform ${productDropdownOpen ? "rotate-180" : ""}`}
             />
           </button>
 
           {productDropdownOpen && (
             <div
-              className="absolute top-full left-0 mt-1 rounded-lg border border-white/[0.08] overflow-hidden z-20 min-w-[220px]"
-              style={{ background: "#1A1D28" }}
+              className="absolute top-full left-0 mt-1 rounded-lg border border-foreground/[0.08] overflow-hidden z-20 min-w-[220px]"
+              style={{ background: "var(--card)" }}
             >
               <div className="p-1.5">
                 <button
@@ -317,12 +317,12 @@ export default function AssetsPage() {
                   }}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-left transition-all text-xs ${
                     productFilter === "all"
-                      ? "bg-cyan-500/10 text-cyan-400"
-                      : "text-white/60 hover:bg-white/[0.04]"
+                      ? "bg-primary/10 text-primary"
+                      : "text-foreground/60 hover:bg-foreground/[0.04]"
                   }`}
                 >
                   All Products
-                  <span className="ml-auto text-[10px] font-mono text-white/30">{assets.length}</span>
+                  <span className="ml-auto text-xs text-foreground/30">{assets.length}</span>
                 </button>
                 {uniqueProducts.map((product) => (
                   <button
@@ -333,12 +333,12 @@ export default function AssetsPage() {
                     }}
                     className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-left transition-all text-xs ${
                       productFilter === product.id
-                        ? "bg-cyan-500/10 text-cyan-400"
-                        : "text-white/60 hover:bg-white/[0.04]"
+                        ? "bg-primary/10 text-primary"
+                        : "text-foreground/60 hover:bg-foreground/[0.04]"
                     }`}
                   >
                     <span className="truncate">{product.name}</span>
-                    <span className="ml-auto text-[10px] font-mono text-white/30">{product.count}</span>
+                    <span className="ml-auto text-xs text-foreground/30">{product.count}</span>
                   </button>
                 ))}
               </div>
@@ -346,7 +346,7 @@ export default function AssetsPage() {
           )}
         </div>
 
-        <div className="ml-auto text-[10px] font-mono text-white/25">
+        <div className="ml-auto text-xs text-foreground/25">
           {filteredAssets.length} asset{filteredAssets.length !== 1 ? "s" : ""}
         </div>
       </div>
@@ -354,8 +354,8 @@ export default function AssetsPage() {
       {/* Loading */}
       {loading && (
         <div className="text-center py-20">
-          <Loader2 size={24} className="text-cyan-400 animate-spin mx-auto mb-3" />
-          <div className="text-[11px] font-mono text-white/30">Loading brand assets...</div>
+          <Loader2 size={24} className="text-primary animate-spin mx-auto mb-3" />
+          <div className="text-[13px] text-foreground/30">Loading brand assets...</div>
         </div>
       )}
 
@@ -375,10 +375,10 @@ export default function AssetsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.02 }}
                 onClick={isLandingPage ? () => setOpenAsset(asset) : undefined}
-                className={`rounded-xl border border-white/[0.06] overflow-hidden group hover:border-white/[0.12] transition-all ${isLandingPage ? "cursor-pointer hover:border-amber-500/40 hover:shadow-lg hover:shadow-amber-500/5" : ""}`}
-                style={{ background: "#13161F" }}
+                className={`rounded-xl border border-foreground/[0.06] overflow-hidden group hover:border-foreground/[0.12] transition-all ${isLandingPage ? "cursor-pointer hover:border-warning/40 hover:shadow-lg hover:shadow-warning/5" : ""}`}
+                style={{ background: "var(--card)" }}
               >
-                <div className={`relative aspect-square ${asset.kind === "video" ? "bg-black" : "bg-white/[0.02]"} overflow-hidden`}>
+                <div className={`relative aspect-square ${asset.kind === "video" ? "bg-black" : "bg-foreground/[0.02]"} overflow-hidden`}>
                   {asset.kind === "video" ? (
                     <video
                       src={asset.url}
@@ -393,18 +393,18 @@ export default function AssetsPage() {
                       className="w-full h-full p-4 overflow-hidden flex flex-col gap-1.5"
                       style={{
                         background:
-                          "linear-gradient(135deg, rgba(244,63,94,0.08), rgba(244,63,94,0.02))",
+                          "linear-gradient(135deg, rgba(255,138,122,0.08), rgba(255,138,122,0.02))",
                       }}
                     >
                       <div className="flex items-center gap-1.5 mb-1">
-                        <FileText size={11} className="text-rose-400/60" />
-                        <span className="text-[9px] font-mono text-rose-300/60 uppercase tracking-wider">
+                        <FileText size={11} className="text-destructive/60" />
+                        <span className="text-[10px] font-mono text-destructive/60 uppercase tracking-wider">
                           {typeof asset.metadata?.copyType === "string"
                             ? (asset.metadata.copyType as string)
                             : "Document"}
                         </span>
                       </div>
-                      <div className="text-[9px] font-mono text-white/45 leading-relaxed line-clamp-[14] whitespace-pre-wrap break-words">
+                      <div className="text-[11px] text-foreground/45 leading-relaxed line-clamp-[14] whitespace-pre-wrap break-words">
                         {typeof asset.metadata?.content === "string"
                           ? (asset.metadata.content as string).slice(0, 600)
                           : "(empty document)"}
@@ -428,7 +428,7 @@ export default function AssetsPage() {
                       {/* Hover overlay — makes the click target
                           obvious on top of the screenshot. */}
                       <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                        <div className="px-3 py-2 rounded-lg bg-amber-500/95 text-[#1A1A1A] text-[10px] font-mono uppercase tracking-wider font-semibold flex items-center gap-1.5">
+                        <div className="px-3 py-2 rounded-lg bg-warning/95 text-[#1A1A1A] text-[10px] font-mono uppercase tracking-wider font-semibold flex items-center gap-1.5">
                           <Globe size={11} /> View links
                         </div>
                       </div>
@@ -440,7 +440,7 @@ export default function AssetsPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-white/20">
+                    <div className="w-full h-full flex items-center justify-center text-foreground/20">
                       <ImageIcon size={28} />
                     </div>
                   )}
@@ -455,11 +455,11 @@ export default function AssetsPage() {
                     <>
                       <div className="absolute top-2 left-2 pointer-events-none">
                         <span
-                          className="text-[9px] px-2 py-0.5 rounded font-mono uppercase tracking-wider flex items-center gap-1"
+                          className="text-[10px] px-2 py-0.5 rounded font-mono uppercase tracking-wider flex items-center gap-1"
                           style={{
-                            background: `${kindInfo.color}20`,
+                            background: `color-mix(in srgb, ${kindInfo.color} 13%, transparent)`,
                             color: kindInfo.color,
-                            border: `1px solid ${kindInfo.color}30`,
+                            border: `1px solid color-mix(in srgb, ${kindInfo.color} 19%, transparent)`,
                           }}
                         >
                           <KindIcon size={8} />
@@ -467,7 +467,7 @@ export default function AssetsPage() {
                         </span>
                       </div>
                       <div className="absolute top-2 right-2 pointer-events-none">
-                        <span className="text-[9px] px-2 py-0.5 rounded font-mono uppercase tracking-wider bg-black/50 text-white/70 border border-white/10">
+                        <span className="text-[10px] px-2 py-0.5 rounded font-mono uppercase tracking-wider bg-black/50 text-foreground/70 border border-foreground/10">
                           {sourceAppLabel(asset.sourceApp)}
                         </span>
                       </div>
@@ -479,7 +479,7 @@ export default function AssetsPage() {
                     <div className="absolute top-9 left-1/2 -translate-x-1/2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => void downloadAsset(asset)}
-                        className="w-8 h-8 rounded-lg bg-black/70 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white/70 hover:bg-black/85 hover:text-white transition-colors"
+                        className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-sm border border-foreground/20 flex items-center justify-center text-foreground/70 hover:bg-black/85 hover:text-foreground transition-colors"
                         title="Download"
                       >
                         <Download size={14} />
@@ -488,7 +488,7 @@ export default function AssetsPage() {
                         href={asset.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-8 h-8 rounded-lg bg-black/70 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white/70 hover:bg-black/85 hover:text-white transition-colors"
+                        className="w-8 h-8 rounded-lg bg-black/70 backdrop-blur-sm border border-foreground/20 flex items-center justify-center text-foreground/70 hover:bg-black/85 hover:text-foreground transition-colors"
                         title="Open in new tab"
                       >
                         <ExternalLink size={14} />
@@ -496,7 +496,7 @@ export default function AssetsPage() {
                       <button
                         onClick={() => void handleDelete(asset.id)}
                         disabled={deletingId === asset.id}
-                        className="w-8 h-8 rounded-lg bg-rose-500/80 backdrop-blur-sm border border-rose-500/40 flex items-center justify-center text-white hover:bg-rose-500 transition-colors disabled:opacity-50"
+                        className="w-8 h-8 rounded-full bg-destructive/80 backdrop-blur-sm border border-destructive/40 flex items-center justify-center text-destructive-foreground hover:bg-destructive transition-colors disabled:opacity-50"
                         title="Remove from brand assets"
                       >
                         {deletingId === asset.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
@@ -507,7 +507,7 @@ export default function AssetsPage() {
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <button
                         onClick={() => void downloadAsset(asset)}
-                        className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-white/60 hover:bg-white/20 transition-colors"
+                        className="w-8 h-8 rounded-full bg-foreground/10 border border-foreground/20 flex items-center justify-center text-foreground/60 hover:bg-foreground/20 transition-colors"
                         title="Download"
                       >
                         <Download size={14} />
@@ -517,7 +517,7 @@ export default function AssetsPage() {
                           href={asset.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-white/60 hover:bg-white/20 transition-colors"
+                          className="w-8 h-8 rounded-lg bg-foreground/10 border border-foreground/20 flex items-center justify-center text-foreground/60 hover:bg-foreground/20 transition-colors"
                           title="Open in new tab"
                         >
                           <ExternalLink size={14} />
@@ -526,7 +526,7 @@ export default function AssetsPage() {
                       <button
                         onClick={() => void handleDelete(asset.id)}
                         disabled={deletingId === asset.id}
-                        className="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-300 hover:bg-rose-500/25 transition-colors disabled:opacity-50"
+                        className="w-8 h-8 rounded-full bg-destructive/15 border border-destructive/30 flex items-center justify-center text-destructive hover:bg-destructive/25 transition-colors disabled:opacity-50"
                         title="Remove from brand assets"
                       >
                         {deletingId === asset.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
@@ -536,11 +536,11 @@ export default function AssetsPage() {
                 </div>
 
                 <div className="p-3">
-                  <div className="text-xs font-medium text-white/80 truncate" title={asset.title}>
+                  <div className="text-xs font-medium text-foreground/80 truncate" title={asset.title}>
                     {asset.title}
                   </div>
                   <div className="flex items-center justify-between mt-1.5">
-                    <span className="text-[10px] font-mono text-white/30 truncate">
+                    <span className="text-xs text-foreground/30 truncate">
                       {productName ?? "—"}
                     </span>
                   </div>
@@ -551,23 +551,23 @@ export default function AssetsPage() {
                         surface it here instead. */}
                     {isLandingPage ? (
                       <span
-                        className="text-[9px] px-1.5 py-0.5 rounded font-mono uppercase tracking-wider flex items-center gap-1"
+                        className="text-[10px] px-1.5 py-0.5 rounded font-mono uppercase tracking-wider flex items-center gap-1"
                         style={{
-                          background: `${kindInfo.color}20`,
+                          background: `color-mix(in srgb, ${kindInfo.color} 13%, transparent)`,
                           color: kindInfo.color,
-                          border: `1px solid ${kindInfo.color}30`,
+                          border: `1px solid color-mix(in srgb, ${kindInfo.color} 19%, transparent)`,
                         }}
                       >
                         <KindIcon size={8} />
                         {kindInfo.label}
                       </span>
                     ) : null}
-                    <span className="text-[9px] font-mono text-white/20 flex items-center gap-1">
+                    <span className="text-[11px] text-foreground/20 flex items-center gap-1">
                       <Calendar size={8} /> {formatRelativeDate(asset.createdAt)}
                     </span>
                     {asset.creatorName && (
                       <span
-                        className="text-[9px] font-mono text-white/30 flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/5 border border-white/10"
+                        className="text-[11px] text-foreground/30 flex items-center gap-1 px-1.5 py-0.5 rounded bg-foreground/5 border border-foreground/10"
                         title={`Created by ${asset.creatorName}`}
                       >
                         <User size={8} /> {asset.creatorName}
@@ -583,11 +583,11 @@ export default function AssetsPage() {
 
       {!loading && filteredAssets.length === 0 && (
         <div className="text-center py-20">
-          <FolderOpen size={40} className="text-white/10 mx-auto mb-4" />
-          <div className="text-sm font-mono text-white/30">
+          <FolderOpen size={40} className="text-foreground/10 mx-auto mb-4" />
+          <div className="text-sm text-foreground/30">
             {assets.length === 0 ? "No brand assets yet" : "No assets match your filters"}
           </div>
-          <div className="text-[10px] font-mono text-white/15 mt-1">
+          <div className="text-xs text-foreground/15 mt-1">
             {assets.length === 0
               ? "Generate and approve content in any app, then save it to brand assets."
               : "Try adjusting your filters"}
@@ -611,21 +611,21 @@ export default function AssetsPage() {
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 260, damping: 32 }}
             className="w-full max-w-md h-full overflow-y-auto"
-            style={{ background: "#13161F", borderLeft: "1px solid rgba(255,255,255,0.08)" }}
+            style={{ background: "var(--card)", borderLeft: "1px solid rgba(255,255,255,0.08)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6 space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-[10px] font-mono text-amber-300/70 uppercase tracking-widest flex items-center gap-1.5">
+                  <div className="text-[10px] font-mono text-warning/70 uppercase tracking-widest flex items-center gap-1.5">
                     <Globe size={11} /> Landing Page
                   </div>
-                  <h2 className="text-[15px] font-medium text-white/90 mt-2 leading-snug">
+                  <h2 className="text-[15px] font-medium text-foreground/90 mt-2 leading-snug">
                     {typeof openAsset.metadata?.headline === "string"
                       ? (openAsset.metadata.headline as string)
                       : openAsset.title}
                   </h2>
-                  <div className="text-[11px] font-mono text-white/40 mt-1">
+                  <div className="text-[13px] text-foreground/40 mt-1">
                     Deployed {typeof openAsset.metadata?.deployedAt === "string"
                       ? formatRelativeDate(openAsset.metadata.deployedAt as string)
                       : formatRelativeDate(openAsset.createdAt)}
@@ -633,7 +633,7 @@ export default function AssetsPage() {
                 </div>
                 <button
                   onClick={() => setOpenAsset(null)}
-                  className="w-7 h-7 rounded-md bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-white/50 hover:text-white/90 hover:bg-white/[0.08] transition-colors"
+                  className="w-7 h-7 rounded-full bg-foreground/[0.04] border border-foreground/[0.08] flex items-center justify-center text-foreground/50 hover:text-foreground/90 hover:bg-foreground/[0.08] transition-colors"
                   aria-label="Close"
                 >
                   <X size={14} />
@@ -652,31 +652,31 @@ export default function AssetsPage() {
                     : []),
                 ].map((link) => {
                   const accentClasses = {
-                    amber: "border-amber-500/30 bg-amber-500/[0.05]",
-                    cyan: "border-cyan-500/30 bg-cyan-500/[0.05]",
-                    violet: "border-violet-500/30 bg-violet-500/[0.05]",
+                    amber: "border-warning/30 bg-warning/[0.05]",
+                    cyan: "border-primary/30 bg-primary/[0.05]",
+                    violet: "border-border bg-muted",
                   }[link.accent];
                   const LinkIcon = link.icon;
                   return (
                     <div key={link.label} className={`rounded-lg border p-3 ${accentClasses}`}>
                       <div className="flex items-center gap-2 mb-1.5">
-                        <LinkIcon size={12} className="text-white/60" />
-                        <span className="text-[10px] font-mono text-white/60 uppercase tracking-widest">{link.label}</span>
+                        <LinkIcon size={12} className="text-foreground/60" />
+                        <span className="text-[10px] font-mono text-foreground/60 uppercase tracking-widest">{link.label}</span>
                       </div>
-                      <div className="text-[11px] font-mono text-white/85 break-all mb-2 leading-relaxed">{link.url}</div>
-                      <div className="text-[10px] font-mono text-white/30 mb-2">{link.description}</div>
+                      <div className="text-[13px] text-foreground/85 break-all mb-2 leading-relaxed">{link.url}</div>
+                      <div className="text-xs text-foreground/30 mb-2">{link.description}</div>
                       <div className="flex items-center gap-2">
                         <a
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider bg-white/[0.05] text-white/80 border border-white/[0.10] hover:bg-white/[0.10] transition-colors flex items-center justify-center gap-1.5"
+                          className="flex-1 px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider bg-foreground/[0.05] text-foreground/80 border border-foreground/[0.10] hover:bg-foreground/[0.10] transition-colors flex items-center justify-center gap-1.5"
                         >
                           <ExternalLink size={11} /> Open
                         </a>
                         <button
                           onClick={() => void copyLink(link.url)}
-                          className="px-3 py-1.5 rounded text-[11px] font-mono uppercase tracking-wider bg-white/[0.03] text-white/60 border border-white/[0.08] hover:bg-white/[0.08] transition-colors flex items-center gap-1.5"
+                          className="px-3 py-1.5 rounded-full text-xs bg-foreground/[0.03] text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.08] transition-colors flex items-center gap-1.5"
                         >
                           <Copy size={11} /> {copiedLink === link.url ? "Copied!" : "Copy"}
                         </button>
@@ -687,23 +687,23 @@ export default function AssetsPage() {
               </div>
 
               {/* Slug + product context */}
-              <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 space-y-2 text-[11px] font-mono">
+              <div className="rounded-lg border border-foreground/[0.06] bg-foreground/[0.02] p-3 space-y-2 text-[13px]">
                 {typeof openAsset.metadata?.slug === "string" && (
-                  <div className="flex justify-between text-white/50">
-                    <span className="uppercase tracking-wider text-white/30">Slug</span>
-                    <span className="text-white/70">{openAsset.metadata.slug as string}</span>
+                  <div className="flex justify-between text-foreground/50">
+                    <span className="uppercase tracking-wider text-foreground/30">Slug</span>
+                    <span className="text-foreground/70">{openAsset.metadata.slug as string}</span>
                   </div>
                 )}
                 {openAsset.productId && productsById.get(openAsset.productId) && (
-                  <div className="flex justify-between text-white/50">
-                    <span className="uppercase tracking-wider text-white/30">Product</span>
-                    <span className="text-white/70">{productsById.get(openAsset.productId)?.name}</span>
+                  <div className="flex justify-between text-foreground/50">
+                    <span className="uppercase tracking-wider text-foreground/30">Product</span>
+                    <span className="text-foreground/70">{productsById.get(openAsset.productId)?.name}</span>
                   </div>
                 )}
                 {openAsset.creatorName && (
-                  <div className="flex justify-between text-white/50">
-                    <span className="uppercase tracking-wider text-white/30">Saved by</span>
-                    <span className="text-white/70">{openAsset.creatorName}</span>
+                  <div className="flex justify-between text-foreground/50">
+                    <span className="uppercase tracking-wider text-foreground/30">Saved by</span>
+                    <span className="text-foreground/70">{openAsset.creatorName}</span>
                   </div>
                 )}
               </div>
@@ -712,7 +712,7 @@ export default function AssetsPage() {
               <button
                 onClick={() => { void handleDelete(openAsset.id); setOpenAsset(null); }}
                 disabled={deletingId === openAsset.id}
-                className="w-full px-3 py-2 rounded text-[11px] font-mono uppercase tracking-wider bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="w-full px-3 py-2 rounded-full text-xs bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 {deletingId === openAsset.id ? <Loader2 size={11} className="animate-spin" /> : <Trash2 size={11} />} Remove from Brand Assets
               </button>

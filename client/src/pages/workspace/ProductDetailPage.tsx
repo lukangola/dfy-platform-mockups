@@ -34,10 +34,10 @@ type Status = Product["researchStatus"];
 
 function ResearchStatusBadge({ status }: { status: Status }) {
   const config: Record<Status, { label: string; color: string; icon: React.ElementType }> = {
-    pending: { label: "Pending", color: "text-white/40 bg-white/[0.04] border-white/[0.08]", icon: Clock },
-    researching: { label: "Researching...", color: "text-amber-400 bg-amber-500/10 border-amber-500/25", icon: Loader2 },
-    complete: { label: "Research Complete", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/25", icon: CheckCircle2 },
-    failed: { label: "Research Failed", color: "text-rose-400 bg-rose-500/10 border-rose-500/25", icon: AlertTriangle },
+    pending: { label: "Pending", color: "text-foreground/40 bg-foreground/[0.04] border-foreground/[0.08]", icon: Clock },
+    researching: { label: "Researching...", color: "text-warning bg-warning/10 border-warning/25", icon: Loader2 },
+    complete: { label: "Research Complete", color: "text-ok bg-ok/10 border-ok/25", icon: CheckCircle2 },
+    failed: { label: "Research Failed", color: "text-destructive bg-destructive/10 border-destructive/25", icon: AlertTriangle },
   };
   const { label, color, icon: Icon } = config[status];
   return (
@@ -229,8 +229,8 @@ function AngleArtifactSection({
     <button
       onClick={() => angle.id && onGenerate(angle.id, kind)}
       disabled={!canGenerate}
-      className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono uppercase tracking-wider font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-      style={{ background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)", color: "#0D0F12" }}
+      className="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+      style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)", color: "var(--background)" }}
     >
       <meta.icon size={11} />
       {label}
@@ -247,13 +247,13 @@ function AngleArtifactSection({
         (content && status === "complete") || feedbackOpen ? (
           <span className="inline-flex items-center gap-1.5">
             {content && status === "complete" && (
-              <CheckCircle2 size={11} className="text-emerald-400" />
+              <CheckCircle2 size={11} className="text-ok" />
             )}
             {feedbackOpen &&
               (feedback!.verdict === "approved" ? (
-                <ThumbsUp size={11} className="text-emerald-400" />
+                <ThumbsUp size={11} className="text-ok" />
               ) : (
-                <AlertCircle size={11} className="text-amber-400" />
+                <AlertCircle size={11} className="text-warning" />
               ))}
           </span>
         ) : null
@@ -272,13 +272,13 @@ function AngleArtifactSection({
         </div>
       )}
       {running ? (
-        <div className="flex items-center gap-2 text-[11px] font-mono text-amber-300/80 py-2">
+        <div className="flex items-center gap-2 text-[13px] text-warning/80 py-2">
           <Loader2 size={12} className="animate-spin" />
           {meta.running}
         </div>
       ) : error ? (
         <div className="space-y-3">
-          <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
+          <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
             {error}
           </div>
           <GenerateButton label="Retry" />
@@ -289,12 +289,12 @@ function AngleArtifactSection({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={Math.min(20, Math.max(6, draft.split("\n").length + 1))}
-            className="w-full rounded-lg border border-cyan-500/30 bg-black/30 px-3 py-2.5 text-sm text-white/85 leading-relaxed font-sans resize-y focus:outline-none focus:border-cyan-400/60"
+            className="w-full rounded-lg border border-primary/30 bg-black/30 px-3 py-2.5 text-sm text-foreground/85 leading-relaxed font-sans resize-y focus:outline-none focus:border-primary/60"
             placeholder="Edit the copy…"
             autoFocus
           />
           {editError && (
-            <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
+            <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
               {editError}
             </div>
           )}
@@ -302,8 +302,8 @@ function AngleArtifactSection({
             <button
               onClick={saveEdit}
               disabled={savingEdit}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase tracking-wider font-semibold transition-all disabled:opacity-40"
-              style={{ background: "linear-gradient(135deg, #10b981 0%, #059669 100%)", color: "#0D0F12" }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all disabled:opacity-40"
+              style={{ background: "linear-gradient(135deg, var(--ok) 0%, var(--ok) 100%)", color: "var(--background)" }}
             >
               {savingEdit ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />}
               Save
@@ -311,7 +311,7 @@ function AngleArtifactSection({
             <button
               onClick={cancelEdit}
               disabled={savingEdit}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase tracking-wider text-white/55 border border-white/[0.12] hover:text-white/80 hover:border-white/[0.25] transition-all disabled:opacity-40"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs text-foreground/55 border border-foreground/[0.12] hover:text-foreground/80 hover:border-foreground/[0.25] transition-all disabled:opacity-40"
             >
               <X size={11} /> Cancel
             </button>
@@ -324,13 +324,13 @@ function AngleArtifactSection({
               <Streamdown>{content}</Streamdown>
             </article>
           ) : (
-            <div className="whitespace-pre-wrap text-sm text-white/80 leading-relaxed">{content}</div>
+            <div className="whitespace-pre-wrap text-sm text-foreground/80 leading-relaxed">{content}</div>
           )}
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => angle.id && onGenerate(angle.id, kind)}
               disabled={!canGenerate}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all disabled:opacity-40"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all disabled:opacity-40"
             >
               <RefreshCw size={11} />
               Regenerate
@@ -338,7 +338,7 @@ function AngleArtifactSection({
             {editable && (
               <button
                 onClick={startEdit}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all"
               >
                 <Pencil size={11} />
                 Edit
@@ -348,7 +348,7 @@ function AngleArtifactSection({
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-[10px] font-mono text-white/40">Not generated yet.</p>
+          <p className="text-xs text-foreground/40">Not generated yet.</p>
           <GenerateButton label="Generate" />
         </div>
       )}
@@ -952,10 +952,10 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <AlertTriangle size={40} className="text-rose-400/60 mx-auto mb-4" />
-          <p className="text-sm text-rose-300 font-mono">{loadError}</p>
+          <AlertTriangle size={40} className="text-destructive/60 mx-auto mb-4" />
+          <p className="text-sm text-destructive">{loadError}</p>
           <Link href="/workspace/products">
-            <button className="mt-4 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors">
+            <button className="mt-4 text-xs text-primary hover:text-primary transition-colors">
               ← Back to Products
             </button>
           </Link>
@@ -967,7 +967,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
   if (!product) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 size={24} className="text-white/20 animate-spin" />
+        <Loader2 size={24} className="text-foreground/20 animate-spin" />
       </div>
     );
   }
@@ -978,24 +978,24 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="border-b border-white/[0.06] px-6 py-4" style={{ background: "#0D0F12" }}>
-        <div className="flex items-center gap-2 text-[10px] font-mono text-white/30 mb-3">
+      <div className="border-b border-foreground/[0.06] px-6 py-4" style={{ background: "var(--background)" }}>
+        <div className="flex items-center gap-2 text-xs text-foreground/30 mb-3">
           <Link href="/workspace/products">
-            <button className="hover:text-cyan-400 transition-colors flex items-center gap-1">
+            <button className="hover:text-primary transition-colors flex items-center gap-1">
               <ArrowLeft size={10} />
               Products
             </button>
           </Link>
           <ChevronRight size={10} />
-          <span className="text-white/50 truncate max-w-md">{product.name}</span>
+          <span className="text-foreground/50 truncate max-w-md">{product.name}</span>
         </div>
 
         <div className="flex items-start gap-5">
-          <div className="w-16 h-16 rounded-lg border border-white/[0.08] bg-white/[0.02] flex items-center justify-center overflow-hidden shrink-0">
+          <div className="w-16 h-16 rounded-lg border border-foreground/[0.08] bg-foreground/[0.02] flex items-center justify-center overflow-hidden shrink-0">
             {product.productImageUrl ? (
               <img src={product.productImageUrl} alt={product.name} className="max-h-full max-w-full object-contain" />
             ) : (
-              <Package size={24} className="text-white/20" />
+              <Package size={24} className="text-foreground/20" />
             )}
           </div>
 
@@ -1014,12 +1014,12 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     }}
                     disabled={nameSaving}
                     maxLength={200}
-                    className="flex-1 min-w-0 text-lg font-semibold text-white/90 bg-white/[0.04] border border-white/[0.15] rounded px-2.5 py-1 outline-none focus:border-cyan-400/60 disabled:opacity-50"
+                    className="flex-1 min-w-0 text-lg font-display font-medium tracking-tight text-foreground/90 bg-foreground/[0.04] border border-foreground/[0.15] rounded-lg px-2.5 py-1 outline-none focus:border-primary/60 disabled:opacity-50"
                   />
                   <button
                     onClick={() => void saveProductName()}
                     disabled={nameSaving || !nameDraft.trim()}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-ok/15 text-ok border border-ok/30 hover:bg-ok/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {nameSaving ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />}
                     Save
@@ -1027,7 +1027,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                   <button
                     onClick={cancelRenamingProduct}
                     disabled={nameSaving}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider text-white/50 border border-white/[0.12] hover:text-white/80 hover:border-white/[0.25] transition-all disabled:opacity-40"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs text-foreground/50 border border-foreground/[0.12] hover:text-foreground/80 hover:border-foreground/[0.25] transition-all disabled:opacity-40"
                   >
                     <X size={11} />
                     Cancel
@@ -1035,11 +1035,11 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                 </div>
               ) : (
                 <>
-                  <h1 className="text-lg font-semibold text-white/90 truncate">{product.name}</h1>
+                  <h1 className="text-lg font-medium text-foreground/90 truncate">{product.name}</h1>
                   <button
                     onClick={startRenamingProduct}
                     title="Rename product"
-                    className="p-1 rounded text-white/30 hover:text-white/80 hover:bg-white/[0.06] transition-all"
+                    className="p-1 rounded-full text-foreground/30 hover:text-foreground/80 hover:bg-foreground/[0.06] transition-all"
                   >
                     <Pencil size={12} />
                   </button>
@@ -1048,13 +1048,13 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
               <ResearchStatusBadge status={product.researchStatus} />
             </div>
             {nameError && (
-              <div className="mt-1.5 text-[10px] font-mono text-rose-400 flex items-center gap-1.5">
+              <div className="mt-1.5 text-xs text-destructive flex items-center gap-1.5">
                 <AlertTriangle size={10} />
                 {nameError}
               </div>
             )}
             <div className="flex items-center gap-4 mt-1.5 flex-wrap">
-              <span className="text-[10px] font-mono text-white/30 px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06]">
+              <span className="text-xs text-foreground/30 px-1.5 py-0.5 rounded bg-foreground/[0.04] border border-foreground/[0.06]">
                 {product.category}
               </span>
               {product.productUrl ? (
@@ -1062,13 +1062,13 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                   href={product.productUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[10px] font-mono text-cyan-400/60 hover:text-cyan-400 transition-colors flex items-center gap-1 truncate max-w-md"
+                  className="text-xs text-primary/60 hover:text-primary transition-colors flex items-center gap-1 truncate max-w-md"
                 >
                   <ExternalLink size={10} />
                   {product.productUrl}
                 </a>
               ) : (
-                <span className="text-[10px] font-mono text-white/25 flex items-center gap-1">
+                <span className="text-xs text-foreground/25 flex items-center gap-1">
                   Fact sheet input
                 </span>
               )}
@@ -1083,7 +1083,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
             <button
               onClick={handleRetrigger}
               disabled={retriggering}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/50 border border-white/[0.08] hover:bg-white/[0.03] transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/50 border border-foreground/[0.08] hover:bg-foreground/[0.03] transition-all disabled:opacity-50"
             >
               <RefreshCw size={11} className={retriggering ? "animate-spin" : ""} />
               {retriggering
@@ -1095,11 +1095,11 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
             {product.researchStatus === "complete" && (
               <Link href="/workspace/apps/broll">
                 <button
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono font-semibold uppercase tracking-wider transition-all"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium transition-all"
                   style={{
-                    background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)",
-                    color: "#0D0F12",
-                    boxShadow: "0 0 20px rgba(0,212,255,0.2)",
+                    background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)",
+                    color: "var(--background)",
+                    boxShadow: "none",
                   }}
                 >
                   <Video size={14} />
@@ -1109,7 +1109,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
             )}
             <button
               onClick={() => { setDeleteError(null); setConfirmDeleteOpen(true); }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-rose-400 border border-rose-500/25 hover:bg-rose-500/10 transition-all"
+              className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-destructive border border-destructive/25 hover:bg-destructive/10 transition-all"
             >
               <Trash2 size={11} />
               Delete Product
@@ -1132,7 +1132,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           subtitle="Up to 10 photos scraped from the product page. Promote any shot as the main image, or add your own."
           badge={
             candidates.length > 0 ? (
-              <span className="text-[10px] font-mono text-white/40">({candidates.length})</span>
+              <span className="text-xs text-foreground/40">({candidates.length})</span>
             ) : null
           }
         >
@@ -1151,14 +1151,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
               }}
               className={`flex items-center justify-center gap-2 border border-dashed rounded-lg px-4 py-3 cursor-pointer transition-all ${
                 imgBusy
-                  ? "border-white/[0.1] opacity-50 pointer-events-none"
+                  ? "border-foreground/[0.1] opacity-50 pointer-events-none"
                   : uploadDragOver
-                  ? "border-cyan-400 bg-cyan-500/[0.06] cursor-copy"
-                  : "border-white/[0.1] hover:border-cyan-500/40"
+                  ? "border-primary bg-primary/[0.06] cursor-copy"
+                  : "border-foreground/[0.1] hover:border-primary/40"
               }`}
             >
-              <Upload size={13} className="text-cyan-400" />
-              <span className="text-xs font-mono text-white/70">
+              <Upload size={13} className="text-primary" />
+              <span className="text-[13px] text-foreground/70">
                 {uploadDragOver ? "Drop to upload" : "Click or drag to upload a product shot"}
               </span>
               <input
@@ -1169,18 +1169,18 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                 onChange={handleFile}
               />
             </label>
-            <div className="flex items-center gap-2 border border-white/[0.08] rounded-lg px-3 bg-white/[0.02]">
-              <Link2 size={12} className="text-white/30" />
+            <div className="flex items-center gap-2 border border-foreground/[0.08] rounded-lg px-3 bg-foreground/[0.02]">
+              <Link2 size={12} className="text-foreground/30" />
               <input
                 value={imgUrlInput}
                 onChange={(e) => setImgUrlInput(e.target.value)}
                 placeholder="Paste an image URL…"
-                className="bg-transparent text-xs font-mono text-white/80 placeholder:text-white/20 outline-none flex-1 py-2"
+                className="bg-transparent text-xs text-foreground/80 placeholder:text-foreground/20 outline-none flex-1 py-2"
               />
               <button
                 onClick={handleAddUrl}
                 disabled={imgBusy || !imgUrlInput.trim()}
-                className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 hover:text-cyan-300 disabled:opacity-40 px-2"
+                className="text-xs text-primary hover:text-primary disabled:opacity-40 px-2"
               >
                 Add
               </button>
@@ -1188,18 +1188,18 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           </div>
 
           {imgBusyNote && (
-            <div className="text-[10px] font-mono text-white/50 flex items-center gap-2 mb-3">
+            <div className="text-xs text-foreground/50 flex items-center gap-2 mb-3">
               <Loader2 size={10} className="animate-spin" /> {imgBusyNote}
             </div>
           )}
           {imgError && (
-            <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2 mb-3">
+            <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2 mb-3">
               {imgError}
             </div>
           )}
 
           {candidates.length === 0 ? (
-            <div className="text-xs font-mono text-white/40 italic border border-white/[0.06] bg-white/[0.02] rounded-lg px-4 py-6 text-center">
+            <div className="text-[13px] text-foreground/40 italic border border-foreground/[0.06] bg-foreground/[0.02] rounded-lg px-4 py-6 text-center">
               No images extracted yet. Upload one or paste a URL above.
             </div>
           ) : (
@@ -1210,7 +1210,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                   <div
                     key={c.url}
                     className={`group relative rounded-lg border overflow-hidden ${
-                      isMain ? "border-cyan-500/60" : "border-white/[0.08] hover:border-white/[0.2]"
+                      isMain ? "border-primary/60" : "border-foreground/[0.08] hover:border-foreground/[0.2]"
                     }`}
                     style={{ background: "rgba(255,255,255,0.02)" }}
                   >
@@ -1221,11 +1221,11 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       onClick={() => handleRemoveCandidate(c.url)}
                       disabled={imgBusy}
                       title="Remove this image"
-                      className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-md flex items-center justify-center bg-black/70 border border-white/10 text-white/60 opacity-0 group-hover:opacity-100 hover:bg-rose-500/30 hover:border-rose-500/50 hover:text-rose-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-md flex items-center justify-center bg-black/70 border border-foreground/10 text-foreground/60 opacity-0 group-hover:opacity-100 hover:bg-destructive/30 hover:border-destructive/50 hover:text-destructive transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Trash2 size={11} />
                     </button>
-                    <div className="aspect-square flex items-center justify-center bg-white/[0.03] p-3">
+                    <div className="aspect-square flex items-center justify-center bg-foreground/[0.03] p-3">
                       <img
                         src={c.url}
                         alt=""
@@ -1234,21 +1234,21 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       />
                     </div>
                     <div className="p-2 space-y-1.5">
-                      <div className="flex items-center justify-between text-[9px] font-mono text-white/40">
+                      <div className="flex items-center justify-between text-[11px] text-foreground/40">
                         <span className="uppercase tracking-wider truncate">{c.source}</span>
                         {c.width && c.height && (
                           <span>{c.width}×{c.height}</span>
                         )}
                       </div>
                       {isMain ? (
-                        <div className="flex items-center gap-1 text-[10px] font-mono text-cyan-400">
+                        <div className="flex items-center gap-1 text-xs text-primary">
                           <Check size={10} /> Main image
                         </div>
                       ) : (
                         <button
                           onClick={() => handlePromote(c.url)}
                           disabled={imgBusy}
-                          className="w-full text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded border border-white/[0.1] text-white/70 hover:text-cyan-400 hover:border-cyan-500/40 transition-all disabled:opacity-40"
+                          className="w-full text-xs px-2 py-1 rounded border border-foreground/[0.1] text-foreground/70 hover:text-primary hover:border-primary/40 transition-all disabled:opacity-40"
                         >
                           Set as main
                         </button>
@@ -1266,12 +1266,12 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl border border-white/[0.06] p-12 text-center"
-            style={{ background: "#13161F" }}
+            className="rounded-xl border border-foreground/[0.06] p-12 text-center"
+            style={{ background: "var(--card)" }}
           >
-            <Clock size={40} className="text-white/10 mx-auto mb-4" />
-            <h3 className="text-sm font-semibold text-white/60 mb-2">Research Queued</h3>
-            <p className="text-xs text-white/30 font-mono max-w-md mx-auto">
+            <Clock size={40} className="text-foreground/10 mx-auto mb-4" />
+            <h3 className="text-sm font-medium text-foreground/60 mb-2">Research Queued</h3>
+            <p className="text-[13px] text-foreground/30 max-w-md mx-auto">
               The research will start shortly. This typically takes 2–4 minutes.
             </p>
           </motion.div>
@@ -1281,24 +1281,24 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl border border-amber-500/20 p-12 text-center"
-            style={{ background: "#13161F" }}
+            className="rounded-xl border border-warning/20 p-12 text-center"
+            style={{ background: "var(--card)" }}
           >
-            <Loader2 size={40} className="text-amber-400 mx-auto mb-4 animate-spin" />
-            <h3 className="text-sm font-semibold text-amber-400 mb-2">Strategic Diagnosis In Progress</h3>
-            <p className="text-xs text-white/30 font-mono max-w-md mx-auto">
+            <Loader2 size={40} className="text-warning mx-auto mb-4 animate-spin" />
+            <h3 className="text-sm font-medium text-warning mb-2">Strategic Diagnosis In Progress</h3>
+            <p className="text-[13px] text-foreground/30 max-w-md mx-auto">
               Analyzing product page, mapping dysfunctions, mining real-world user language,
               and elaborating 5 strategic angles...
             </p>
             <div className="mt-6 max-w-xs mx-auto">
-              <div className="h-1 rounded-full bg-white/[0.06] overflow-hidden">
+              <div className="h-1 rounded-full bg-foreground/[0.06] overflow-hidden">
                 <motion.div
-                  className="h-full rounded-full bg-amber-400"
+                  className="h-full rounded-full bg-warning"
                   animate={{ width: `${pct}%` }}
                   transition={{ duration: 0.8, ease: "linear" }}
                 />
               </div>
-              <div className="flex justify-between mt-2 text-[9px] font-mono text-white/20">
+              <div className="flex justify-between mt-2 text-[11px] text-foreground/20">
                 <span>{elapsedSec}s elapsed</span>
                 <span>~{pct}%</span>
               </div>
@@ -1310,17 +1310,17 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl border border-rose-500/30 p-8"
-            style={{ background: "#13161F" }}
+            className="rounded-xl border border-destructive/30 p-8"
+            style={{ background: "var(--card)" }}
           >
             <div className="flex items-start gap-3">
-              <AlertTriangle size={20} className="text-rose-400 shrink-0 mt-0.5" />
+              <AlertTriangle size={20} className="text-destructive shrink-0 mt-0.5" />
               <div className="flex-1">
-                <h3 className="text-sm font-semibold text-rose-300 mb-1">Research Failed</h3>
-                <p className="text-xs text-white/50 font-mono break-words">
+                <h3 className="text-sm font-medium text-destructive mb-1">Research Failed</h3>
+                <p className="text-[13px] text-foreground/50 break-words">
                   {product.researchError ?? "Unknown error."}
                 </p>
-                <p className="text-[10px] text-white/30 font-mono mt-3">
+                <p className="text-xs text-foreground/30 mt-3">
                   You can retry via the Re-run Research button above.
                 </p>
               </div>
@@ -1331,13 +1331,13 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
         {product.researchStatus === "complete" && research?.markdown && (() => {
           const { phase1, phase2 } = splitResearchMarkdown(research.markdown);
           const metaLine = (
-            <div className="flex flex-wrap items-center gap-4 text-[10px] font-mono text-white/40 mb-4">
-              {research.model && <span>model: <span className="text-white/60">{research.model}</span></span>}
-              {research.durationMs != null && <span>duration: <span className="text-white/60">{formatDuration(research.durationMs)}</span></span>}
+            <div className="flex flex-wrap items-center gap-4 text-xs text-foreground/40 mb-4">
+              {research.model && <span>model: <span className="text-foreground/60">{research.model}</span></span>}
+              {research.durationMs != null && <span>duration: <span className="text-foreground/60">{formatDuration(research.durationMs)}</span></span>}
               {research.tokensIn != null && research.tokensOut != null && (
-                <span>tokens: <span className="text-white/60">{research.tokensIn.toLocaleString()} in / {research.tokensOut.toLocaleString()} out</span></span>
+                <span>tokens: <span className="text-foreground/60">{research.tokensIn.toLocaleString()} in / {research.tokensOut.toLocaleString()} out</span></span>
               )}
-              {research.costUsd != null && <span>cost: <span className="text-white/60">${research.costUsd.toFixed(4)}</span></span>}
+              {research.costUsd != null && <span>cost: <span className="text-foreground/60">${research.costUsd.toFixed(4)}</span></span>}
             </div>
           );
           return (
@@ -1356,7 +1356,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                         setResearchEditError(null);
                         setEditResearch(true);
                       }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all"
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all"
                     >
                       <Pencil size={11} /> Edit research
                     </button>
@@ -1366,7 +1366,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                 {metaLine}
                 {editResearch ? (
                   <div className="space-y-3">
-                    <p className="text-[10px] font-mono text-white/40 leading-relaxed">
+                    <p className="text-xs text-foreground/40 leading-relaxed">
                       Edit or paste the full research markdown (both phases). Saving overwrites the research text; your strategic angles below are kept untouched.
                     </p>
                     <textarea
@@ -1375,10 +1375,10 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       onChange={(e) => setResearchDraft(e.target.value)}
                       disabled={savingResearch}
                       placeholder="# Strategic Product & Market Analysis&#10;&#10;## Overview&#10;…"
-                      className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50 resize-y leading-relaxed"
+                      className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50 resize-y leading-relaxed"
                     />
                     {researchEditError && (
-                      <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2">
+                      <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2">
                         {researchEditError}
                       </div>
                     )}
@@ -1389,15 +1389,15 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                           setResearchEditError(null);
                         }}
                         disabled={savingResearch}
-                        className="text-[10px] font-mono uppercase tracking-wider text-white/50 hover:text-white/80 px-3 py-2 disabled:opacity-40"
+                        className="text-xs text-foreground/50 hover:text-foreground/80 px-3 py-2 disabled:opacity-40"
                       >
                         Cancel
                       </button>
                       <button
                         onClick={handleSaveResearch}
                         disabled={savingResearch || !researchDraft.trim()}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider transition-all disabled:opacity-40"
-                        style={{ background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)", color: "#0D0F12" }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-40"
+                        style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)", color: "var(--background)" }}
                       >
                         {savingResearch ? (
                           <>
@@ -1432,7 +1432,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                   subtitle="Five fully elaborated angles, priority-ranked by real-world language frequency + emotional intensity. Add your own custom angle below."
                   badge={
                     research.angles && research.angles.length > 0 ? (
-                      <span className="text-[10px] font-mono text-white/40">
+                      <span className="text-xs text-foreground/40">
                         ({research.angles.length})
                       </span>
                     ) : null
@@ -1445,7 +1445,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                         setAddAngleOpen((v) => !v);
                       }}
                       disabled={addAngleBusy}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all disabled:opacity-40"
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all disabled:opacity-40"
                     >
                       {addAngleOpen ? (
                         <>
@@ -1461,14 +1461,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                 >
                   {/* Inline "add angle" form — appears above the angles list */}
                   {addAngleOpen && (
-                    <div className="mb-4 rounded-lg border border-cyan-500/25 bg-cyan-500/[0.03] p-4 space-y-3">
+                    <div className="mb-4 rounded-lg border border-primary/25 bg-primary/[0.03] p-4 space-y-3">
                       <div className="flex items-start gap-2">
-                        <Target size={13} className="text-cyan-400 shrink-0 mt-0.5" />
+                        <Target size={13} className="text-primary shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-xs font-semibold text-white/80 mb-1">
+                          <h3 className="text-xs font-medium text-foreground/80 mb-1">
                             Add a Strategic Angle
                           </h3>
-                          <p className="text-[10px] font-mono text-white/40 leading-relaxed">
+                          <p className="text-xs text-foreground/40 leading-relaxed">
                             {addAngleMode === "idea"
                               ? "Describe the angle in plain text — audience, claim, mechanism — and we'll elaborate it into the same 200–350 word format as the extracted angles, grounded in this product's research. Only the new angle runs; the others are untouched."
                               : "Paste a finished / client-approved angle. It's stored verbatim — no AI runs. Give it a short name and the full angle body."}
@@ -1477,7 +1477,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       </div>
 
                       {/* Mode toggle: AI-elaborate an idea, or paste a ready angle. */}
-                      <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0D0F12] p-1 w-max">
+                      <div className="flex items-center gap-1 rounded-lg border border-foreground/[0.08] bg-background p-1 w-max">
                         {(["idea", "paste"] as const).map((m) => (
                           <button
                             key={m}
@@ -1486,8 +1486,8 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                               setAddAngleError(null);
                             }}
                             disabled={addAngleBusy}
-                            className={`px-3 py-1.5 rounded-md text-[10px] font-mono transition-colors disabled:opacity-40 ${
-                              addAngleMode === m ? "bg-cyan-500/15 text-cyan-300" : "text-white/40 hover:text-white/70"
+                            className={`px-3 py-1.5 rounded-full text-xs transition-colors disabled:opacity-40 ${
+                              addAngleMode === m ? "bg-primary/15 text-primary" : "text-foreground/40 hover:text-foreground/70"
                             }`}
                           >
                             {m === "idea" ? "✦ Generate from idea" : "↧ Paste an angle"}
@@ -1502,7 +1502,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                           onChange={(e) => setAddAngleDescription(e.target.value)}
                           placeholder="e.g. 'Focus on time-strapped parents who want a coffee replacement that doesn't leave them jittery before school run — anchor the pitch on the clean-energy mechanism and the no-crash afternoon.'"
                           disabled={addAngleBusy}
-                          className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50 resize-none"
+                          className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50 resize-none"
                         />
                       ) : (
                         <div className="space-y-2">
@@ -1511,7 +1511,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                             onChange={(e) => setAddAngleName(e.target.value)}
                             placeholder="Angle name — e.g. 'Inclusive Shade Matching'"
                             disabled={addAngleBusy}
-                            className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50"
+                            className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50"
                           />
                           <textarea
                             rows={8}
@@ -1519,15 +1519,15 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                             onChange={(e) => setAddAngleBlock(e.target.value)}
                             placeholder="Paste the full angle body…"
                             disabled={addAngleBusy}
-                            className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50 resize-y leading-relaxed"
+                            className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50 resize-y leading-relaxed"
                           />
 
-                          <div className="pt-1 text-[10px] font-mono uppercase tracking-wider text-white/30">
+                          <div className="pt-1 text-[10px] font-mono uppercase tracking-wider text-foreground/30">
                             Optional — paste any of these now, or generate them later
                           </div>
 
                           <div className="space-y-1">
-                            <label className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                            <label className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">
                               Real-life customer statements
                             </label>
                             <textarea
@@ -1536,12 +1536,12 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                               onChange={(e) => setAddAngleStatements(e.target.value)}
                               placeholder="Paste the customer resonance statements for this angle… (optional)"
                               disabled={addAngleBusy}
-                              className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50 resize-y leading-relaxed"
+                              className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50 resize-y leading-relaxed"
                             />
                           </div>
 
                           <div className="space-y-1">
-                            <label className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                            <label className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">
                               Messages
                             </label>
                             <textarea
@@ -1550,12 +1550,12 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                               onChange={(e) => setAddAngleMessages(e.target.value)}
                               placeholder="Paste the first-person transformation messages for this angle… (optional)"
                               disabled={addAngleBusy}
-                              className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50 resize-y leading-relaxed"
+                              className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50 resize-y leading-relaxed"
                             />
                           </div>
 
                           <div className="space-y-1">
-                            <label className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                            <label className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">
                               Angle / ad copy
                             </label>
                             <textarea
@@ -1564,14 +1564,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                               onChange={(e) => setAddAngleAdCopy(e.target.value)}
                               placeholder="Paste the primary ad copy for this angle… (optional)"
                               disabled={addAngleBusy}
-                              className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-cyan-500/40 disabled:opacity-50 resize-y leading-relaxed"
+                              className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-primary/40 disabled:opacity-50 resize-y leading-relaxed"
                             />
                           </div>
                         </div>
                       )}
 
                       {addAngleError && (
-                        <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2">
+                        <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2">
                           {addAngleError}
                         </div>
                       )}
@@ -1579,7 +1579,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                         <button
                           onClick={resetAddAngle}
                           disabled={addAngleBusy}
-                          className="text-[10px] font-mono uppercase tracking-wider text-white/50 hover:text-white/80 px-3 py-2 disabled:opacity-40"
+                          className="text-xs text-foreground/50 hover:text-foreground/80 px-3 py-2 disabled:opacity-40"
                         >
                           Cancel
                         </button>
@@ -1591,10 +1591,10 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                               ? !addAngleDescription.trim()
                               : !addAngleName.trim() || !addAngleBlock.trim())
                           }
-                          className="flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider transition-all disabled:opacity-40"
+                          className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-40"
                           style={{
-                            background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)",
-                            color: "#0D0F12",
+                            background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)",
+                            color: "var(--background)",
                           }}
                         >
                           {addAngleBusy ? (
@@ -1635,7 +1635,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                           icon={Target}
                           badge={
                             openForAngle > 0 ? (
-                              <span className="text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-amber-500/40 text-amber-300 bg-amber-500/10">
+                              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-warning/40 text-warning bg-warning/10">
                                 {openForAngle} feedback
                               </span>
                             ) : null
@@ -1650,7 +1650,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                                   setDeleteAngleError(null);
                                 }}
                                 title="Delete this angle"
-                                className="flex items-center justify-center w-8 h-8 rounded-lg text-white/40 border border-white/[0.08] hover:text-rose-300 hover:border-rose-500/40 transition-all"
+                                className="flex items-center justify-center w-8 h-8 rounded-full text-foreground/40 border border-foreground/[0.08] hover:text-destructive hover:border-destructive/40 transition-all"
                               >
                                 <Trash2 size={13} />
                               </button>
@@ -1686,7 +1686,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                                       startAngleEdit(angle);
                                     }}
                                     title="Edit this angle's description"
-                                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-mono text-white/55 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all"
+                                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs text-foreground/55 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all"
                                   >
                                     <Pencil size={11} /> Edit
                                   </button>
@@ -1699,15 +1699,15 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                                     value={angleBlockDraft}
                                     onChange={(e) => setAngleBlockDraft(e.target.value)}
                                     rows={Math.min(30, Math.max(10, angleBlockDraft.split("\n").length + 1))}
-                                    className="w-full rounded-lg border border-cyan-500/30 bg-black/30 px-3 py-2.5 text-sm text-white/85 leading-relaxed font-sans resize-y focus:outline-none focus:border-cyan-400/60"
+                                    className="w-full rounded-lg border border-primary/30 bg-black/30 px-3 py-2.5 text-sm text-foreground/85 leading-relaxed font-sans resize-y focus:outline-none focus:border-primary/60"
                                     placeholder="Edit the angle description (markdown)…"
                                     autoFocus
                                   />
-                                  <p className="text-[10px] font-mono text-white/35">
+                                  <p className="text-xs text-foreground/35">
                                     Raw markdown, saved verbatim. The read view hides any “Customer Statements” subsection.
                                   </p>
                                   {angleBlockError && (
-                                    <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
+                                    <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2 whitespace-pre-wrap">
                                       {angleBlockError}
                                     </div>
                                   )}
@@ -1715,8 +1715,8 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                                     <button
                                       onClick={saveAngleEdit}
                                       disabled={angleBlockSaving}
-                                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase tracking-wider font-semibold transition-all disabled:opacity-40"
-                                      style={{ background: "linear-gradient(135deg, #10b981 0%, #059669 100%)", color: "#0D0F12" }}
+                                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all disabled:opacity-40"
+                                      style={{ background: "linear-gradient(135deg, var(--ok) 0%, var(--ok) 100%)", color: "var(--background)" }}
                                     >
                                       {angleBlockSaving ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />}
                                       Save
@@ -1724,7 +1724,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                                     <button
                                       onClick={cancelAngleEdit}
                                       disabled={angleBlockSaving}
-                                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase tracking-wider text-white/55 border border-white/[0.12] hover:text-white/80 hover:border-white/[0.25] transition-all disabled:opacity-40"
+                                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs text-foreground/55 border border-foreground/[0.12] hover:text-foreground/80 hover:border-foreground/[0.25] transition-all disabled:opacity-40"
                                     >
                                       <X size={11} /> Cancel
                                     </button>
@@ -1769,7 +1769,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       <Streamdown>{phase2}</Streamdown>
                     </article>
                   ) : (
-                    <p className="text-[11px] font-mono text-white/40 py-2">
+                    <p className="text-[13px] text-foreground/40 py-2">
                       No strategic angles yet — generate one from an idea or paste an existing angle with the button above.
                     </p>
                   )}
@@ -1790,12 +1790,12 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           subtitle="First we build the 9:16 technical blueprint (nano-banana-pro/edit), then extract container, opening, dispensing, viscosity and other specs from that blueprint + raw photos."
           badge={
             (referenceSheetStatus === "running" || mechanismStatus === "running") ? (
-              <Loader2 size={11} className="text-amber-400 animate-spin" />
+              <Loader2 size={11} className="text-warning animate-spin" />
             ) : null
           }
         >
           {pipelineError && (
-            <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2 mb-3">
+            <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2 mb-3">
               {pipelineError}
             </div>
           )}
@@ -1804,14 +1804,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
               Feedback". Server uses the existing referenceSheetUrl as the
               edit base and applies the feedback on top. */}
           {refFeedbackOpen && research?.referenceSheetUrl && (
-            <div className="mb-4 rounded-lg border border-amber-500/25 bg-amber-500/[0.03] p-4 space-y-3">
+            <div className="mb-4 rounded-lg border border-warning/25 bg-warning/[0.03] p-4 space-y-3">
               <div className="flex items-start gap-2">
-                <MessageSquare size={13} className="text-amber-400 shrink-0 mt-0.5" />
+                <MessageSquare size={13} className="text-warning shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-xs font-semibold text-white/80 mb-1">
+                  <h3 className="text-xs font-medium text-foreground/80 mb-1">
                     Regenerate with Feedback
                   </h3>
-                  <p className="text-[10px] font-mono text-white/40 leading-relaxed">
+                  <p className="text-xs text-foreground/40 leading-relaxed">
                     The current reference sheet becomes the edit base. Describe targeted changes — e.g. "shrink the hero bottle by 30%", "show the cap in the unscrewed state on the Unboxed panel", "remove the invented trigger on the side view". The model keeps everything else constant.
                   </p>
                 </div>
@@ -1822,7 +1822,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                 onChange={(e) => setRefFeedbackText(e.target.value)}
                 placeholder="What should change on the reference sheet?"
                 disabled={pipelineBusy}
-                className="w-full bg-[#0D0F12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-white/80 placeholder:text-white/20 outline-none focus:border-amber-500/40 disabled:opacity-50 resize-none"
+                className="w-full bg-background border border-foreground/[0.08] rounded-lg px-3 py-2 text-xs text-foreground/80 placeholder:text-foreground/20 outline-none focus:border-warning/40 disabled:opacity-50 resize-none"
               />
               <div className="flex items-center justify-end gap-2">
                 <button
@@ -1831,7 +1831,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     setRefFeedbackText("");
                   }}
                   disabled={pipelineBusy}
-                  className="text-[10px] font-mono uppercase tracking-wider text-white/50 hover:text-white/80 px-3 py-2 disabled:opacity-40"
+                  className="text-xs text-foreground/50 hover:text-foreground/80 px-3 py-2 disabled:opacity-40"
                 >
                   Cancel
                 </button>
@@ -1840,10 +1840,10 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     void handleRunReferenceAndMechanism({ feedback: refFeedbackText });
                   }}
                   disabled={pipelineBusy || !refFeedbackText.trim()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider transition-all disabled:opacity-40"
+                  className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-40"
                   style={{
                     background: "linear-gradient(135deg, #FFB347 0%, #CC8800 100%)",
-                    color: "#0D0F12",
+                    color: "var(--background)",
                   }}
                 >
                   {pipelineBusy ? (
@@ -1864,30 +1864,30 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
 
           {/* Pipeline progress bar — two stages */}
           {(referenceSheetStatus === "running" || mechanismStatus === "running") && (
-            <div className="border border-amber-500/20 bg-amber-500/[0.03] rounded-lg px-4 py-3 mb-4">
-              <div className="flex items-center gap-3 text-[10px] font-mono">
+            <div className="border border-warning/20 bg-warning/[0.03] rounded-lg px-4 py-3 mb-4">
+              <div className="flex items-center gap-3 text-xs">
                 <div className="flex items-center gap-1.5">
                   {referenceSheetStatus === "complete" ? (
-                    <CheckCircle2 size={12} className="text-emerald-400" />
+                    <CheckCircle2 size={12} className="text-ok" />
                   ) : referenceSheetStatus === "running" ? (
-                    <Loader2 size={12} className="text-amber-400 animate-spin" />
+                    <Loader2 size={12} className="text-warning animate-spin" />
                   ) : (
-                    <Clock size={12} className="text-white/30" />
+                    <Clock size={12} className="text-foreground/30" />
                   )}
-                  <span className={referenceSheetStatus === "running" ? "text-amber-400" : "text-white/50"}>
+                  <span className={referenceSheetStatus === "running" ? "text-warning" : "text-foreground/50"}>
                     Step 1 · Reference sheet
                   </span>
                 </div>
-                <ChevronRight size={10} className="text-white/20" />
+                <ChevronRight size={10} className="text-foreground/20" />
                 <div className="flex items-center gap-1.5">
                   {mechanismStatus === "complete" ? (
-                    <CheckCircle2 size={12} className="text-emerald-400" />
+                    <CheckCircle2 size={12} className="text-ok" />
                   ) : mechanismStatus === "running" ? (
-                    <Loader2 size={12} className="text-amber-400 animate-spin" />
+                    <Loader2 size={12} className="text-warning animate-spin" />
                   ) : (
-                    <Clock size={12} className="text-white/30" />
+                    <Clock size={12} className="text-foreground/30" />
                   )}
-                  <span className={mechanismStatus === "running" ? "text-amber-400" : "text-white/50"}>
+                  <span className={mechanismStatus === "running" ? "text-warning" : "text-foreground/50"}>
                     Step 2 · Mechanism extraction
                   </span>
                 </div>
@@ -1896,14 +1896,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           )}
 
           {referenceSheetStatus === "failed" && research?.referenceSheetError && (
-            <div className="border border-rose-500/30 bg-rose-500/10 rounded-lg px-4 py-3 mb-3">
+            <div className="border border-destructive/30 bg-destructive/10 rounded-lg px-4 py-3 mb-3">
               <div className="flex items-start gap-2">
-                <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />
+                <AlertTriangle size={14} className="text-destructive shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-rose-400 mb-1">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-destructive mb-1">
                     Reference sheet failed
                   </p>
-                  <p className="text-[11px] font-mono text-rose-300 break-words">
+                  <p className="text-[13px] text-destructive break-words">
                     {research.referenceSheetError}
                   </p>
                 </div>
@@ -1912,14 +1912,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
           )}
 
           {mechanismStatus === "failed" && research?.mechanismError && (
-            <div className="border border-rose-500/30 bg-rose-500/10 rounded-lg px-4 py-3 mb-3">
+            <div className="border border-destructive/30 bg-destructive/10 rounded-lg px-4 py-3 mb-3">
               <div className="flex items-start gap-2">
-                <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />
+                <AlertTriangle size={14} className="text-destructive shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-rose-400 mb-1">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-destructive mb-1">
                     Mechanism extraction failed
                   </p>
-                  <p className="text-[11px] font-mono text-rose-300 break-words">
+                  <p className="text-[13px] text-destructive break-words">
                     {research.mechanismError}
                   </p>
                 </div>
@@ -1934,14 +1934,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
             !(research?.mechanism && research.mechanism.length > 0) &&
             referenceSheetStatus !== "running" &&
             mechanismStatus !== "running" && (
-              <div className="flex items-center justify-between gap-4 rounded-lg border border-dashed border-white/[0.1] bg-white/[0.02] px-4 py-4">
-                <div className="text-[11px] font-mono text-white/50">
+              <div className="flex items-center justify-between gap-4 rounded-lg border border-dashed border-foreground/[0.1] bg-foreground/[0.02] px-4 py-4">
+                <div className="text-[13px] text-foreground/50">
                   No reference sheet yet.
                 </div>
                 <button
                   onClick={() => { void handleRunReferenceAndMechanism(); }}
                   disabled={pipelineBusy}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/70 border border-white/[0.12] hover:bg-white/[0.04] hover:text-cyan-400 hover:border-cyan-500/40 transition-all disabled:opacity-40"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/70 border border-foreground/[0.12] hover:bg-foreground/[0.04] hover:text-primary hover:border-primary/40 transition-all disabled:opacity-40"
                 >
                   <RefreshCw
                     size={11}
@@ -1966,7 +1966,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     <button
                       onClick={() => setRefFeedbackOpen((v) => !v)}
                       disabled={pipelineBusy}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-amber-400/80 border border-amber-500/25 hover:bg-amber-500/10 transition-all disabled:opacity-40"
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-warning/80 border border-warning/25 hover:bg-warning/10 transition-all disabled:opacity-40"
                       title="Regenerate with written feedback — keeps the existing sheet as the base and applies your changes"
                     >
                       {refFeedbackOpen ? <X size={11} /> : <MessageSquare size={11} />}
@@ -1979,7 +1979,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       // status needs a force-restart path, and the click
                       // handler confirms before interrupting a real run.
                       disabled={pipelineBusy}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:bg-white/[0.03] hover:text-white/80 transition-all disabled:opacity-40"
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:bg-foreground/[0.03] hover:text-foreground/80 transition-all disabled:opacity-40"
                       title={
                         referenceSheetStatus === "running" || mechanismStatus === "running"
                           ? "A run is currently marked as running. Click to force-restart if it's stuck."
@@ -2002,7 +2002,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     </button>
                   </div>
                   <div
-                    className="rounded-lg border border-white/[0.08] overflow-hidden bg-white/[0.02]"
+                    className="rounded-lg border border-foreground/[0.08] overflow-hidden bg-foreground/[0.02]"
                   >
                     <div className="relative" style={{ aspectRatio: "9 / 16" }}>
                       <img
@@ -2012,12 +2012,12 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       />
                     </div>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-white/40">
+                  <div className="flex items-center justify-between text-xs text-foreground/40">
                     <a
                       href={research.referenceSheetUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-cyan-400/70 hover:text-cyan-400 transition-colors"
+                      className="inline-flex items-center gap-1 text-primary/70 hover:text-primary transition-colors"
                     >
                       <ExternalLink size={10} />
                       Open full-res
@@ -2038,7 +2038,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       pipelines read research.mechanism, so hand-corrected
                       fields propagate through the whole pipeline. */}
                   <div className="flex items-center justify-between">
-                    <div className="text-[10px] font-mono text-white/40">
+                    <div className="text-xs text-foreground/40">
                       {mechanismEditing
                         ? "Editing mechanism — fields below are user-editable."
                         : "Extracted mechanism specs. Click Edit to correct any hallucinated values."}
@@ -2048,17 +2048,17 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                         <button
                           onClick={cancelMechanismEdit}
                           disabled={savingMechanism}
-                          className="text-[10px] font-mono uppercase tracking-wider text-white/50 hover:text-white/80 px-3 py-1.5 disabled:opacity-40"
+                          className="text-xs text-foreground/50 hover:text-foreground/80 px-3 py-1.5 disabled:opacity-40"
                         >
                           Cancel
                         </button>
                         <button
                           onClick={saveMechanismEdit}
                           disabled={savingMechanism}
-                          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider transition-all disabled:opacity-40"
+                          className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all disabled:opacity-40"
                           style={{
-                            background: "linear-gradient(135deg, #00D4FF 0%, #0099CC 100%)",
-                            color: "#0D0F12",
+                            background: "linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%)",
+                            color: "var(--background)",
                           }}
                         >
                           {savingMechanism ? (
@@ -2077,7 +2077,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     ) : (
                       <button
                         onClick={openMechanismEdit}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono text-white/60 border border-white/[0.08] hover:text-cyan-400 hover:border-cyan-500/40 transition-all"
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs text-foreground/60 border border-foreground/[0.08] hover:text-primary hover:border-primary/40 transition-all"
                       >
                         <Pencil size={11} />
                         Edit
@@ -2086,7 +2086,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                   </div>
 
                   {mechanismSaveError && (
-                    <div className="text-[10px] font-mono text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-lg px-3 py-2">
+                    <div className="text-xs text-destructive border border-destructive/30 bg-destructive/10 rounded-lg px-3 py-2">
                       {mechanismSaveError}
                     </div>
                   )}
@@ -2107,18 +2107,18 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                         key={`${m.product_id}-${i}`}
                         className={`rounded-lg border p-4 ${
                           mechanismEditing
-                            ? "border-cyan-500/25 bg-cyan-500/[0.03]"
-                            : "border-white/[0.08] bg-white/[0.02]"
+                            ? "border-primary/25 bg-primary/[0.03]"
+                            : "border-foreground/[0.08] bg-foreground/[0.02]"
                         }`}
                       >
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400/80 mb-3">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-primary/80 mb-3">
                           {m.product_id || `(entry ${i + 1})`}
                         </div>
                         {mechanismEditing ? (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
                             {FIELDS.map((f) => (
                               <label key={f.key} className="flex flex-col gap-1">
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-foreground/40">
                                   {f.label}
                                 </span>
                                 <textarea
@@ -2128,7 +2128,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                                     updateMechanismField(i, f.key, e.target.value)
                                   }
                                   disabled={savingMechanism}
-                                  className="w-full bg-[#0D0F12] border border-white/[0.08] rounded px-2 py-1.5 text-[11px] font-mono text-white/80 outline-none focus:border-cyan-500/40 disabled:opacity-50 resize-y"
+                                  className="w-full bg-background border border-foreground/[0.08] rounded-lg px-2 py-1.5 text-xs text-foreground/80 outline-none focus:border-primary/40 disabled:opacity-50 resize-y"
                                 />
                               </label>
                             ))}
@@ -2137,8 +2137,8 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                           <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-[11px]">
                             {FIELDS.filter((f) => f.key !== "product_id").map((f) => (
                               <div key={f.key} className="flex gap-2">
-                                <dt className="font-mono text-white/40 shrink-0 w-28">{f.label}</dt>
-                                <dd className="text-white/80 break-words">{m[f.key]}</dd>
+                                <dt className=" text-foreground/40 shrink-0 w-28">{f.label}</dt>
+                                <dd className="text-foreground/80 break-words">{m[f.key]}</dd>
                               </div>
                             ))}
                           </dl>
@@ -2147,11 +2147,11 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     );
                   })}
                   {!mechanismEditing && (research.mechanismGeneratedAt || research.mechanismEditedAt) && (
-                    <div className="text-[10px] font-mono text-white/40 px-1 space-y-1">
+                    <div className="text-xs text-foreground/40 px-1 space-y-1">
                       {research.mechanismGeneratedAt && (
                         <div>
                           mechanism generated:{" "}
-                          <span className="text-white/60">
+                          <span className="text-foreground/60">
                             {new Date(research.mechanismGeneratedAt).toLocaleString()}
                           </span>
                         </div>
@@ -2159,7 +2159,7 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                       {research.mechanismEditedAt && (
                         <div>
                           last edited:{" "}
-                          <span className="text-white/60">
+                          <span className="text-foreground/60">
                             {new Date(research.mechanismEditedAt).toLocaleString()}
                           </span>
                         </div>
@@ -2189,24 +2189,24 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
               exit={{ scale: 0.95, opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-xl border border-rose-500/25 p-6"
-              style={{ background: "#13161F" }}
+              className="w-full max-w-md rounded-xl border border-destructive/25 p-6"
+              style={{ background: "var(--card)" }}
             >
               <div className="flex items-start gap-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
-                  <AlertTriangle size={18} className="text-rose-400" />
+                <div className="w-10 h-10 rounded-full bg-destructive/15 border border-destructive/30 flex items-center justify-center shrink-0">
+                  <AlertTriangle size={18} className="text-destructive" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-sm font-semibold text-white/90 mb-1">
+                  <h3 className="text-sm font-medium text-foreground/90 mb-1">
                     Delete this product?
                   </h3>
-                  <p className="text-xs text-white/60 leading-relaxed">
+                  <p className="text-xs text-foreground/60 leading-relaxed">
                     Are you really sure to delete the product? All product information will be lost and cannot be restored again.
                   </p>
                 </div>
               </div>
               {deleteError && (
-                <div className="text-[11px] text-rose-300 font-mono bg-rose-500/10 border border-rose-500/20 rounded px-3 py-2 mb-3">
+                <div className="text-[13px] text-destructive bg-destructive/10 border border-destructive/20 rounded px-3 py-2 mb-3">
                   {deleteError}
                 </div>
               )}
@@ -2214,14 +2214,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                 <button
                   onClick={() => setConfirmDeleteOpen(false)}
                   disabled={deleting}
-                  className="px-3 py-2 rounded-lg text-[11px] font-mono text-white/70 border border-white/[0.1] hover:bg-white/[0.04] transition-all disabled:opacity-50"
+                  className="px-3 py-2 rounded-full text-xs text-foreground/70 border border-foreground/[0.1] hover:bg-foreground/[0.04] transition-all disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => { void handleConfirmDelete(); }}
                   disabled={deleting}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-mono font-semibold text-white bg-rose-500 hover:bg-rose-600 transition-all disabled:opacity-60"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium text-destructive-foreground bg-destructive hover:bg-destructive transition-all disabled:opacity-60"
                 >
                   {deleting ? (
                     <><Loader2 size={12} className="animate-spin" /> Deleting…</>
@@ -2252,26 +2252,26 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
               exit={{ scale: 0.95, opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-xl border border-rose-500/25 p-6"
-              style={{ background: "#13161F" }}
+              className="w-full max-w-md rounded-xl border border-destructive/25 p-6"
+              style={{ background: "var(--card)" }}
             >
               <div className="flex items-start gap-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
-                  <AlertTriangle size={18} className="text-rose-400" />
+                <div className="w-10 h-10 rounded-full bg-destructive/15 border border-destructive/30 flex items-center justify-center shrink-0">
+                  <AlertTriangle size={18} className="text-destructive" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-sm font-semibold text-white/90 mb-1">
+                  <h3 className="text-sm font-medium text-foreground/90 mb-1">
                     Delete this angle?
                   </h3>
-                  <p className="text-xs text-white/60 leading-relaxed">
+                  <p className="text-xs text-foreground/60 leading-relaxed">
                     {deleteAngleTarget.name
-                      ? <>You're about to permanently delete <span className="text-white/80 font-medium">{deleteAngleTarget.name}</span> and all of its generated artifacts (statements, messages, ad copy). This cannot be undone.</>
+                      ? <>You're about to permanently delete <span className="text-foreground/80 font-medium">{deleteAngleTarget.name}</span> and all of its generated artifacts (statements, messages, ad copy). This cannot be undone.</>
                       : <>You're about to permanently delete this angle and all of its generated artifacts (statements, messages, ad copy). This cannot be undone.</>}
                   </p>
                 </div>
               </div>
-              <label className="block text-[11px] font-mono text-white/50 mb-1.5">
-                Type <span className="text-rose-300 font-semibold">DELETE</span> to confirm
+              <label className="block text-[13px] text-foreground/50 mb-1.5">
+                Type <span className="text-destructive font-semibold">DELETE</span> to confirm
               </label>
               <input
                 type="text"
@@ -2285,10 +2285,10 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                     void handleDeleteAngle();
                   }
                 }}
-                className="w-full rounded-lg bg-black/30 border border-white/[0.1] px-3 py-2 text-xs font-mono text-white/90 placeholder:text-white/25 focus:outline-none focus:border-rose-500/40 transition-all mb-3"
+                className="w-full rounded-lg bg-black/30 border border-foreground/[0.1] px-3 py-2 text-xs text-foreground/90 placeholder:text-foreground/25 focus:outline-none focus:border-destructive/40 transition-all mb-3"
               />
               {deleteAngleError && (
-                <div className="text-[11px] text-rose-300 font-mono bg-rose-500/10 border border-rose-500/20 rounded px-3 py-2 mb-3">
+                <div className="text-[13px] text-destructive bg-destructive/10 border border-destructive/20 rounded px-3 py-2 mb-3">
                   {deleteAngleError}
                 </div>
               )}
@@ -2296,14 +2296,14 @@ export default function ProductDetailPage({ productId }: { productId: string }) 
                 <button
                   onClick={() => setDeleteAngleTarget(null)}
                   disabled={deleteAngleBusy}
-                  className="px-3 py-2 rounded-lg text-[11px] font-mono text-white/70 border border-white/[0.1] hover:bg-white/[0.04] transition-all disabled:opacity-50"
+                  className="px-3 py-2 rounded-full text-xs text-foreground/70 border border-foreground/[0.1] hover:bg-foreground/[0.04] transition-all disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => { void handleDeleteAngle(); }}
                   disabled={deleteAngleBusy || deleteAngleConfirm.trim() !== "DELETE"}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-mono font-semibold text-white bg-rose-500 hover:bg-rose-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium text-destructive-foreground bg-destructive hover:bg-destructive transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {deleteAngleBusy ? (
                     <><Loader2 size={12} className="animate-spin" /> Deleting…</>

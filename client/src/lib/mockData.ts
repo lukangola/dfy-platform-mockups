@@ -51,26 +51,26 @@ export const SHOT_TYPE_INFO: Record<ShotType, { label: string; description: stri
   unboxing: {
     label: "Unboxing",
     description: "Opening packaging, removing items, first reveal",
-    color: "#FFB020",
-    neonColor: "#FF2D8A",
+    color: "var(--muted-foreground)",
+    neonColor: "var(--primary)",
   },
   presentation: {
     label: "Product Presentation",
     description: "Pristine close-ups of packaging, pouring/squeezing to show consistency and texture",
-    color: "#3B82F6",
-    neonColor: "#00B4FF",
+    color: "var(--muted-foreground)",
+    neonColor: "var(--primary)",
   },
   usage: {
     label: "Product Usage",
     description: "Applying, massaging, lathering, spraying — the product being used in real time",
-    color: "#8B5CF6",
-    neonColor: "#39FF14",
+    color: "var(--muted-foreground)",
+    neonColor: "var(--primary)",
   },
   proof: {
     label: "Proof / Results",
     description: "Product contents visibly doing their job with packaging still in frame",
-    color: "#10B981",
-    neonColor: "#FFD700",
+    color: "var(--muted-foreground)",
+    neonColor: "var(--primary)",
   },
 };
 
@@ -557,7 +557,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "Video",
     status: "active",
     route: "/workspace/apps/broll",
-    color: "#00D4FF",
+    color: "var(--foreground)",
   },
   {
     id: "character-broll",
@@ -566,7 +566,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "User",
     status: "active",
     route: "/workspace/apps/character-broll",
-    color: "#F472B6",
+    color: "var(--foreground)",
   },
   {
     id: "single-scene",
@@ -575,7 +575,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "Wand2",
     status: "active",
     route: "/workspace/apps/single-scene",
-    color: "#A78BFA",
+    color: "var(--foreground)",
   },
   {
     id: "static-ads",
@@ -584,7 +584,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "ImagePlus",
     status: "active",
     route: "/workspace/apps/static-ads",
-    color: "#F59E0B",
+    color: "var(--foreground)",
   },
   {
     id: "static-ads-iterations",
@@ -593,7 +593,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "Copy",
     status: "active",
     route: "/workspace/apps/static-ads-iterations",
-    color: "#EC4899",
+    color: "var(--foreground)",
   },
   {
     id: "message-testing",
@@ -602,7 +602,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "MessageSquare",
     status: "active",
     route: "/workspace/apps/message-testing",
-    color: "#A855F7",
+    color: "var(--foreground)",
   },
   {
     id: "listicle-builder",
@@ -611,7 +611,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "FileText",
     status: "active",
     route: "/workspace/apps/listicle-builder",
-    color: "#FB923C",
+    color: "var(--foreground)",
   },
   {
     id: "ugc-scripts",
@@ -620,7 +620,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "FileText",
     status: "coming_soon",
     route: "/workspace/apps/ugc-scripts",
-    color: "#FFB020",
+    color: "var(--foreground)",
   },
   {
     id: "ad-creative",
@@ -629,7 +629,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "Palette",
     status: "coming_soon",
     route: "/workspace/apps/ad-creative",
-    color: "#8B5CF6",
+    color: "var(--foreground)",
   },
   {
     id: "copy-engine",
@@ -638,7 +638,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "Type",
     status: "active",
     route: "/workspace/apps/copy-engine",
-    color: "#F43F5E",
+    color: "var(--foreground)",
   },
   {
     id: "social-planner",
@@ -647,7 +647,7 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "Calendar",
     status: "coming_soon",
     route: "/workspace/apps/social-planner",
-    color: "#10B981",
+    color: "var(--foreground)",
   },
   {
     id: "competitor-intel",
@@ -656,6 +656,6 @@ export const WORKSPACE_APPS: WorkspaceApp[] = [
     icon: "Search",
     status: "coming_soon",
     route: "/workspace/apps/competitor-intel",
-    color: "#6366F1",
+    color: "var(--foreground)",
   },
 ];

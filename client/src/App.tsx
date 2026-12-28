@@ -55,8 +55,8 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#0A0B0E", color: "#E2E8F0" }}>
-        <div className="flex items-center gap-2 text-white/40 font-mono text-sm">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--background)", color: "var(--foreground)" }}>
+        <div className="flex items-center gap-2 text-foreground/40 text-sm">
           <Loader2 size={14} className="animate-spin" /> Loading workspace...
         </div>
       </div>

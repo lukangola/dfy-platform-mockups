@@ -1,0 +1,31 @@
+<!-- @dsCard group="Feedback" height=400 -->
+<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>html,body{margin:0}*{box-sizing:border-box}
+body{background:var(--bg,#16161d);color:var(--text,#f3f2ee);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:24px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:flex;flex-direction:column;gap:12px}.grow{flex:1;min-width:0}
+.lab{font:500 11px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3,#8e8d99)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.t2{color:var(--text-2,#b4b3bd)}.t3{color:var(--text-3,#8e8d99)}
+.h{font:500 17px/1.3 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0}
+.card{background:var(--surface,#1d1d26);border:1px solid var(--line,rgba(255,255,255,.09));border-radius:16px;padding:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;font:500 14px/1 Inter,system-ui,sans-serif;border:1px solid transparent;background:transparent;color:var(--text,#f3f2ee);cursor:pointer;white-space:nowrap;transition:transform .2s cubic-bezier(.2,.7,.2,1),background-color .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px) scale(.98)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--focus,#c8f25a);outline-offset:3px}
+.btn.p{background:var(--primary,#c8f25a);color:var(--on-primary,#16161d)}
+.btn.g{border-color:var(--line-strong,rgba(255,255,255,.22))}
+.btn.d{border-color:var(--danger,#ff8a7a);color:var(--danger,#ff8a7a)}
+.btn.sm{height:30px;padding:0 12px;font-size:13px}.btn.lg{height:48px;padding:0 24px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line,rgba(255,255,255,.09));color:var(--text-2,#b4b3bd);white-space:nowrap}
+.tag.ok{background:var(--success-bg,#e2f7cf);color:var(--success-text,#1f5d16);border-color:transparent}
+.tag.warn{color:var(--warn,#f2c14e);border-color:currentColor}.tag.bad{color:var(--danger,#ff8a7a);border-color:currentColor}.tag.info{color:var(--accent-text,#c8f25a);border-color:currentColor}
+input,textarea,.inp{display:block;width:100%;height:38px;border-radius:12px;border:1px solid var(--line-strong,rgba(255,255,255,.22));background:var(--bg,#16161d);color:var(--text,#f3f2ee);padding:0 12px;font:14px Inter,system-ui,sans-serif}
+textarea{height:auto;padding:10px 12px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--text-3,#8e8d99)}
+input:focus,textarea:focus{outline:none;border-color:var(--focus,#c8f25a)}
+.spin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--line-strong,rgba(255,255,255,.22));border-top-color:var(--accent,#c8f25a);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.star{flex:none;width:28px;height:28px;border-radius:8px;background:var(--ink,#16161d);border:1px solid var(--line,rgba(255,255,255,.09));display:grid;place-items:center}.star svg{width:15px;height:15px;fill:var(--accent,#c8f25a)}
+.av{flex:none;width:28px;height:28px;border-radius:50%;background:#e8d6c4;color:#4a2f17;display:grid;place-items:center;font:600 12px/1 Inter,sans-serif}
+.ph{background:linear-gradient(120deg,#ead9bf,#cfa56f);border-radius:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent,#c8f25a);box-shadow:0 0 0 1px var(--ink,#16161d)}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.btn{transition:none}.btn:hover,.btn:active{transform:none}}
+body{padding:0;height:400px;position:relative;overflow:hidden}.scrim{position:absolute;inset:0;background:rgba(10,10,14,.6)}.m{position:absolute;left:40px;top:50%;transform:translateY(-50%);width:420px;background:var(--surface,#1d1d26);border:1px solid var(--line,rgba(255,255,255,.09));border-radius:16px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}.hd{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line,rgba(255,255,255,.09))}.bd{padding:18px 20px}.ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line,rgba(255,255,255,.09))}.dr{position:absolute;right:0;top:0;bottom:0;width:320px;background:var(--surface,#1d1d26);border-left:1px solid var(--line,rgba(255,255,255,.09));display:flex;flex-direction:column}.x{margin-left:auto;color:var(--text-3,#8e8d99);font-size:18px;line-height:1}</style></head><body><div class="scrim"></div><div class="m"><div class="hd"><h3 class="h">Create a brand</h3><span class="x">×</span></div><div class="bd col"><label><span class="lab" style="display:block;margin-bottom:6px">Brand name</span><input value="Morrow"></label><label><span class="lab" style="display:block;margin-bottom:6px">Store address</span><input placeholder="yourbrand.com"></label></div><div class="ft"><button class="btn g">Cancel</button><button class="btn p">Create brand</button></div></div>
+<div class="dr"><div class="hd"><h3 class="h">Shot 04</h3><span class="x">×</span></div><div class="bd col grow"><div class="ph" style="height:120px"></div><p class="lab" style="margin:0">Prompt</p><p class="t2" style="margin:0">Hands pour a scoop into a mug, steam rising, morning light.</p></div><div class="ft"><button class="btn g sm">Regenerate</button><button class="btn p sm">Approve</button></div></div></body></html>

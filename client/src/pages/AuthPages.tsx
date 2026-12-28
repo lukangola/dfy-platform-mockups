@@ -14,6 +14,7 @@
  *                      pre-fills the email, then collects password + name
  *                      and POSTs to /api/auth/register with the inviteToken.
  */
+import { InanaLogo } from "@/components/InanaLogo";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -25,18 +26,15 @@ function ScreenShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: "linear-gradient(180deg, #0A0B0E 0%, #0E1014 100%)", color: "#E2E8F0" }}
+      style={{ background: "var(--background)", color: "var(--foreground)" }}
     >
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md rounded-2xl border border-white/[0.06] bg-white/[0.02] p-8 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-8"
       >
-        <div className="flex items-center gap-2 mb-6">
-          <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
-            <Sparkles size={14} className="text-cyan-400" />
-          </div>
-          <span className="font-mono text-xs text-white/40 tracking-widest uppercase">DFY Platform</span>
+        <div className="mb-8">
+          <InanaLogo size={24} />
         </div>
         {children}
       </motion.div>
@@ -47,7 +45,7 @@ function ScreenShell({ children }: { children: React.ReactNode }) {
 function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-300 font-mono">
+    <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
       <AlertTriangle size={13} className="shrink-0 mt-0.5" />
       <span>{message}</span>
     </div>
@@ -84,23 +82,23 @@ export function LoginPage() {
 
   return (
     <ScreenShell>
-      <h1 className="text-xl font-medium text-white/90 mb-1">Sign in</h1>
-      <p className="text-[12px] text-white/40 font-mono mb-6">Welcome back. Use the email + password your team uses for this workspace.</p>
+      <h1 className="text-xl font-medium text-foreground/90 mb-1">Sign in</h1>
+      <p className="text-[12px] text-foreground/40 mb-6">Welcome back. Use the email + password your team uses for this workspace.</p>
       <form onSubmit={onSubmit} className="space-y-3">
         <FormError message={error} />
-        <Field icon={<Mail size={13} className="text-white/40" />} label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
-        <Field icon={<Lock size={13} className="text-white/40" />} label="Password" type="password" autoComplete="current-password" required value={password} onChange={setPassword} />
+        <Field icon={<Mail size={13} className="text-foreground/40" />} label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
+        <Field icon={<Lock size={13} className="text-foreground/40" />} label="Password" type="password" autoComplete="current-password" required value={password} onChange={setPassword} />
         <button
           type="submit"
           disabled={submitting || !email.trim() || !password}
-          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all text-sm font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all text-sm disabled:opacity-30 disabled:cursor-not-allowed"
         >
           {submitting ? <Loader2 size={14} className="animate-spin" /> : <ArrowRight size={14} />}
           {submitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
-      <p className="mt-6 text-[12px] text-white/40 font-mono">
-        Don't have an account? <a href="/register" className="text-cyan-400 hover:underline">Register</a>
+      <p className="mt-6 text-[12px] text-foreground/40">
+        Don't have an account? <a href="/register" className="text-primary hover:underline">Register</a>
       </p>
     </ScreenShell>
   );
@@ -130,7 +128,7 @@ export function RegisterPage() {
   if (loading || needsBootstrap === null) {
     return (
       <ScreenShell>
-        <div className="flex items-center gap-2 text-white/50 font-mono text-sm">
+        <div className="flex items-center gap-2 text-foreground/50 text-sm">
           <Loader2 size={14} className="animate-spin" /> Checking workspace status...
         </div>
       </ScreenShell>
@@ -140,17 +138,17 @@ export function RegisterPage() {
   if (!needsBootstrap) {
     return (
       <ScreenShell>
-        <div className="flex items-center gap-2 mb-3 text-amber-400">
+        <div className="flex items-center gap-2 mb-3 text-warning">
           <ShieldCheck size={14} />
           <span className="font-mono text-[11px] uppercase tracking-wider">Invite-only workspace</span>
         </div>
-        <h1 className="text-xl font-medium text-white/90 mb-1">Registration is invite-only</h1>
-        <p className="text-[12px] text-white/50 font-mono mb-5 leading-relaxed">
-          This workspace already has an admin. To join, ask an admin for an invite link. They can generate one from <span className="text-white/70">Settings → Team</span>.
+        <h1 className="text-xl font-medium text-foreground/90 mb-1">Registration is invite-only</h1>
+        <p className="text-[12px] text-foreground/50 mb-5 leading-relaxed">
+          This workspace already has an admin. To join, ask an admin for an invite link. They can generate one from <span className="text-foreground/70">Settings → Team</span>.
         </p>
         <a
           href="/login"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all text-sm font-mono uppercase tracking-wider"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25 transition-all text-sm font-mono uppercase tracking-wider"
         >
           <ArrowRight size={13} /> Go to sign in
         </a>
@@ -174,23 +172,23 @@ export function RegisterPage() {
 
   return (
     <ScreenShell>
-      <div className="flex items-center gap-2 mb-3 text-emerald-400">
+      <div className="flex items-center gap-2 mb-3 text-ok">
         <UserPlus size={14} />
         <span className="font-mono text-[11px] uppercase tracking-wider">First admin</span>
       </div>
-      <h1 className="text-xl font-medium text-white/90 mb-1">Create the admin account</h1>
-      <p className="text-[12px] text-white/40 font-mono mb-5 leading-relaxed">
+      <h1 className="text-xl font-medium text-foreground/90 mb-1">Create the admin account</h1>
+      <p className="text-[12px] text-foreground/40 mb-5 leading-relaxed">
         This will be the first account on the workspace, with admin role on the Default Team. All future joiners need an invite link from you.
       </p>
       <form onSubmit={onSubmit} className="space-y-3">
         <FormError message={error} />
         <Field label="Name" autoComplete="name" required value={name} onChange={setName} />
-        <Field icon={<Mail size={13} className="text-white/40" />} label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
-        <Field icon={<Lock size={13} className="text-white/40" />} label="Password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} hint="At least 8 characters." />
+        <Field icon={<Mail size={13} className="text-foreground/40" />} label="Email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
+        <Field icon={<Lock size={13} className="text-foreground/40" />} label="Password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} hint="At least 8 characters." />
         <button
           type="submit"
           disabled={submitting || !email.trim() || !password || !name.trim()}
-          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition-all text-sm font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-ok/15 text-ok border border-ok/40 hover:bg-ok/25 transition-all text-sm disabled:opacity-30 disabled:cursor-not-allowed"
         >
           {submitting ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
           {submitting ? "Creating..." : "Create admin"}
@@ -269,7 +267,7 @@ export function AcceptInvitePage() {
   if (previewLoading) {
     return (
       <ScreenShell>
-        <div className="flex items-center gap-2 text-white/50 font-mono text-sm">
+        <div className="flex items-center gap-2 text-foreground/50 text-sm">
           <Loader2 size={14} className="animate-spin" /> Validating invite...
         </div>
       </ScreenShell>
@@ -279,13 +277,13 @@ export function AcceptInvitePage() {
   if (previewError || !preview) {
     return (
       <ScreenShell>
-        <div className="flex items-center gap-2 mb-3 text-rose-400">
+        <div className="flex items-center gap-2 mb-3 text-destructive">
           <AlertTriangle size={14} />
           <span className="font-mono text-[11px] uppercase tracking-wider">Invite issue</span>
         </div>
-        <h1 className="text-xl font-medium text-white/90 mb-1">This invite isn't valid</h1>
-        <p className="text-[12px] text-white/50 font-mono mb-5 leading-relaxed">{previewError ?? "Unknown error"}</p>
-        <a href="/login" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all text-sm font-mono uppercase tracking-wider">
+        <h1 className="text-xl font-medium text-foreground/90 mb-1">This invite isn't valid</h1>
+        <p className="text-[12px] text-foreground/50 mb-5 leading-relaxed">{previewError ?? "Unknown error"}</p>
+        <a href="/login" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25 transition-all text-sm font-mono uppercase tracking-wider">
           <ArrowRight size={13} /> Go to sign in
         </a>
       </ScreenShell>
@@ -294,23 +292,23 @@ export function AcceptInvitePage() {
 
   return (
     <ScreenShell>
-      <div className="flex items-center gap-2 mb-3 text-cyan-400">
+      <div className="flex items-center gap-2 mb-3 text-primary">
         <UserPlus size={14} />
         <span className="font-mono text-[11px] uppercase tracking-wider">Accept invite</span>
       </div>
-      <h1 className="text-xl font-medium text-white/90 mb-1">Join {preview.teamName ?? "the team"}</h1>
-      <p className="text-[12px] text-white/40 font-mono mb-5 leading-relaxed">
-        You've been invited to <span className="text-white/70">{preview.teamName ?? "the team"}</span> as <span className="text-white/70">{preview.role}</span>. Set your password and name to accept.
+      <h1 className="text-xl font-medium text-foreground/90 mb-1">Join {preview.teamName ?? "the team"}</h1>
+      <p className="text-[12px] text-foreground/40 mb-5 leading-relaxed">
+        You've been invited to <span className="text-foreground/70">{preview.teamName ?? "the team"}</span> as <span className="text-foreground/70">{preview.role}</span>. Set your password and name to accept.
       </p>
       <form onSubmit={onSubmit} className="space-y-3">
         <FormError message={submitError} />
         <Field label="Email" value={preview.email} onChange={() => undefined} disabled hint="This invite is locked to this email." />
         <Field label="Name" autoComplete="name" required value={name} onChange={setName} />
-        <Field icon={<Lock size={13} className="text-white/40" />} label="Password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} hint="At least 8 characters." />
+        <Field icon={<Lock size={13} className="text-foreground/40" />} label="Password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} hint="At least 8 characters." />
         <button
           type="submit"
           disabled={submitting || !password || !name.trim()}
-          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all text-sm font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all text-sm disabled:opacity-30 disabled:cursor-not-allowed"
         >
           {submitting ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
           {submitting ? "Joining..." : "Accept invite"}
@@ -335,10 +333,10 @@ function Field(props: {
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1.5">
+      <span className="block text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-1.5">
         {props.label}
       </span>
-      <div className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 focus-within:border-cyan-500/40 transition-colors">
+      <div className="flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 focus-within:border-primary/40 transition-colors">
         {props.icon}
         <input
           type={props.type ?? "text"}
@@ -347,11 +345,11 @@ function Field(props: {
           required={props.required}
           autoComplete={props.autoComplete}
           disabled={props.disabled}
-          className="flex-1 bg-transparent py-2.5 text-sm text-white/85 placeholder:text-white/25 outline-none disabled:text-white/40"
+          className="flex-1 bg-transparent py-2.5 text-sm text-foreground/85 placeholder:text-foreground/25 outline-none disabled:text-foreground/40"
         />
       </div>
       {props.hint && (
-        <span className="block mt-1 text-[10px] font-mono text-white/30 leading-relaxed">{props.hint}</span>
+        <span className="block mt-1 text-xs text-foreground/30 leading-relaxed">{props.hint}</span>
       )}
     </label>
   );
@@ -419,7 +417,7 @@ export function ResetPasswordPage() {
   if (previewLoading) {
     return (
       <ScreenShell>
-        <div className="flex items-center gap-2 text-white/50 font-mono text-sm">
+        <div className="flex items-center gap-2 text-foreground/50 text-sm">
           <Loader2 size={14} className="animate-spin" /> Validating reset link...
         </div>
       </ScreenShell>
@@ -429,13 +427,13 @@ export function ResetPasswordPage() {
   if (previewError) {
     return (
       <ScreenShell>
-        <div className="flex items-center gap-2 mb-3 text-rose-400">
+        <div className="flex items-center gap-2 mb-3 text-destructive">
           <AlertTriangle size={14} />
           <span className="font-mono text-[11px] uppercase tracking-wider">Reset issue</span>
         </div>
-        <h1 className="text-xl font-medium text-white/90 mb-1">This reset link isn't valid</h1>
-        <p className="text-[12px] text-white/50 font-mono mb-5 leading-relaxed">{previewError}</p>
-        <a href="/login" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all text-sm font-mono uppercase tracking-wider">
+        <h1 className="text-xl font-medium text-foreground/90 mb-1">This reset link isn't valid</h1>
+        <p className="text-[12px] text-foreground/50 mb-5 leading-relaxed">{previewError}</p>
+        <a href="/login" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25 transition-all text-sm font-mono uppercase tracking-wider">
           <ArrowRight size={13} /> Go to sign in
         </a>
       </ScreenShell>
@@ -445,15 +443,15 @@ export function ResetPasswordPage() {
   if (done) {
     return (
       <ScreenShell>
-        <div className="flex items-center gap-2 mb-3 text-emerald-400">
+        <div className="flex items-center gap-2 mb-3 text-ok">
           <ShieldCheck size={14} />
           <span className="font-mono text-[11px] uppercase tracking-wider">Password updated</span>
         </div>
-        <h1 className="text-xl font-medium text-white/90 mb-1">You're all set</h1>
-        <p className="text-[12px] text-white/40 font-mono mb-5 leading-relaxed">
-          Your password for <span className="text-white/70">{email}</span> has been updated. Sign in with your new password.
+        <h1 className="text-xl font-medium text-foreground/90 mb-1">You're all set</h1>
+        <p className="text-[12px] text-foreground/40 mb-5 leading-relaxed">
+          Your password for <span className="text-foreground/70">{email}</span> has been updated. Sign in with your new password.
         </p>
-        <a href="/login" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all text-sm font-mono uppercase tracking-wider">
+        <a href="/login" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25 transition-all text-sm font-mono uppercase tracking-wider">
           <ArrowRight size={13} /> Go to sign in
         </a>
       </ScreenShell>
@@ -462,22 +460,22 @@ export function ResetPasswordPage() {
 
   return (
     <ScreenShell>
-      <div className="flex items-center gap-2 mb-3 text-cyan-400">
+      <div className="flex items-center gap-2 mb-3 text-primary">
         <ShieldCheck size={14} />
         <span className="font-mono text-[11px] uppercase tracking-wider">Reset password</span>
       </div>
-      <h1 className="text-xl font-medium text-white/90 mb-1">Set a new password</h1>
-      <p className="text-[12px] text-white/40 font-mono mb-5 leading-relaxed">
-        For <span className="text-white/70">{email}</span>. Choose a new password to regain access.
+      <h1 className="text-xl font-medium text-foreground/90 mb-1">Set a new password</h1>
+      <p className="text-[12px] text-foreground/40 mb-5 leading-relaxed">
+        For <span className="text-foreground/70">{email}</span>. Choose a new password to regain access.
       </p>
       <form onSubmit={onSubmit} className="space-y-3">
         <FormError message={submitError} />
-        <Field icon={<Lock size={13} className="text-white/40" />} label="New password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} hint="At least 8 characters." />
-        <Field icon={<Lock size={13} className="text-white/40" />} label="Confirm password" type="password" autoComplete="new-password" required value={confirm} onChange={setConfirm} />
+        <Field icon={<Lock size={13} className="text-foreground/40" />} label="New password" type="password" autoComplete="new-password" required value={password} onChange={setPassword} hint="At least 8 characters." />
+        <Field icon={<Lock size={13} className="text-foreground/40" />} label="Confirm password" type="password" autoComplete="new-password" required value={confirm} onChange={setConfirm} />
         <button
           type="submit"
           disabled={submitting || !password || !confirm}
-          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all text-sm font-mono uppercase tracking-wider disabled:opacity-30 disabled:cursor-not-allowed"
+          className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground border border-primary hover:bg-primary/90 transition-all text-sm disabled:opacity-30 disabled:cursor-not-allowed"
         >
           {submitting ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
           {submitting ? "Updating..." : "Update password"}

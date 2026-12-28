@@ -1,43 +1,43 @@
 {
-  "referenceImageUrl": "https://v3b.fal.media/files/b/0a96c2c0/jMUg9ZgaA43nLi7jItkLx_editorial-quote-reference.png",
+  "referenceImageUrl": "https://v3b.fal.media/files/b/0ab84a78/-zq2Xm_C05FkeSYDb9IpS_editorial-quote-reference.png",
   "style": {
-    "layout": "Oversized testimonial quote dominates upper two-thirds, left-aligned; product bottle placed bottom-right overlapping; dark rounded pill-shaped badge with '#1' and supporting claim anchored bottom-left",
+    "layout": "Square editorial layout with oversized quote headline dominating the top two-thirds, left-aligned. Product bottle placed in lower right corner. Supporting label with ranking badge (#1) sits in lower left, anchoring a horizontal baseline.",
     "aspect_ratio": "1:1",
     "background": {
-      "description": "Soft cream off-white flat background",
-      "primary_color_hex": "#F4F1DF",
+      "description": "Flat warm off-white cream background with no texture or gradient",
+      "primary_color_hex": "#F6F3DF",
       "secondary_color_hex": null,
       "texture": "smooth"
     },
     "typography": {
       "headline": {
-        "font_family_style": "high-contrast editorial serif with distinctive ligatures",
-        "weight": "regular",
-        "style": "roman, sentence case, wrapped in curly quotation marks",
-        "color_hex": "#0B0B0B",
+        "font_family_style": "high-contrast editorial serif with pronounced ligatures, bracketed serifs (Didone/transitional feel)",
+        "weight": "bold",
+        "style": "roman, sentence case, wrapped in smart quotation marks",
+        "color_hex": "#0A0A0A",
         "alignment": "left",
         "size_emphasis": "oversized"
       },
-      "supporting_text": "Bold geometric sans-serif claim in a dark olive-green rounded pill badge, with a large white '#1' on the left side and a two-line black claim on the right"
+      "supporting_text": "Bottom-left pill-shaped badge: olive-green rounded tag with large white '#1' next to a short bold sans-serif subheadline in dark charcoal describing the product benefit"
     },
     "product_placement": {
-      "position": "lower right",
+      "position": "lower right, partially cropped at the bottom edge",
       "scale": "balanced",
       "lighting": "soft studio",
-      "shadow": "subtle soft drop shadow to the lower-left"
+      "shadow": "subtle soft drop shadow directly beneath the bottle"
     },
     "color_palette_hex": [
-      "#F4F1DF",
-      "#0B0B0B",
-      "#4E5B2E",
+      "#F6F3DF",
+      "#0A0A0A",
+      "#5B6B3A",
       "#FFFFFF",
-      "#D59A58"
+      "#D8A26A"
     ],
-    "mood": "editorial direct-response, warm and confident",
-    "brand_voice": "direct-response wellness with editorial quiet-luxury styling",
+    "mood": "editorial direct-response testimonial, calm and confident wellness",
+    "brand_voice": "direct-response wellness with editorial polish",
     "direct_response_tone": true,
     "no_text_except_quote": false
   },
-  "sourceHash": "595029:1776524089980.675",
-  "extractedAt": "2026-04-18T14:56:24.114Z"
+  "sourceHash": "595029:1798219197968.5012",
+  "extractedAt": "2026-12-28T22:54:56.618Z"
 }

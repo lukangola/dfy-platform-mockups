@@ -25,11 +25,11 @@ function regionKeys(regions: PerformanceRegionDef[]): string[] {
   return [...regions.map((r) => r.key), OTHER_KEY];
 }
 
-const input = "w-full bg-[#0A0C0F] border border-white/[0.08] rounded-md px-2.5 py-1.5 text-[12px] text-white/85 placeholder:text-white/25 focus:outline-none focus:border-cyan-400/40 font-mono";
-const label = "block text-[10px] font-mono uppercase tracking-wider text-white/35 mb-1";
-const btn = "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] font-mono transition-colors disabled:opacity-50";
-const btnGhost = `${btn} border-white/[0.08] bg-[#0D0F12] text-white/70 hover:text-white hover:border-white/[0.16]`;
-const btnPrimary = `${btn} border-cyan-400/30 bg-cyan-400/15 text-cyan-200 hover:bg-cyan-400/25`;
+const input = "w-full bg-background border border-foreground/[0.08] rounded-md px-2.5 py-1.5 text-[12px] text-foreground/85 placeholder:text-foreground/25 focus:outline-none focus:border-primary/40";
+const label = "block text-[10px] font-mono uppercase tracking-wider text-foreground/35 mb-1";
+const btn = "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[13px] transition-colors disabled:opacity-50";
+const btnGhost = `${btn} border-foreground/[0.08] bg-background text-foreground/70 hover:text-foreground hover:border-foreground/[0.16]`;
+const btnPrimary = `${btn} border-primary/30 bg-primary/15 text-primary hover:bg-primary/25`;
 
 export function relTime(iso: string | null | undefined): string {
   if (!iso) return "never";
@@ -118,17 +118,17 @@ function productLinesText(list: PerformanceProductLineDef[]): string {
 function SecretField({ id, name, set, value, onChange, placeholder }: { id: string; name: string; set: boolean; value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <div>
-      <label htmlFor={id} className={label}>{name} {set && <span className="text-emerald-400/80 normal-case tracking-normal">· set</span>}</label>
+      <label htmlFor={id} className={label}>{name} {set && <span className="text-ok/80 normal-case tracking-normal">· set</span>}</label>
       <input id={id} type="password" autoComplete="off" className={input} value={value} onChange={(e) => onChange(e.target.value)} placeholder={set ? "•••••••• (leave empty to keep)" : (placeholder ?? "paste here")} />
     </div>
   );
 }
 
 function StatusPill({ st }: { st: PerformanceSyncState | undefined }) {
-  if (!st || st.status === "idle") return <span className="text-[10px] font-mono text-white/30">not connected</span>;
-  if (st.status === "running") return <span className="inline-flex items-center gap-1 text-[10px] font-mono text-cyan-300"><Loader2 size={10} className="animate-spin" /> syncing…</span>;
-  if (st.status === "error") return <span className="inline-flex items-center gap-1 text-[10px] font-mono text-rose-400" title={st.error ?? ""}><AlertTriangle size={10} /> error · {relTime(st.lastStartedAt)}</span>;
-  return <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400"><CheckCircle2 size={10} /> synced {relTime(st.lastSyncedAt)} · {st.rowsTotal.toLocaleString("en-US")} rows</span>;
+  if (!st || st.status === "idle") return <span className="text-xs text-foreground/30">not connected</span>;
+  if (st.status === "running") return <span className="inline-flex items-center gap-1 text-xs text-primary"><Loader2 size={10} className="animate-spin" /> syncing…</span>;
+  if (st.status === "error") return <span className="inline-flex items-center gap-1 text-xs text-destructive" title={st.error ?? ""}><AlertTriangle size={10} /> error · {relTime(st.lastStartedAt)}</span>;
+  return <span className="inline-flex items-center gap-1 text-xs text-ok"><CheckCircle2 size={10} /> synced {relTime(st.lastSyncedAt)} · {st.rowsTotal.toLocaleString("en-US")} rows</span>;
 }
 
 export default function PerformanceSourcesPanel({ brandId, config, sync, running, secretsKeySet, onSaved, onSyncStarted }: {
@@ -240,44 +240,44 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
   const TestLine = ({ source }: { source: PerformanceSource }) => {
     const r = tests[source];
     if (!r) return null;
-    if (!r.ok) return <div className="mt-1.5 text-[10px] font-mono text-rose-400 break-words">{r.error}</div>;
+    if (!r.ok) return <div className="mt-1.5 text-xs text-destructive break-words">{r.error}</div>;
     return (
-      <div className="mt-1.5 text-[10px] font-mono text-emerald-400">
+      <div className="mt-1.5 text-xs text-ok">
         ✓ connected{r.shop ? ` · ${r.shop}${r.currency ? ` (${r.currency}${r.timezone ? `, ${r.timezone}` : ""})` : ""}` : ""}{r.seller !== undefined ? ` · ${r.seller ?? "seller name not readable"}${r.region ? ` (${r.region} endpoint)` : ""}` : ""}
-        {r.marketplaces?.map((m) => <div key={m.id} className="text-white/50">{m.name} · {m.id} · {m.country ?? "?"}{m.currency ? ` · ${m.currency}` : ""}</div>)}
+        {r.marketplaces?.map((m) => <div key={m.id} className="text-foreground/50">{m.name} · {m.id} · {m.country ?? "?"}{m.currency ? ` · ${m.currency}` : ""}</div>)}
         {r.backfillFrom && (r.ordersSeen
-          ? <div className="text-white/50">orders: {r.ordersSeen >= 100 ? "100+" : r.ordersSeen} since {r.backfillFrom.slice(0, 10)} on the first page, oldest {r.oldestOrder ? new Date(r.oldestOrder).toLocaleDateString("en-GB") : "—"}</div>
-          : <div className="text-amber-300">orders: none since {r.backfillFrom.slice(0, 10)} on these marketplaces — check the marketplace ids / region</div>)}
-        {r.buyerInfo === true && <div className="text-white/50">buyer info: readable — new/returning customers per Amazon buyer, shipping country per order</div>}
-        {r.buyerInfo === false && <div className="text-amber-300">buyer info: not readable ({r.buyerInfoError ?? "no restricted data token"}). Revenue and margin are fine; every Amazon order will count as new-customer and the region comes from the marketplace. To fix, add the "Direct-to-Consumer Shipping (Restricted)" role to the app in Seller Central, re-authorise it and paste the new refresh token.</div>}
-        {r.accounts?.map((a) => <div key={a.id} className="text-white/50">{a.name} · {a.id} · {a.timezone}{a.currency ? ` · ${a.currency}` : ""}</div>)}
-        {r.scopes && r.scopes.length > 0 && <div className="text-white/50 break-words">scopes: {r.scopes.join(", ")}</div>}
+          ? <div className="text-foreground/50">orders: {r.ordersSeen >= 100 ? "100+" : r.ordersSeen} since {r.backfillFrom.slice(0, 10)} on the first page, oldest {r.oldestOrder ? new Date(r.oldestOrder).toLocaleDateString("en-GB") : "—"}</div>
+          : <div className="text-warning">orders: none since {r.backfillFrom.slice(0, 10)} on these marketplaces — check the marketplace ids / region</div>)}
+        {r.buyerInfo === true && <div className="text-foreground/50">buyer info: readable — new/returning customers per Amazon buyer, shipping country per order</div>}
+        {r.buyerInfo === false && <div className="text-warning">buyer info: not readable ({r.buyerInfoError ?? "no restricted data token"}). Revenue and margin are fine; every Amazon order will count as new-customer and the region comes from the marketplace. To fix, add the "Direct-to-Consumer Shipping (Restricted)" role to the app in Seller Central, re-authorise it and paste the new refresh token.</div>}
+        {r.accounts?.map((a) => <div key={a.id} className="text-foreground/50">{a.name} · {a.id} · {a.timezone}{a.currency ? ` · ${a.currency}` : ""}</div>)}
+        {r.scopes && r.scopes.length > 0 && <div className="text-foreground/50 break-words">scopes: {r.scopes.join(", ")}</div>}
         {r.missingScopes && r.missingScopes.length > 0 && (
-          <div className="text-amber-300">missing {r.missingScopes.join(", ")} — {r.missingScopes.some((x) => x === "read_products" || x === "read_inventory") ? "cost of goods can't be loaded, margin would show 100%" : "orders / customers can't be read"}. Add the scope on the app, release a new version, approve it on the store, test again.</div>
+          <div className="text-warning">missing {r.missingScopes.join(", ")} — {r.missingScopes.some((x) => x === "read_products" || x === "read_inventory") ? "cost of goods can't be loaded, margin would show 100%" : "orders / customers can't be read"}. Add the scope on the app, release a new version, approve it on the store, test again.</div>
         )}
         {r.writeScopes && r.writeScopes.length > 0 && (
-          <div className="text-amber-300">this app can also write ({r.writeScopes.join(", ")}). The dashboard never writes, but read-only is safer — remove the write_* scopes on the app.</div>
+          <div className="text-warning">this app can also write ({r.writeScopes.join(", ")}). The dashboard never writes, but read-only is safer — remove the write_* scopes on the app.</div>
         )}
         {r.history && (r.history.olderCount === 0
-          ? <div className="text-white/50">history: no orders older than 60 days on this store yet</div>
+          ? <div className="text-foreground/50">history: no orders older than 60 days on this store yet</div>
           : r.history.olderReachable
-            ? <div className="text-white/50">history: full — {r.history.olderCount.toLocaleString()} orders older than 60 days are reachable</div>
-            : <div className="text-amber-300">history: only the last 60 days of orders are reachable ({r.history.olderCount.toLocaleString()} older orders are hidden). Shopify limits apps created under a Partner account to 60 days. Create the app from the store's own organization instead, or request "Read all orders" in the Partner Dashboard and add read_all_orders to the app.</div>)}
-        {r.history === null && <div className="text-white/50">history: could not check how far back orders are readable</div>}
+            ? <div className="text-foreground/50">history: full — {r.history.olderCount.toLocaleString()} orders older than 60 days are reachable</div>
+            : <div className="text-warning">history: only the last 60 days of orders are reachable ({r.history.olderCount.toLocaleString()} older orders are hidden). Shopify limits apps created under a Partner account to 60 days. Create the app from the store's own organization instead, or request "Read all orders" in the Partner Dashboard and add read_all_orders to the app.</div>)}
+        {r.history === null && <div className="text-foreground/50">history: could not check how far back orders are readable</div>}
       </div>
     );
   };
 
   return (
-    <div className="rounded-xl border border-cyan-400/20 bg-[#0D0F12] p-5 space-y-6">
+    <div className="rounded-xl border border-primary/20 bg-background p-5 space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-[11px] font-mono uppercase tracking-wide text-cyan-300/70 inline-flex items-center gap-2"><Plug size={12} /> Connect data sources</div>
-          <p className="text-[11px] text-white/40 font-mono mt-1">Paste the credentials once. They are encrypted at rest and never shown again. All four connections are read-only — the dashboard only pulls numbers, it can't change anything in the shop, on Amazon or in the ad accounts. Then switch Data source to Live and press Save &amp; sync now.</p>
-          {!secretsKeySet && <p className="text-[11px] text-amber-300 font-mono mt-1">CONNECTIONS_KEY is missing in .env.local — credentials can't be saved until it is set (see docs/performance-dashboard.md).</p>}
+          <div className="text-[11px] font-mono uppercase tracking-wide text-primary/70 inline-flex items-center gap-2"><Plug size={12} /> Connect data sources</div>
+          <p className="text-[13px] text-foreground/40 mt-1">Paste the credentials once. They are encrypted at rest and never shown again. All four connections are read-only — the dashboard only pulls numbers, it can't change anything in the shop, on Amazon or in the ad accounts. Then switch Data source to Live and press Save &amp; sync now.</p>
+          {!secretsKeySet && <p className="text-[13px] text-warning mt-1">CONNECTIONS_KEY is missing in .env.local — credentials can't be saved until it is set (see docs/performance-dashboard.md).</p>}
         </div>
         <div className="flex items-center gap-2">
-          <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-white/35">Data source
+          <label className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-foreground/35">Data source
             <select className={`${input} w-auto`} value={form.dataSource} onChange={set("dataSource")}>
               <option value="mock">Mock (generated)</option>
               <option value="live">Live (Shopify / Amazon + ads)</option>
@@ -287,28 +287,28 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
         </div>
       </div>
 
-      {notice && <div className={`text-[11px] font-mono ${notice.kind === "ok" ? "text-emerald-400" : "text-rose-400"}`}>{notice.text}</div>}
+      {notice && <div className={`text-[13px] ${notice.kind === "ok" ? "text-ok" : "text-destructive"}`}>{notice.text}</div>}
 
       <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
         {/* Shopify */}
-        <section className="rounded-lg border border-white/[0.07] p-4 space-y-3">
-          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-white/85">Shopify · sales</div><StatusPill st={by("shopify")} /></div>
+        <section className="rounded-lg border border-foreground/[0.07] p-4 space-y-3">
+          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-foreground/85">Shopify · sales</div><StatusPill st={by("shopify")} /></div>
           <div><label htmlFor="shopDomain" className={label}>Shop domain</label><input id="shopDomain" className={input} value={form.shopifyShopDomain} onChange={set("shopifyShopDomain")} placeholder="brand.myshopify.com" /></div>
           <div><label htmlFor="shopClientId" className={label}>Client ID (Dev Dashboard app)</label><input id="shopClientId" className={input} value={form.shopifyClientId} onChange={set("shopifyClientId")} placeholder="from the app's Settings in dev.shopify.com" autoComplete="off" /></div>
           <SecretField id="shopClientSecret" name="Client secret (read-only scopes)" set={config.shopify.clientSecretSet} value={form.shopifyClientSecret} onChange={(v) => setForm((f) => ({ ...f, shopifyClientSecret: v }))} placeholder="shpss_…" />
-          <p className="text-[10px] text-white/30 font-mono">dev.shopify.com → Create app → name it, leave the URLs as they are → Scopes: <span className="text-white/50">read_orders, read_customers, read_products, read_inventory</span> (nothing else, no write_*) → release the version → install it on the store (app and store in the same Shopify organization) → copy Client ID + Client secret from the app's Settings. Shopify shows no token any more: Inana swaps these for a 24-hour token itself and renews it once a day. Orders give revenue + new/returning customers; products + inventory give the unit costs for margin. Backfills from 1 Jan last year once, then polls only orders that changed.</p>
-          <div className="rounded-md border border-white/[0.06] bg-white/[0.02] p-2 space-y-1.5">
-            <div className="text-[10px] font-mono text-white/50">App created under a Partner organization (agency account)? The exchange above is refused for a client's store; install it through Shopify instead:</div>
+          <p className="text-xs text-foreground/30">dev.shopify.com → Create app → name it, leave the URLs as they are → Scopes: <span className="text-foreground/50">read_orders, read_customers, read_products, read_inventory</span> (nothing else, no write_*) → release the version → install it on the store (app and store in the same Shopify organization) → copy Client ID + Client secret from the app's Settings. Shopify shows no token any more: Inana swaps these for a 24-hour token itself and renews it once a day. Orders give revenue + new/returning customers; products + inventory give the unit costs for margin. Backfills from 1 Jan last year once, then polls only orders that changed.</p>
+          <div className="rounded-md border border-foreground/[0.06] bg-foreground/[0.02] p-2 space-y-1.5">
+            <div className="text-xs text-foreground/50">App created under a Partner organization (agency account)? The exchange above is refused for a client's store; install it through Shopify instead:</div>
             {config.shopifyConfigured && config.timezone && (
-              <div className="text-[10px] font-mono text-white/40">store currency {config.currency} · time zone {config.timezone} — money is shown in this currency and "Today" starts at this midnight</div>
+              <div className="text-xs text-foreground/40">store currency {config.currency} · time zone {config.timezone} — money is shown in this currency and "Today" starts at this midnight</div>
             )}
             {config.shopify.installedAt && (
-              <div className="text-[10px] font-mono text-emerald-400">✓ installed via Shopify on {new Date(config.shopify.installedAt).toLocaleDateString("en-GB")} — token stored encrypted, renewed automatically</div>
+              <div className="text-xs text-ok">✓ installed via Shopify on {new Date(config.shopify.installedAt).toLocaleDateString("en-GB")} — token stored encrypted, renewed automatically</div>
             )}
             <button type="button" className={btnGhost} onClick={() => void installOnStore()} disabled={saving || !form.shopifyShopDomain || !form.shopifyClientId || !(form.shopifyClientSecret || config.shopify.clientSecretSet)}>
               <Plug size={12} /> {config.shopify.installedAt ? "Reinstall on store" : "Install on store"}
             </button>
-            <p className="text-[10px] text-white/30 font-mono">In the app's Home choose <span className="text-white/50">Custom distribution</span> for this store, and under Settings add the redirect URL <span className="text-white/50 select-all">{appOrigin}/api/performance/shopify/callback</span>. Install the app once through Shopify's own install link (Distribution page → copy link → open it logged in to the store → Install); a custom-distribution app rejects any other install link until then. After that click Install on store: Shopify sends you straight back here with the token. Shopify shows Partner-organization apps only the last 60 days of orders until "Read all orders" is approved for the app — Test connection reports this.</p>
+            <p className="text-xs text-foreground/30">In the app's Home choose <span className="text-foreground/50">Custom distribution</span> for this store, and under Settings add the redirect URL <span className="text-foreground/50 select-all">{appOrigin}/api/performance/shopify/callback</span>. Install the app once through Shopify's own install link (Distribution page → copy link → open it logged in to the store → Install); a custom-distribution app rejects any other install link until then. After that click Install on store: Shopify sends you straight back here with the token. Shopify shows Partner-organization apps only the last 60 days of orders until "Read all orders" is approved for the app — Test connection reports this.</p>
           </div>
           <SecretField id="shopToken" name="Legacy access token (only for apps made in the admin before 2026)" set={config.shopify.tokenSet && !config.shopify.installedAt} value={form.shopifyToken} onChange={(v) => setForm((f) => ({ ...f, shopifyToken: v }))} placeholder="shpat_… — leave empty for a Dev Dashboard app" />
           <button type="button" className={btnGhost} onClick={() => void test("shopify")} disabled={testing !== null}>{testing === "shopify" ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Test connection</button>
@@ -316,8 +316,8 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
         </section>
 
         {/* Amazon */}
-        <section className="rounded-lg border border-white/[0.07] p-4 space-y-3">
-          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-white/85">Amazon · sales</div><StatusPill st={by("amazon")} /></div>
+        <section className="rounded-lg border border-foreground/[0.07] p-4 space-y-3">
+          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-foreground/85">Amazon · sales</div><StatusPill st={by("amazon")} /></div>
           <div><label htmlFor="amzClientId" className={label}>LWA client id</label><input id="amzClientId" className={input} value={form.amazonClientId} onChange={set("amazonClientId")} placeholder="amzn1.application-oa2-client.…" autoComplete="off" /></div>
           <SecretField id="amzClientSecret" name="LWA client secret" set={config.amazon.clientSecretSet} value={form.amazonClientSecret} onChange={(v) => setForm((f) => ({ ...f, amazonClientSecret: v }))} placeholder="amzn1.oa2-cs.v1.…" />
           <SecretField id="amzRefresh" name="Refresh token (self-authorisation)" set={config.amazon.refreshTokenSet} value={form.amazonRefreshToken} onChange={(v) => setForm((f) => ({ ...f, amazonRefreshToken: v }))} placeholder="Atzr|…" />
@@ -330,63 +330,63 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
               </select></div>
             <div><label htmlFor="amzMarkets" className={label}>Marketplace ids (optional)</label><input id="amzMarkets" className={input} value={form.amazonMarketplaceIds} onChange={set("amazonMarketplaceIds")} placeholder="empty = all; A1PA6795UKMFR9 = .de" /></div>
           </div>
-          <p className="text-[10px] text-white/30 font-mono">Seller Central → Apps &amp; Services → <span className="text-white/50">Develop Apps</span> → Add new app client: name it (e.g. Inana), API type SP API, OAuth redirect/login URIs can stay empty, Roles: tick only <span className="text-white/50">Inventory and Order Tracking</span> (that is the Orders API; nothing else — the dashboard only reads orders). Also tick <span className="text-white/50">Direct-to-Consumer Shipping (Restricted)</span> if you want new/returning customers and the shipping country per order; without it every Amazon order counts as new and the region is the marketplace's country. Save → <span className="text-white/50">View</span> → copy LWA client id + client secret → back in the list click <span className="text-white/50">Authorize</span> → the refresh token appears once; paste all three here. Order totals in the marketplace currency; cost of goods comes from Shopify's "Cost per item" matched by SKU — Amazon SKUs must equal the Shopify variant SKUs. Backfills from 1 Jan last year once (slow: Amazon allows one page a minute), then polls only orders that changed.</p>
+          <p className="text-xs text-foreground/30">Seller Central → Apps &amp; Services → <span className="text-foreground/50">Develop Apps</span> → Add new app client: name it (e.g. Inana), API type SP API, OAuth redirect/login URIs can stay empty, Roles: tick only <span className="text-foreground/50">Inventory and Order Tracking</span> (that is the Orders API; nothing else — the dashboard only reads orders). Also tick <span className="text-foreground/50">Direct-to-Consumer Shipping (Restricted)</span> if you want new/returning customers and the shipping country per order; without it every Amazon order counts as new and the region is the marketplace's country. Save → <span className="text-foreground/50">View</span> → copy LWA client id + client secret → back in the list click <span className="text-foreground/50">Authorize</span> → the refresh token appears once; paste all three here. Order totals in the marketplace currency; cost of goods comes from Shopify's "Cost per item" matched by SKU — Amazon SKUs must equal the Shopify variant SKUs. Backfills from 1 Jan last year once (slow: Amazon allows one page a minute), then polls only orders that changed.</p>
           <button type="button" className={btnGhost} onClick={() => void test("amazon")} disabled={testing !== null}>{testing === "amazon" ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Test connection</button>
           <TestLine source="amazon" />
         </section>
 
         {/* Meta */}
-        <section className="rounded-lg border border-white/[0.07] p-4 space-y-3">
-          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-white/85">Meta · ad spend</div><StatusPill st={by("meta")} /></div>
+        <section className="rounded-lg border border-foreground/[0.07] p-4 space-y-3">
+          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-foreground/85">Meta · ad spend</div><StatusPill st={by("meta")} /></div>
           <SecretField id="metaToken" name="System-user token (ads_read only)" set={config.meta.tokenSet} value={form.metaToken} onChange={(v) => setForm((f) => ({ ...f, metaToken: v }))} placeholder="EAAB…" />
           <div><label htmlFor="metaAccounts" className={label}>Ad accounts → region</label><input id="metaAccounts" className={input} value={form.metaAccounts} onChange={set("metaAccounts")} placeholder={`act_123:${config.regions[0]?.key ?? OTHER_KEY}, act_456:${config.regions[1]?.key ?? OTHER_KEY}`} /></div>
-          <p className="text-[10px] text-white/30 font-mono">Meta Business settings → Users → System users → Generate token: tick only <span className="text-white/50">ads_read</span>, assign the ad accounts, no expiry. Read-only — spend per hour per account, nothing else. Spend is split by country from Meta's daily country report and mapped to the regions like orders; the region here is only the fallback for spend without a country. Regions: {regionKeyList} (Advanced settings). Incremental runs re-pull only the last 3 days.</p>
+          <p className="text-xs text-foreground/30">Meta Business settings → Users → System users → Generate token: tick only <span className="text-foreground/50">ads_read</span>, assign the ad accounts, no expiry. Read-only — spend per hour per account, nothing else. Spend is split by country from Meta's daily country report and mapped to the regions like orders; the region here is only the fallback for spend without a country. Regions: {regionKeyList} (Advanced settings). Incremental runs re-pull only the last 3 days.</p>
           <button type="button" className={btnGhost} onClick={() => void test("meta")} disabled={testing !== null}>{testing === "meta" ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Test connection</button>
           <TestLine source="meta" />
         </section>
 
         {/* Google */}
-        <section className="rounded-lg border border-white/[0.07] p-4 space-y-3">
-          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-white/85">Google Ads · ad spend</div><StatusPill st={by("google")} /></div>
+        <section className="rounded-lg border border-foreground/[0.07] p-4 space-y-3">
+          <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-foreground/85">Google Ads · ad spend</div><StatusPill st={by("google")} /></div>
           <SecretField id="gDev" name="Developer token (retired by Google, leave empty)" set={config.google.developerTokenSet} value={form.googleDeveloperToken} onChange={(v) => setForm((f) => ({ ...f, googleDeveloperToken: v }))} />
           <div><label htmlFor="gClientId" className={label}>OAuth client id</label><input id="gClientId" className={input} value={form.googleClientId} onChange={set("googleClientId")} placeholder="….apps.googleusercontent.com" /></div>
           <SecretField id="gSecret" name="OAuth client secret" set={config.google.clientSecretSet} value={form.googleClientSecret} onChange={(v) => setForm((f) => ({ ...f, googleClientSecret: v }))} />
-          <div className="rounded-md border border-white/[0.06] bg-white/[0.02] p-2 space-y-1.5">
+          <div className="rounded-md border border-foreground/[0.06] bg-foreground/[0.02] p-2 space-y-1.5">
             <button type="button" className={btnGhost} onClick={() => void connectGoogle()} disabled={saving || !form.googleClientId || !(form.googleClientSecret || config.google.clientSecretSet)}>
               <Plug size={12} /> {config.google.refreshTokenSet ? "Reconnect Google" : "Connect Google"}
             </button>
-            <p className="text-[10px] text-white/30 font-mono">Fills the refresh token for you: log in with the Google account that can see the Ads account and allow access. The OAuth client needs the redirect URI <span className="text-white/50 select-all">{appOrigin}/api/performance/google/callback</span>. While Google's consent screen is in Testing the token expires after 7 days — click Reconnect Google to renew it.</p>
+            <p className="text-xs text-foreground/30">Fills the refresh token for you: log in with the Google account that can see the Ads account and allow access. The OAuth client needs the redirect URI <span className="text-foreground/50 select-all">{appOrigin}/api/performance/google/callback</span>. While Google's consent screen is in Testing the token expires after 7 days — click Reconnect Google to renew it.</p>
           </div>
           <SecretField id="gRefresh" name="Refresh token (filled by Connect Google)" set={config.google.refreshTokenSet} value={form.googleRefreshToken} onChange={(v) => setForm((f) => ({ ...f, googleRefreshToken: v }))} />
           <div><label htmlFor="gMcc" className={label}>Login customer id (MCC, optional)</label><input id="gMcc" className={input} value={form.googleLoginCustomerId} onChange={set("googleLoginCustomerId")} placeholder="1234567890" /></div>
           <div><label htmlFor="gAccounts" className={label}>Customer ids → region</label><input id="gAccounts" className={input} value={form.googleAccounts} onChange={set("googleAccounts")} placeholder={`1234567890:${config.regions[0]?.key ?? OTHER_KEY}, 2345678901:${config.regions[1]?.key ?? OTHER_KEY}`} /></div>
-          <p className="text-[10px] text-white/30 font-mono">Google Ads has one API scope for everything; the dashboard only runs read reports (cost per hour, cost per country). Spend is split by country from Google's daily user-location report and mapped to the regions like orders; the region here is only the fallback for spend without a country. Regions: {regionKeyList} (Advanced settings). Incremental runs re-pull only the last 3 days.</p>
+          <p className="text-xs text-foreground/30">Google Ads has one API scope for everything; the dashboard only runs read reports (cost per hour, cost per country). Spend is split by country from Google's daily user-location report and mapped to the regions like orders; the region here is only the fallback for spend without a country. Regions: {regionKeyList} (Advanced settings). Incremental runs re-pull only the last 3 days.</p>
           <button type="button" className={btnGhost} onClick={() => void test("google")} disabled={testing !== null}>{testing === "google" ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Test connection</button>
           <TestLine source="google" />
         </section>
       </div>
 
       {/* Definitions — defaults are right for almost every shop; margin is not an input (it comes from Shopify unit costs) */}
-      <section className="rounded-lg border border-white/[0.07] p-4">
-        <button type="button" className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/70 hover:text-white" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}>
+      <section className="rounded-lg border border-foreground/[0.07] p-4">
+        <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/70 hover:text-foreground" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}>
           {advanced ? <ChevronDown size={12} /> : <ChevronRight size={12} />} Advanced settings
-          <span className="text-[10px] font-mono font-normal text-white/30 ml-2">regions = {config.regions.map((r) => r.label).join(", ") || "none"} + Other · product lines = {config.productLines.map((l) => l.label).join(", ") || "none"} · new customer = {form.ncDefinition === "window_days" ? `first order in ${form.ncWindowDays} days` : "first-ever order"} · revenue = {form.revenueField === "subtotal" ? "subtotal" : "order total"} · sync every {form.syncEveryMinutes || "10"} min</span>
+          <span className="text-xs font-normal text-foreground/30 ml-2">regions = {config.regions.map((r) => r.label).join(", ") || "none"} + Other · product lines = {config.productLines.map((l) => l.label).join(", ") || "none"} · new customer = {form.ncDefinition === "window_days" ? `first order in ${form.ncWindowDays} days` : "first-ever order"} · revenue = {form.revenueField === "subtotal" ? "subtotal" : "order total"} · sync every {form.syncEveryMinutes || "10"} min</span>
         </button>
         {advanced && (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mt-3">
             <div className="sm:col-span-2 lg:col-span-4">
               <label htmlFor="regions" className={label}>Regions = label: countries; …</label>
               <input id="regions" className={input} value={form.regions} onChange={set("regions")} placeholder="NL/BE: NL, BE; UK: GB; USA: US" />
-              <p className="text-[10px] text-white/30 font-mono mt-1">Up to 8 regions, 2-letter country codes (shipping country of the order); everything else is <span className="text-white/50">Other</span>. The key for ad-account mapping is the label without punctuation ({config.regions.map((r) => `${r.label} → ${r.key}`).join(", ") || "—"}). Empty = NL/BE, UK, USA. Saving re-assigns the synced orders; the first-ever-order rule only counts customers whose first order is inside the synced history.</p>
+              <p className="text-xs text-foreground/30 mt-1">Up to 8 regions, 2-letter country codes (shipping country of the order); everything else is <span className="text-foreground/50">Other</span>. The key for ad-account mapping is the label without punctuation ({config.regions.map((r) => `${r.label} → ${r.key}`).join(", ") || "—"}). Empty = NL/BE, UK, USA. Saving re-assigns the synced orders; the first-ever-order rule only counts customers whose first order is inside the synced history.</p>
             </div>
             <div className="sm:col-span-2 lg:col-span-4">
               <label htmlFor="productLines" className={label}>Product lines = one per row: Label = products: keyword, -excluded | campaigns: keyword | margin: 75%</label>
               <textarea id="productLines" className={`${input} min-h-[64px]`} rows={3} value={form.productLines} onChange={set("productLines")} placeholder={"GGK & single bundle products = products: -laundry, -durga, -protection | campaigns: ggk | margin: 75%\nLaundry = products: laundry, durga | campaigns: laundry | margin: 70%"} />
-              <p className="text-[10px] text-white/30 font-mono mt-1">Front-end offers for the "By product line" table. A line item belongs to the first product line whose product keywords match its title (case-insensitive; "-kw" = title must not contain kw; no plain keyword = any title). An order counts in every product line it contains; its revenue is split across them by line value. Ad spend follows the campaign name keywords; spend no rule claims (promo, retargeting, Google without campaign data) is distributed pro-rata over the attributed product spend of the same country and day, like the tracker's promo split. Leftovers show as <span className="text-white/50">Other / unassigned</span>. <span className="text-white/50">margin: 75%</span> = gross margin used for that line's items without a Shopify cost. Saving re-assigns stored line items and campaigns; if line items were never synced, the next sync re-pulls the orders once.</p>
+              <p className="text-xs text-foreground/30 mt-1">Front-end offers for the "By product line" table. A line item belongs to the first product line whose product keywords match its title (case-insensitive; "-kw" = title must not contain kw; no plain keyword = any title). An order counts in every product line it contains; its revenue is split across them by line value. Ad spend follows the campaign name keywords; spend no rule claims (promo, retargeting, Google without campaign data) is distributed pro-rata over the attributed product spend of the same country and day, like the tracker's promo split. Leftovers show as <span className="text-foreground/50">Other / unassigned</span>. <span className="text-foreground/50">margin: 75%</span> = gross margin used for that line's items without a Shopify cost. Saving re-assigns stored line items and campaigns; if line items were never synced, the next sync re-pulls the orders once.</p>
               <div className="mt-2 flex items-center gap-2">
                 <label htmlFor="otherMargin" className={label}>Fallback margin for Other (%)</label>
                 <input id="otherMargin" className={`${input} w-24`} inputMode="decimal" value={form.otherMargin} onChange={set("otherMargin")} placeholder="60" />
-                <span className="text-[10px] text-white/30 font-mono">Used for items in no product line and without a Shopify cost.</span>
+                <span className="text-xs text-foreground/30">Used for items in no product line and without a Shopify cost.</span>
               </div>
             </div>
             <div><label htmlFor="ncd" className={label}>New customer =</label>
@@ -409,7 +409,7 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
         <button type="button" className={btnPrimary} onClick={() => void syncNow(false)} disabled={running || saving}>{running ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />} {running ? "Syncing…" : "Save & sync now"}</button>
         <button type="button" className={btnGhost} onClick={() => { if (confirm("Delete all synced rows for this brand and backfill again from 1 Jan last year?")) void syncNow(true); }} disabled={running || saving}>Full re-sync</button>
         <button type="button" className={btnGhost} onClick={() => void syncNow(false, true)} disabled={running || saving} title="Re-reads every Shopify order since 1 Jan last year without deleting anything. Takes a while; the dashboard keeps working.">Re-pull order history (keeps data)</button>
-        <span className="text-[10px] font-mono text-white/30">Sync runs in the background every {form.syncEveryMinutes || "10"} min while the source is Live — only changed orders and the last 3 days of spend, never the whole history. Refresh on the dashboard just re-reads the database.</span>
+        <span className="text-xs text-foreground/30">Sync runs in the background every {form.syncEveryMinutes || "10"} min while the source is Live — only changed orders and the last 3 days of spend, never the whole history. Refresh on the dashboard just re-reads the database.</span>
       </div>
     </div>
   );

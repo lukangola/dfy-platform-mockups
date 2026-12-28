@@ -76,8 +76,8 @@ function Chip({ active, disabled, onClick, title, children }: { active: boolean;
   return (
     <button
       type="button" aria-pressed={active} disabled={disabled} onClick={onClick} title={title}
-      className={`px-2.5 py-1 rounded-full text-[11px] font-mono border transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${
-        active ? "bg-cyan-500/15 text-cyan-200 border-cyan-400/30" : "text-white/45 border-white/[0.08] hover:text-white/80 hover:border-white/[0.16]"
+      className={`px-2.5 py-1 rounded-full text-xs border transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${
+        active ? "bg-primary/15 text-primary border-primary/30" : "text-foreground/45 border-foreground/[0.08] hover:text-foreground/80 hover:border-foreground/[0.16]"
       }`}
     >
       {children}
@@ -88,7 +88,7 @@ function Chip({ active, disabled, onClick, title, children }: { active: boolean;
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <div className="text-[10px] font-mono uppercase tracking-widest text-white/35 mb-1.5">{label}</div>
+      <div className="text-[10px] font-mono uppercase tracking-widest text-foreground/35 mb-1.5">{label}</div>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
@@ -102,15 +102,15 @@ function MetricChart({ metric, series, rows, currency, height }: {
   const tip = ({ active, label, payload }: TipProps) => {
     if (!active || !payload?.length) return null;
     return (
-      <div className="rounded-md border border-white/[0.1] bg-[#1A1D23] px-2.5 py-2 text-[11px] font-mono shadow-lg">
-        <div className="text-white/45 mb-1">{label}</div>
+      <div className="rounded-md border border-foreground/[0.1] bg-card px-2.5 py-2 text-[13px] shadow-lg">
+        <div className="text-foreground/45 mb-1">{label}</div>
         {series.map((s) => {
           const hit = payload.find((p) => p.dataKey === s.key);
           return (
             <div key={s.key} className="flex items-center gap-2 tabular-nums">
               <span className="inline-block h-[2px] w-3 rounded" style={{ background: s.color }} />
-              <span className="text-white/60">{s.label}</span>
-              <span className="ml-auto pl-4 text-white/90">{typeof hit?.value === "number" ? metric.fmt(hit.value, currency) : "—"}</span>
+              <span className="text-foreground/60">{s.label}</span>
+              <span className="ml-auto pl-4 text-foreground/90">{typeof hit?.value === "number" ? metric.fmt(hit.value, currency) : "—"}</span>
             </div>
           );
         })}
@@ -122,9 +122,9 @@ function MetricChart({ metric, series, rows, currency, height }: {
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={rows} margin={{ top: 8, right: 48, bottom: 0, left: 0 }}>
         <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-        <XAxis dataKey="label" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10, fontFamily: "ui-monospace, monospace" }} tickLine={false} axisLine={{ stroke: "rgba(255,255,255,0.1)" }} minTickGap={28} />
+        <XAxis dataKey="label" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10, fontFamily: "var(--font-mono)" }} tickLine={false} axisLine={{ stroke: "rgba(255,255,255,0.1)" }} minTickGap={28} />
         <YAxis
-          width={72} tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10, fontFamily: "ui-monospace, monospace" }} tickLine={false} axisLine={false}
+          width={72} tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10, fontFamily: "var(--font-mono)" }} tickLine={false} axisLine={false}
           tickFormatter={(v: number) => metric.fmt(v, currency)} domain={[(min: number) => Math.min(0, min), "auto"]}
         />
         <ReferenceLine y={0} stroke="rgba(255,255,255,0.12)" />
@@ -132,7 +132,7 @@ function MetricChart({ metric, series, rows, currency, height }: {
         {series.map((s) => (
           <Line
             key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? "5 4" : undefined}
-            dot={showDots ? { r: 2.5, fill: s.color, strokeWidth: 0 } : false} activeDot={{ r: 4, fill: s.color, stroke: "#0D0F12", strokeWidth: 2 }}
+            dot={showDots ? { r: 2.5, fill: s.color, strokeWidth: 0 } : false} activeDot={{ r: 4, fill: s.color, stroke: "var(--background)", strokeWidth: 2 }}
             connectNulls={false} isAnimationActive={false}
           />
         ))}
@@ -210,15 +210,15 @@ export default function PerformanceChartDialog({ open, onOpenChange, data, t0, t
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[min(1280px,96vw)] w-[96vw] max-h-[92vh] overflow-y-auto bg-[#0D0F12] border-white/[0.08] p-6 gap-5 scrollbar-thin">
+      <DialogContent className="sm:max-w-[min(1280px,96vw)] w-[96vw] max-h-[92vh] overflow-y-auto bg-background border-foreground/[0.08] p-6 gap-5 scrollbar-thin">
         <DialogHeader>
-          <div className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Performance / Chart</div>
-          <DialogTitle className="text-base font-semibold text-white/90">{mainMetric.label} by {grainWord}</DialogTitle>
-          <DialogDescription className="text-[11px] font-mono text-white/40">{spanLabel}{effGrain === "week" ? " · full 7-day blocks counted back from the end of the range" : ""}</DialogDescription>
+          <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest">Performance / Chart</div>
+          <DialogTitle className="text-base font-semibold text-foreground/90">{mainMetric.label} by {grainWord}</DialogTitle>
+          <DialogDescription className="text-[13px] text-foreground/40">{spanLabel}{effGrain === "week" ? " · full 7-day blocks counted back from the end of the range" : ""}</DialogDescription>
         </DialogHeader>
 
         {/* Filters — one block above the charts */}
-        <div className="rounded-xl border border-white/[0.07] p-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-foreground/[0.07] p-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Group label="Countries">
             {data.regions.map((r) => <Chip key={r.key} active={regionsOn.includes(r.key)} onClick={() => setRegionsOn((l) => toggle(l, r.key))}>{r.flag} {r.label}</Chip>)}
           </Group>
@@ -250,14 +250,14 @@ export default function PerformanceChartDialog({ open, onOpenChange, data, t0, t
         </div>
 
         {/* Main chart */}
-        <div className="rounded-xl border border-white/[0.07] p-4">
+        <div className="rounded-xl border border-foreground/[0.07] p-4">
           <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
             <div className="flex flex-wrap gap-x-4 gap-y-1.5">
               {model.series.map((s, i) => (
-                <span key={s.key} className="inline-flex items-center gap-1.5 text-[11px] font-mono">
+                <span key={s.key} className="inline-flex items-center gap-1.5 text-[13px]">
                   <span className="inline-block h-[2px] w-3.5 rounded" style={{ background: s.color }} />
-                  <span className="text-white/60">{s.label}</span>
-                  <span className="text-white/90 tabular-nums">{mainMetric.fmt(model.totals[i][mainMetric.k] as number | null, currency)}</span>
+                  <span className="text-foreground/60">{s.label}</span>
+                  <span className="text-foreground/90 tabular-nums">{mainMetric.fmt(model.totals[i][mainMetric.k] as number | null, currency)}</span>
                 </span>
               ))}
             </div>
@@ -267,23 +267,23 @@ export default function PerformanceChartDialog({ open, onOpenChange, data, t0, t
             </div>
           </div>
           {model.series.length === 0 ? (
-            <div className="h-[340px] flex items-center justify-center text-xs font-mono text-white/35">Select at least one country{byProduct ? " and one product" : ""}.</div>
+            <div className="h-[340px] flex items-center justify-center text-[13px] text-foreground/35">Select at least one country{byProduct ? " and one product" : ""}.</div>
           ) : model.bks.length < 2 ? (
-            <div className="h-[340px] flex items-center justify-center text-xs font-mono text-white/35">This range gives fewer than two points — pick a longer range or smaller points.</div>
+            <div className="h-[340px] flex items-center justify-center text-[13px] text-foreground/35">This range gives fewer than two points — pick a longer range or smaller points.</div>
           ) : table ? (
             <div className="max-h-[340px] overflow-auto scrollbar-thin">
               <table className="w-full text-[12px] tabular-nums">
                 <thead>
-                  <tr className="text-[10px] font-mono uppercase tracking-wider text-white/35">
-                    <th className="text-left font-normal px-2 py-2 sticky top-0 bg-[#0D0F12]">{grainWord}</th>
-                    {model.series.map((s) => <th key={s.key} className="text-right font-normal px-2 py-2 sticky top-0 bg-[#0D0F12] whitespace-nowrap">{s.label}</th>)}
+                  <tr className="text-[10px] font-mono uppercase tracking-wider text-foreground/35">
+                    <th className="text-left font-normal px-2 py-2 sticky top-0 bg-background">{grainWord}</th>
+                    {model.series.map((s) => <th key={s.key} className="text-right font-normal px-2 py-2 sticky top-0 bg-background whitespace-nowrap">{s.label}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {mainRows.map((row, i) => (
-                    <tr key={i} className="border-t border-white/[0.05]">
-                      <td className="px-2 py-1.5 font-mono text-white/55 whitespace-nowrap">{row.label}</td>
-                      {model.series.map((s) => <td key={s.key} className="px-2 py-1.5 text-right text-white/85">{row[s.key] == null ? "—" : mainMetric.fmt(row[s.key] as number, currency)}</td>)}
+                    <tr key={i} className="border-t border-foreground/[0.05]">
+                      <td className="px-2 py-1.5 text-foreground/55 whitespace-nowrap">{row.label}</td>
+                      {model.series.map((s) => <td key={s.key} className="px-2 py-1.5 text-right text-foreground/85">{row[s.key] == null ? "—" : mainMetric.fmt(row[s.key] as number, currency)}</td>)}
                     </tr>
                   ))}
                 </tbody>
@@ -292,7 +292,7 @@ export default function PerformanceChartDialog({ open, onOpenChange, data, t0, t
           ) : (
             <MetricChart metric={mainMetric} series={model.series} rows={mainRows} currency={currency} height={340} />
           )}
-          <p className="mt-2 text-[10px] font-mono text-white/25">The value next to each name covers the whole charted range. A gap in a line means the metric had nothing to divide by in that {grainWord}.</p>
+          <p className="mt-2 text-xs text-foreground/25">The value next to each name covers the whole charted range. A gap in a line means the metric had nothing to divide by in that {grainWord}.</p>
         </div>
 
         {/* Also chart */}
@@ -303,8 +303,8 @@ export default function PerformanceChartDialog({ open, onOpenChange, data, t0, t
           {model.series.length > 0 && model.bks.length >= 2 && (
             <div className="grid gap-3 xl:grid-cols-2">
               {alsoDefs.map((m) => (
-                <div key={m.k} className="rounded-xl border border-white/[0.07] p-4">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-white/35 mb-2">{m.label}</div>
+                <div key={m.k} className="rounded-xl border border-foreground/[0.07] p-4">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-foreground/35 mb-2">{m.label}</div>
                   <MetricChart metric={m} series={model.series} rows={model.rowsFor(m.k)} currency={currency} height={200} />
                 </div>
               ))}
