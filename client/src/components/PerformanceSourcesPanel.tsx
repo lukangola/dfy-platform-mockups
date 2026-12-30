@@ -144,12 +144,12 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
     syncEveryMinutes: String(config.syncEveryMinutes),
     shopifyShopDomain: config.shopify.shopDomain ?? "", shopifyClientId: config.shopify.clientId ?? "", shopifyClientSecret: "", shopifyToken: "",
     amazonClientId: config.amazon.clientId ?? "", amazonClientSecret: "", amazonRefreshToken: "", amazonRegion: config.amazon.region, amazonMarketplaceIds: config.amazon.marketplaceIds.join(", "),
-    metaToken: "", metaAccounts: accountsText(config.meta.accounts),
+    metaToken: "", metaAccounts: accountsText(config.meta.accounts), metaExcludeTraffic: config.meta.excludeTraffic,
     googleDeveloperToken: "", googleClientId: config.google.clientId ?? "", googleClientSecret: "", googleRefreshToken: "",
     googleLoginCustomerId: config.google.loginCustomerId ?? "", googleAccounts: accountsText(config.google.accounts),
   }));
   useEffect(() => {
-    setForm((f) => ({ ...f, dataSource: config.dataSource, regions: regionsText(config.regions), productLines: productLinesText(config.productLines), otherMargin: pctText(config.otherFallbackMargin), shopifyShopDomain: config.shopify.shopDomain ?? "", shopifyClientId: config.shopify.clientId ?? "", amazonClientId: config.amazon.clientId ?? "", amazonRegion: config.amazon.region, amazonMarketplaceIds: config.amazon.marketplaceIds.join(", "), metaAccounts: accountsText(config.meta.accounts), googleClientId: config.google.clientId ?? "", googleLoginCustomerId: config.google.loginCustomerId ?? "", googleAccounts: accountsText(config.google.accounts) }));
+    setForm((f) => ({ ...f, dataSource: config.dataSource, regions: regionsText(config.regions), productLines: productLinesText(config.productLines), otherMargin: pctText(config.otherFallbackMargin), shopifyShopDomain: config.shopify.shopDomain ?? "", shopifyClientId: config.shopify.clientId ?? "", amazonClientId: config.amazon.clientId ?? "", amazonRegion: config.amazon.region, amazonMarketplaceIds: config.amazon.marketplaceIds.join(", "), metaAccounts: accountsText(config.meta.accounts), metaExcludeTraffic: config.meta.excludeTraffic, googleClientId: config.google.clientId ?? "", googleLoginCustomerId: config.google.loginCustomerId ?? "", googleAccounts: accountsText(config.google.accounts) }));
   }, [config]);
 
   const [saving, setSaving] = useState(false);
@@ -199,7 +199,7 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
       shopifyShopDomain: form.shopifyShopDomain, shopifyClientId: form.shopifyClientId, shopifyClientSecret: form.shopifyClientSecret, shopifyToken: form.shopifyToken,
       amazonClientId: form.amazonClientId, amazonClientSecret: form.amazonClientSecret, amazonRefreshToken: form.amazonRefreshToken,
       amazonRegion: form.amazonRegion, amazonMarketplaceIds: form.amazonMarketplaceIds.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean),
-      metaToken: form.metaToken, metaAccounts: parseAccounts(form.metaAccounts, keys),
+      metaToken: form.metaToken, metaAccounts: parseAccounts(form.metaAccounts, keys), metaExcludeTraffic: form.metaExcludeTraffic,
       googleDeveloperToken: form.googleDeveloperToken, googleClientId: form.googleClientId, googleClientSecret: form.googleClientSecret,
       googleRefreshToken: form.googleRefreshToken, googleLoginCustomerId: form.googleLoginCustomerId, googleAccounts: parseAccounts(form.googleAccounts, keys),
     };
@@ -340,6 +340,10 @@ export default function PerformanceSourcesPanel({ brandId, config, sync, running
           <div className="flex items-center justify-between"><div className="text-[11px] font-semibold text-foreground/85">Meta · ad spend</div><StatusPill st={by("meta")} /></div>
           <SecretField id="metaToken" name="System-user token (ads_read only)" set={config.meta.tokenSet} value={form.metaToken} onChange={(v) => setForm((f) => ({ ...f, metaToken: v }))} placeholder="EAAB…" />
           <div><label htmlFor="metaAccounts" className={label}>Ad accounts → region</label><input id="metaAccounts" className={input} value={form.metaAccounts} onChange={set("metaAccounts")} placeholder={`act_123:${config.regions[0]?.key ?? OTHER_KEY}, act_456:${config.regions[1]?.key ?? OTHER_KEY}`} /></div>
+          <label htmlFor="metaExcludeTraffic" className="flex items-start gap-2 text-xs text-foreground/70 cursor-pointer">
+            <input id="metaExcludeTraffic" type="checkbox" className="mt-0.5 accent-primary" checked={form.metaExcludeTraffic} onChange={(e) => setForm((f) => ({ ...f, metaExcludeTraffic: e.target.checked }))} />
+            <span>Leave out Traffic campaigns<span className="block text-foreground/30">Spend from campaigns with the Traffic objective is not counted, in the past and from now on. After saving, the Meta history is read again, which takes a few minutes.</span></span>
+          </label>
           <p className="text-xs text-foreground/30">Meta Business settings → Users → System users → Generate token: tick only <span className="text-foreground/50">ads_read</span>, assign the ad accounts, no expiry. Read-only — spend per hour per account, nothing else. Spend is split by country from Meta's daily country report and mapped to the regions like orders; the region here is only the fallback for spend without a country. Regions: {regionKeyList} (Advanced settings). Incremental runs re-pull only the last 3 days.</p>
           <button type="button" className={btnGhost} onClick={() => void test("meta")} disabled={testing !== null}>{testing === "meta" ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Test connection</button>
           <TestLine source="meta" />

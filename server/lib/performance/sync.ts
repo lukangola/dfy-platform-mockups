@@ -196,6 +196,16 @@ export function startPerformanceSyncLoop(): void {
   setInterval(() => void tick(), 60_000);
 }
 
+/**
+ * The next Meta sync re-reads the whole history instead of the last 3 days (after the brand's
+ * excluded objectives changed); stored rows stay in place until each window is replaced.
+ */
+export async function requestMetaRepull(brandId: string): Promise<void> {
+  await db.update(schema.performanceSyncState).set({ lastSyncedAt: null })
+    .where(and(eq(schema.performanceSyncState.brandId, brandId), eq(schema.performanceSyncState.source, "meta")));
+  forgetAdsSchedule(brandId);
+}
+
 /** Reset a brand's live data (used by "Full re-sync"). */
 export async function clearBrandData(brandId: string): Promise<void> {
   await db.delete(schema.performanceOrderLines).where(eq(schema.performanceOrderLines.brandId, brandId));

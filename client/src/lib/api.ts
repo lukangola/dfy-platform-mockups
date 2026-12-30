@@ -2599,7 +2599,7 @@ export type PerformanceConfig = {
     /** marketplaces to pull; empty = all the seller participates in */
     marketplaceIds: string[];
   };
-  meta: { tokenSet: boolean; accounts: PerformanceAccountMap[] };
+  meta: { tokenSet: boolean; accounts: PerformanceAccountMap[]; excludeTraffic: boolean };
   google: {
     developerTokenSet: boolean; clientId: string | null; clientSecretSet: boolean; refreshTokenSet: boolean;
     loginCustomerId: string | null; accounts: PerformanceAccountMap[];
@@ -2633,7 +2633,7 @@ export type PerformanceConfigPatch = Partial<{
   shopifyShopDomain: string | null; shopifyToken: string | null; shopifyClientId: string | null; shopifyClientSecret: string | null;
   amazonClientId: string | null; amazonClientSecret: string | null; amazonRefreshToken: string | null;
   amazonRegion: "EU" | "NA" | "FE"; amazonMarketplaceIds: string[];
-  metaToken: string | null; metaAccounts: PerformanceAccountMap[];
+  metaToken: string | null; metaAccounts: PerformanceAccountMap[]; metaExcludeTraffic: boolean;
   googleDeveloperToken: string | null; googleClientId: string | null; googleClientSecret: string | null;
   googleRefreshToken: string | null; googleLoginCustomerId: string | null; googleAccounts: PerformanceAccountMap[];
 }>;
