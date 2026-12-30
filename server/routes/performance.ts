@@ -33,7 +33,7 @@ import { requireManager } from "../lib/auth.js";
 import { canSeeBrand } from "../lib/brandAccess.js";
 import { getClientConfig, publicConfig, saveClientConfig, type ConfigPatch } from "../lib/performance/config.js";
 import { getDataSource } from "../lib/performance/source.js";
-import { clearBrandData, getSyncStates, isSyncRunning, runBrandSync } from "../lib/performance/sync.js";
+import { clearBrandData, getSyncStates, isSyncRunning, requestMetaRepull, runBrandSync } from "../lib/performance/sync.js";
 import { clearCohortCache, cohortReport } from "../lib/performance/cohorts.js";
 import { clearRetentionCache, retentionReport } from "../lib/performance/retention.js";
 import { creativesReport } from "../lib/performance/creatives.js";
@@ -99,10 +99,16 @@ performanceRouter.put("/config", async (req, res) => {
       res.status(400).json({ error: "CONNECTIONS_KEY is not set in .env.local — credentials can't be stored encrypted. Generate one: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"" });
       return;
     }
+    const before = typeof patch.metaExcludeTraffic === "boolean" ? await getClientConfig(brand.id, brand.name) : null;
     await saveClientConfig(brand.id, patch);
     clearCohortCache(brand.id);
     clearRetentionCache(brand.id);
     const config = await getClientConfig(brand.id, brand.name);
+    // Traffic campaigns in or out: past spend changes too, so Meta's history is read again
+    if (before && before.meta.excludeTraffic !== config.meta.excludeTraffic && config.dataSource === "live") {
+      await requestMetaRepull(brand.id);
+      void runBrandSync(brand.id, brand.name);
+    }
     res.json({ config: publicConfig(config) });
   } catch (err) { fail(res, err); }
 });

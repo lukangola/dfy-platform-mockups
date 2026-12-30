@@ -1,0 +1,2 @@
+ALTER TABLE "performance_client_configs" ADD COLUMN "meta_exclude_traffic" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "performance_client_configs" ADD COLUMN "meta_synced_exclude_traffic" boolean DEFAULT false NOT NULL;

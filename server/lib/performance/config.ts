@@ -66,7 +66,9 @@ export interface PerformanceClientConfig {
   };
   /** private (self-authorised) Seller Central app: LWA client id + secret + refresh token; Orders API only */
   amazon: { clientId: string | null; clientSecret: string | null; refreshToken: string | null; region: AmazonRegion; marketplaceIds: string[] };
-  meta: { token: string | null; accounts: AccountMap[] };
+  /** excludeTraffic: campaigns with the Traffic objective are left out of spend, campaign days and ad rows;
+   *  syncedExcludeTraffic: the value the stored spend was last read in full with (differs = history is re-read) */
+  meta: { token: string | null; accounts: AccountMap[]; excludeTraffic: boolean; syncedExcludeTraffic: boolean };
   google: {
     developerToken: string | null; clientId: string | null; clientSecret: string | null;
     refreshToken: string | null; loginCustomerId: string | null; accounts: AccountMap[];
@@ -242,7 +244,7 @@ function defaults(brandId: string, name: string): PerformanceClientConfig {
     shopCurrency: null, shopTimezone: null, subscriptionMarkersAt: null,
     shopify: { shopDomain: null, token: null, clientId: null, clientSecret: null, refreshToken: null, tokenExpiresAt: null, installedAt: null },
     amazon: { clientId: null, clientSecret: null, refreshToken: null, region: "EU", marketplaceIds: [] },
-    meta: { token: null, accounts: [] },
+    meta: { token: null, accounts: [], excludeTraffic: false, syncedExcludeTraffic: false },
     google: { developerToken: null, clientId: null, clientSecret: null, refreshToken: null, loginCustomerId: null, accounts: [] },
   };
 }
@@ -318,7 +320,7 @@ export async function getClientConfig(brandId: string, brandName: string): Promi
       clientId: row.amazonClientId, clientSecret: decryptSecret(row.amazonClientSecretEnc), refreshToken: decryptSecret(row.amazonRefreshTokenEnc),
       region: parseAmazonRegion(row.amazonRegion), marketplaceIds: (() => { try { return parseMarketplaceIds(row.amazonMarketplaceIds); } catch { return []; } })(),
     },
-    meta: { token: decryptSecret(row.metaTokenEnc), accounts: parseAccounts(row.metaAccounts, regions) },
+    meta: { token: decryptSecret(row.metaTokenEnc), accounts: parseAccounts(row.metaAccounts, regions), excludeTraffic: row.metaExcludeTraffic, syncedExcludeTraffic: row.metaSyncedExcludeTraffic },
     google: {
       developerToken: decryptSecret(row.googleDeveloperTokenEnc), clientId: row.googleClientId,
       clientSecret: decryptSecret(row.googleClientSecretEnc), refreshToken: decryptSecret(row.googleRefreshTokenEnc),
@@ -355,7 +357,7 @@ export interface ConfigPatch {
   shopifyClientId?: string | null; shopifyClientSecret?: string | null;
   amazonClientId?: string | null; amazonClientSecret?: string | null; amazonRefreshToken?: string | null;
   amazonRegion?: AmazonRegion; amazonMarketplaceIds?: string[] | string;
-  metaToken?: string | null; metaAccounts?: AccountMap[];
+  metaToken?: string | null; metaAccounts?: AccountMap[]; metaExcludeTraffic?: boolean;
   googleDeveloperToken?: string | null; googleClientId?: string | null; googleClientSecret?: string | null;
   googleRefreshToken?: string | null; googleLoginCustomerId?: string | null; googleAccounts?: AccountMap[];
 }
@@ -416,6 +418,7 @@ export async function saveClientConfig(brandId: string, patch: ConfigPatch): Pro
   const regionsForAccounts = regions ?? (patch.metaAccounts || patch.googleAccounts ? (await getClientConfig(brandId, "")).regions : []);
   const mt = secretSet(patch.metaToken); if (mt.set) set.metaTokenEnc = mt.value;
   if (patch.metaAccounts) set.metaAccounts = parseAccounts(patch.metaAccounts, regionsForAccounts);
+  if (typeof patch.metaExcludeTraffic === "boolean") set.metaExcludeTraffic = patch.metaExcludeTraffic;
   const gd = secretSet(patch.googleDeveloperToken); if (gd.set) set.googleDeveloperTokenEnc = gd.value;
   if (patch.googleClientId !== undefined) set.googleClientId = patch.googleClientId?.trim() || null;
   const gs = secretSet(patch.googleClientSecret); if (gs.set) set.googleClientSecretEnc = gs.value;
@@ -490,7 +493,7 @@ export function publicConfig(c: PerformanceClientConfig) {
       clientId: c.amazon.clientId, clientSecretSet: Boolean(c.amazon.clientSecret), refreshTokenSet: Boolean(c.amazon.refreshToken),
       region: c.amazon.region, marketplaceIds: c.amazon.marketplaceIds,
     },
-    meta: { tokenSet: Boolean(c.meta.token), accounts: c.meta.accounts },
+    meta: { tokenSet: Boolean(c.meta.token), accounts: c.meta.accounts, excludeTraffic: c.meta.excludeTraffic },
     google: {
       developerTokenSet: Boolean(c.google.developerToken), clientId: c.google.clientId,
       clientSecretSet: Boolean(c.google.clientSecret), refreshTokenSet: Boolean(c.google.refreshToken),

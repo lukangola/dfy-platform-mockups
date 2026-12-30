@@ -954,6 +954,10 @@ export const performanceClientConfigs = pgTable("performance_client_configs", {
   metaTokenEnc: text("meta_token_enc"),
   /** [{ id: "act_123", region: "NLBE" }] — region = key of one of the brand's regions or OTH */
   metaAccounts: jsonb("meta_accounts").notNull().default(sql`'[]'::jsonb`),
+  /** leave campaigns with the Traffic objective out of everything read from Meta (spend, campaign days, ad rows) */
+  metaExcludeTraffic: boolean("meta_exclude_traffic").notNull().default(false),
+  /** the meta_exclude_traffic value the stored Meta spend was last read in full with; differs = the next sync re-reads the history */
+  metaSyncedExcludeTraffic: boolean("meta_synced_exclude_traffic").notNull().default(false),
   googleDeveloperTokenEnc: text("google_developer_token_enc"),
   googleClientId: text("google_client_id"),
   googleClientSecretEnc: text("google_client_secret_enc"),

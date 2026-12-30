@@ -28,7 +28,7 @@
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { db, schema } from "../db.js";
 import type { PerformanceClientConfig } from "./config.js";
-import { GRAPH, MetaApiError, actId, graphGet, metaAccountUsage } from "./meta.js";
+import { GRAPH, MetaApiError, actId, campaignFilter, graphGet, metaAccountUsage } from "./meta.js";
 import { addDays, dateChunks, ymd } from "./time.js";
 
 export const ADS_BACKFILL_DAYS = 180;
@@ -246,6 +246,7 @@ export async function syncMetaAds(config: PerformanceClientConfig, opts: { force
     const last = stored && requested ? (stored > requested ? stored : requested) : (stored ?? requested);
     const chunks = dateChunks(adsResumeFrom(last, to), to, CHUNK_DAYS);
     try {
+      await dropExcludedAds(config, id, token);
       for (const [since, until] of chunks.slice(0, MAX_CHUNKS_PER_RUN)) {
         rows += await syncChunk(config, id, token, since, until);
         await writeCursor(config.brandId, id, until);
@@ -267,6 +268,22 @@ export async function syncMetaAds(config: PerformanceClientConfig, opts: { force
     }
   }
   return { rows, throttled };
+}
+
+/**
+ * Ad rows stored before the brand excluded an objective: one light campaign-level insights call
+ * lists the excluded campaigns that ever spent, and the day and reach rows of their ads go.
+ * New pulls never bring them back (the requests carry the same filter). No-op when nothing is excluded.
+ */
+async function dropExcludedAds(config: PerformanceClientConfig, id: string, token: string): Promise<void> {
+  const only = campaignFilter(config, true);
+  if (!only) return;
+  const p = new URLSearchParams({ level: "campaign", fields: "campaign_id", date_preset: "maximum", limit: "500", filtering: only });
+  const ids = (await pageAll<{ campaign_id?: string }>(`${GRAPH}/${id}/insights?${p.toString()}`, token, id)).flatMap((r) => (r.campaign_id ? [r.campaign_id] : []));
+  if (!ids.length) return;
+  const ads = sql`SELECT ad_id FROM performance_ads WHERE brand_id = ${config.brandId} AND platform = 'META' AND account_id = ${id} AND campaign_id IN (${sql.join(ids.map((x) => sql`${x}`), sql`, `)})`;
+  await db.execute(sql`DELETE FROM performance_ad_days WHERE brand_id = ${config.brandId} AND platform = 'META' AND account_id = ${id} AND ad_id IN (${ads})`);
+  await db.execute(sql`DELETE FROM performance_ad_reach WHERE brand_id = ${config.brandId} AND platform = 'META' AND account_id = ${id} AND ad_id IN (${ads})`);
 }
 
 // ── Reach and frequency ──────────────────────────────────────────────────────
@@ -307,6 +324,8 @@ export async function syncReach(config: PerformanceClientConfig, id: string, tok
   for (const day of reachWindows(new Set(have), new Set(spendDays), lastFullDay(new Date(), config.shopTimezone), history)) {
     const since = ymd(addDays(new Date(`${day}T00:00:00Z`), -6));
     const params = new URLSearchParams({ level: "ad", fields: "ad_id,spend,impressions,reach", time_range: JSON.stringify({ since, until: day }), limit: "500" });
+    const filtering = campaignFilter(config);
+    if (filtering) params.set("filtering", filtering);
     const rows = reachRows(config.brandId, id, day, await pageAll<ReachInsight>(`${GRAPH}/${id}/insights?${params.toString()}`, token, id));
     if (rows.length) await db.insert(schema.performanceAdReach).values(rows).onConflictDoNothing();
     done.push(day);
@@ -332,6 +351,8 @@ async function syncChunk(config: PerformanceClientConfig, id: string, token: str
     level: "ad", fields: INSIGHT_FIELDS, breakdowns: "country", time_increment: "1",
     time_range: JSON.stringify({ since, until }), limit: "500",
   });
+  const filtering = campaignFilter(config);
+  if (filtering) params.set("filtering", filtering);
   const insights = await pageAll<AdInsightRow>(`${GRAPH}/${id}/insights?${params.toString()}`, token, id);
   const days = adDayRows(config.brandId, id, insights);
 

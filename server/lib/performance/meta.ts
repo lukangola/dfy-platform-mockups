@@ -13,6 +13,8 @@
  * A third, daily request at campaign level (breakdowns=country) feeds
  * performance_spend_campaign_days, from which the hourly account spend is split
  * across the brand's product lines (campaign name → product line; the rest pro-rata).
+ * A brand can leave campaigns with the Traffic objective out (config.meta.excludeTraffic): all three
+ * requests then carry Meta's `filtering` on campaign.objective, so that spend never arrives.
  * The token travels only in the Authorization header — never in a URL, so it
  * can't end up in logs, error messages or paging links.
  */
@@ -24,6 +26,29 @@ import { addDays, backfillStart, dateChunks, sleep, ymd, zonedHourToUtcMs } from
 
 export const META_GRAPH_VERSION = process.env.META_GRAPH_VERSION ?? "v23.0";
 export const GRAPH = `https://graph.facebook.com/${META_GRAPH_VERSION}`;
+
+/** Meta's names for the Traffic objective: LINK_CLICKS on campaigns from before the 2022 rename, OUTCOME_TRAFFIC since. */
+export const TRAFFIC_OBJECTIVES = ["LINK_CLICKS", "OUTCOME_TRAFFIC"];
+
+/** The insights `filtering` value that leaves (or, with `only`, keeps just) the brand's excluded campaigns; null = the brand excludes none. */
+export function campaignFilter(config: Pick<PerformanceClientConfig, "meta">, only = false): string | null {
+  if (!config.meta.excludeTraffic) return null;
+  return JSON.stringify([{ field: "campaign.objective", operator: only ? "IN" : "NOT_IN", value: TRAFFIC_OBJECTIVES }]);
+}
+
+/**
+ * Meta keeps the hourly breakdown for about 13 months; older days come back empty. A full re-pull
+ * reaches further back than that, so stored hours older than what Meta still answers must survive it.
+ * Returns the first day whose stored hours a chunk replaces (> `until` = none):
+ * - `since` once an earlier chunk of this run had hourly rows, and always for windows younger than `safeFrom`;
+ * - otherwise the first day Meta answered with (`firstDay`), at the latest `safeFrom`.
+ */
+export function hoursReplaceFrom(since: string, firstDay: string | null, reached: boolean, safeFrom: string): string {
+  if (reached || since >= safeFrom) return since;
+  return firstDay && firstDay < safeFrom ? firstDay : safeFrom;
+}
+/** days Meta certainly still serves hourly rows for */
+const HOURLY_SAFE_DAYS = 365;
 
 interface InsightRow { date_start: string; spend?: string; impressions?: string; clicks?: string; hourly_stats_aggregated_by_advertiser_time_zone?: string; country?: string; campaign_id?: string; campaign_name?: string }
 
@@ -179,18 +204,27 @@ export async function syncMetaSpend(config: PerformanceClientConfig, lastSyncedA
   if (!accounts.length) throw new Error("Meta: no ad accounts configured");
   const incrementalFrom = lastSyncedAt ? new Date(lastSyncedAt.getTime() - 3 * 86_400_000) : backfillStart();
   const to = new Date();
+  const filtering = campaignFilter(config);
+  // the stored spend was read with another set of excluded objectives: read the history again
+  const refilter = config.meta.syncedExcludeTraffic !== config.meta.excludeTraffic;
+  const safeFrom = ymd(addDays(to, -HOURLY_SAFE_DAYS));
   let rows = 0;
   for (const acct of accounts) {
     const id = actId(acct.id);
     const tz = await accountTimezone(id, token);
     // Campaign days are newer than the hourly rows: an account without any gets one full re-pull.
-    const from = (await hasCampaignDays(config.brandId, id)) ? incrementalFrom : backfillStart();
+    // A full pull over stored rows (after the excluded objectives changed) starts at the oldest of them.
+    const full = !lastSyncedAt || refilter || !(await hasCampaignDays(config.brandId, id));
+    const oldest = full ? await oldestStoredDay(config.brandId, id) : null;
+    const from = full ? (oldest && oldest < backfillStart() ? oldest : backfillStart()) : incrementalFrom;
+    let reached = false; // an earlier chunk of this run had hourly rows
     for (const [since, until] of dateChunks(from, to, 60)) {
       const insights = async (breakdowns: string, level = "account", fields = "spend,impressions,clicks"): Promise<InsightRow[]> => {
         const params = new URLSearchParams({
           level, fields, time_increment: "1", breakdowns,
           time_range: JSON.stringify({ since, until }), limit: "500",
         });
+        if (filtering) params.set("filtering", filtering);
         const all: InsightRow[] = [];
         let url: string | null = `${GRAPH}/${id}/insights?${params.toString()}`;
         while (url) {
@@ -218,13 +252,19 @@ export async function syncMetaSpend(config: PerformanceClientConfig, lastSyncedA
         }));
       });
       // The chunk's window is re-pulled as a whole: replace the account's rows in it (stale country slices go away).
+      // Hours older than Meta still answers for stay (hoursReplaceFrom) and follow the campaign days instead.
+      const firstDay = hourly.reduce<string | null>((m, r) => (!m || r.date_start < m ? r.date_start : m), null);
+      const replaceFrom = hoursReplaceFrom(since, firstDay, reached, safeFrom);
+      if (firstDay) reached = true;
       const winFrom = new Date(zonedHourToUtcMs(since, 0, tz)), winTo = new Date(zonedHourToUtcMs(until, 23, tz) + 3_600_000);
+      const hoursFrom = replaceFrom > until ? winTo : new Date(zonedHourToUtcMs(replaceFrom, 0, tz));
       await db.transaction(async (tx) => {
         await tx.delete(schema.performanceSpendHours).where(and(
           eq(schema.performanceSpendHours.brandId, config.brandId), eq(schema.performanceSpendHours.platform, "META"),
-          eq(schema.performanceSpendHours.accountId, id), gte(schema.performanceSpendHours.hour, winFrom), lt(schema.performanceSpendHours.hour, winTo),
+          eq(schema.performanceSpendHours.accountId, id), gte(schema.performanceSpendHours.hour, hoursFrom), lt(schema.performanceSpendHours.hour, winTo),
         ));
         for (let i = 0; i < values.length; i += 500) await tx.insert(schema.performanceSpendHours).values(values.slice(i, i + 500));
+        if (hoursFrom > winFrom) await scaleKeptHours(tx, config.brandId, id, winFrom, hoursFrom, campaignDays);
         await tx.delete(schema.performanceSpendCampaignDays).where(and(
           eq(schema.performanceSpendCampaignDays.brandId, config.brandId), eq(schema.performanceSpendCampaignDays.platform, "META"),
           eq(schema.performanceSpendCampaignDays.accountId, id), gte(schema.performanceSpendCampaignDays.dayStart, winFrom), lt(schema.performanceSpendCampaignDays.dayStart, winTo),
@@ -234,7 +274,64 @@ export async function syncMetaSpend(config: PerformanceClientConfig, lastSyncedA
       rows += values.length; onProgress?.(rows);
     }
   }
+  // Only now is every account's history read with the current setting. `config` is the snapshot this
+  // run started with: a change made meanwhile leaves the two apart and the next run re-reads again.
+  if (refilter) {
+    await db.update(schema.performanceClientConfigs).set({ metaSyncedExcludeTraffic: config.meta.excludeTraffic })
+      .where(eq(schema.performanceClientConfigs.brandId, config.brandId));
+  }
   return { rows };
+}
+
+/** The account's oldest stored day (hours or campaign days), as a date; null = nothing stored. */
+async function oldestStoredDay(brandId: string, accountId: string): Promise<Date | null> {
+  const [r] = (await db.execute<{ d: string | null }>(sql`
+    SELECT to_char(LEAST(
+      (SELECT MIN(hour) FROM performance_spend_hours WHERE brand_id = ${brandId} AND platform = 'META' AND account_id = ${accountId}),
+      (SELECT MIN(day_start) FROM performance_spend_campaign_days WHERE brand_id = ${brandId} AND platform = 'META' AND account_id = ${accountId})
+    ) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS d
+  `)).rows;
+  return r?.d ? new Date(r.d) : null;
+}
+
+/** Per day: the factor that brings the stored hours' spend to the campaign days' total; days within 0.5 %, or without spend on either side, are left out. */
+export function keptHourFactors(stored: Array<{ dayStart: Date; spend: number }>, campaignDays: CampaignDayRow[]): Array<{ dayStart: Date; dayEnd: Date; factor: number }> {
+  const target = new Map<number, { spend: number; dayEnd: Date }>();
+  for (const c of campaignDays) {
+    const k = (c.dayStart as Date).getTime();
+    const t = target.get(k) ?? { spend: 0, dayEnd: c.dayEnd as Date };
+    t.spend += Number(c.spend); target.set(k, t);
+  }
+  return stored.flatMap((s) => {
+    const t = target.get(s.dayStart.getTime());
+    if (!t || !(t.spend > 0) || !(s.spend > 0)) return [];
+    const factor = t.spend / s.spend;
+    return Math.abs(factor - 1) < 0.005 ? [] : [{ dayStart: s.dayStart, dayEnd: t.dayEnd, factor }];
+  });
+}
+
+/**
+ * Stored hours a re-pull could not replace (Meta no longer serves them hourly): scale each day's
+ * spend to the total of the campaign days just read for it, which Meta does still serve. So a
+ * change of the excluded objectives reaches these days too. Impressions and clicks stay as stored.
+ */
+async function scaleKeptHours(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], brandId: string, accountId: string, from: Date, to: Date, campaignDays: CampaignDayRow[]): Promise<void> {
+  const days = Array.from(new Set(campaignDays.map((c) => (c.dayStart as Date).getTime()))).filter((t) => t >= from.getTime() && t < to.getTime());
+  const stored: Array<{ dayStart: Date; spend: number }> = [];
+  for (const t of days) {
+    const c = campaignDays.find((x) => (x.dayStart as Date).getTime() === t)!;
+    const [r] = (await tx.execute<{ s: string | null }>(sql`
+      SELECT SUM(spend)::text AS s FROM performance_spend_hours
+      WHERE brand_id = ${brandId} AND platform = 'META' AND account_id = ${accountId} AND hour >= ${c.dayStart as Date} AND hour < ${c.dayEnd as Date}
+    `)).rows;
+    stored.push({ dayStart: c.dayStart as Date, spend: Number(r?.s ?? 0) });
+  }
+  for (const f of keptHourFactors(stored, campaignDays)) {
+    await tx.execute(sql`
+      UPDATE performance_spend_hours SET spend = ROUND(spend * ${f.factor}::numeric, 4)
+      WHERE brand_id = ${brandId} AND platform = 'META' AND account_id = ${accountId} AND hour >= ${f.dayStart} AND hour < ${f.dayEnd}
+    `);
+  }
 }
 
 export type SpendRow = typeof schema.performanceSpendHours.$inferInsert;
